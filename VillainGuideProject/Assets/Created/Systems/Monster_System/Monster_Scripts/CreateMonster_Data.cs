@@ -8,6 +8,9 @@ public class CreateMonster_Data : SavedGameDefinition
     [Header("Infos")]
     public LocalizedString monsterName;
     public LocalizedString monsterDescription;
+
+    [Header("Employment")]
+    [Min(0)] public int salaryPerBill = 1;
     
     [Header("Images")]
     public Sprite bigImage;

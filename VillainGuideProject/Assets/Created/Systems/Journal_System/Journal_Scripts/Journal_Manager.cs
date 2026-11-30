@@ -27,6 +27,8 @@ public sealed class JournalManager : MonoBehaviour
     private long totalCoins;
     private int totalRecruits;
 
+    internal bool IsPresentingEdition => waitingForFailedPanel || timeScaleBeforeJournal.HasValue;
+
     private void Start()
     {
         Main_Referencer references = Main_Referencer.Instance;

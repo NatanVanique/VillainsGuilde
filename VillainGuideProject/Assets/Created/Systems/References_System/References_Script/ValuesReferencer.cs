@@ -20,6 +20,7 @@ public class ValuesReferencer : MonoBehaviour
     [Group("Hour Values")] public int currentDay_HourValues = 1;
 
     [Group("Time Calls")] public int beforeOfficeDayStartHour_TimeCalls = 6;
+    [Group("Time Calls")] [Range(0, 23)] public int billHour_TimeCalls = 7;
     [Group("Time Calls")] public int OfficeDayStartHour_TimeCalls = 8;
     [Group("Time Calls")] public int OfficeNightStartHour_TimeCalls = 18;
 

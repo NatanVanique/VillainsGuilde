@@ -74,6 +74,7 @@ public sealed class GameSaveSystem : MonoBehaviour
             {
                 pendingLoad.gameplay.Restore(references);
                 pendingLoad.quests.Restore(references);
+                references.manager.billManager.RestoreState(pendingLoad.gameplay);
                 UnityEngine.Random.state = pendingLoad.randomState;
             }
             catch (Exception exception)

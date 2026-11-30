@@ -30,5 +30,6 @@ public class ManagerReferencer : MonoBehaviour
     [Group("Life")] public Life_Manager lifeManager;
 
     [Group("Economy")] public MoneyManager moneyManager;
+    [Group("Economy")] public BillManager billManager;
     [Group("Economy")] public PopularityManager popularityManager;
 }

@@ -18,6 +18,11 @@ public sealed class GameplaySaveData
     public bool defeatArrowVisible;
     public float defeatArrowElapsed;
 
+    public int scheduledBillDay;
+    public int openBillDay;
+    public bool billPenaltyPending;
+    public float timeScaleBeforeBill = 1f;
+
     public int roomScreen;
     public bool roomNavigationHidden;
     public float barsProgress;
@@ -56,6 +61,7 @@ public sealed class GameplaySaveData
             contractTooltipEnabled = visual.contractTooltipCanvas_ContractTolltip.enabled
         };
         managers.lifeManager.CaptureState(data);
+        managers.billManager.CaptureState(data);
         managers.telephoneManager.CaptureState(data);
         return data;
     }
