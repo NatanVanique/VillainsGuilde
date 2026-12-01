@@ -16,6 +16,7 @@ public sealed class DaycicleManager : MonoBehaviour
     }
 
     public event Action BeforeOfficeDayStart;
+    public event Action BillTime;
     public event Action DayChanged;
 
     public float NormalizedDayProgress
@@ -76,6 +77,12 @@ public sealed class DaycicleManager : MonoBehaviour
         if (values.currentHour_HourValues == morningHour)
         {
             BeforeOfficeDayStart?.Invoke();
+        }
+
+        int billHour = Mathf.Clamp(values.billHour_TimeCalls, morningHour, 23);
+        if (values.currentHour_HourValues == billHour)
+        {
+            BillTime?.Invoke();
         }
     }
     

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<objects serializationModel="Studio.02.03.00">
+	<object class="ParameterPreset" id="{ebfda16f-1162-4c07-82dd-eec558ac6c07}">
+		<property name="name">
+			<value>Trumps</value>
+		</property>
+		<relationship name="folder">
+			<destination>{118d82ba-a8e2-4fd3-828c-e8cfb3e15253}</destination>
+		</relationship>
+		<relationship name="parameter">
+			<destination>{fd174ba2-71e3-419c-8152-22ba9beea3d5}</destination>
+		</relationship>
+	</object>
+	<object class="GameParameter" id="{fd174ba2-71e3-419c-8152-22ba9beea3d5}">
+		<property name="parameterType">
+			<value>2</value>
+		</property>
+		<property name="maximum">
+			<value>2</value>
+		</property>
+		<property name="enumerationLabels">
+			<value>No</value>
+			<value>Yes</value>
+		</property>
+		<property name="initialValue">
+			<value>0</value>
+		</property>
+	</object>
+</objects>

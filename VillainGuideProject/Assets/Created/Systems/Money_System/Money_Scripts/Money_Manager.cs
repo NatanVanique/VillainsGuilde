@@ -6,6 +6,16 @@ public sealed class MoneyManager : MonoBehaviour
 
     public long Balance => balance;
 
+    public bool TrySpend(long coins)
+    {
+        if (coins < 0 || coins > balance)
+            return false;
+
+        balance -= coins;
+        GameSaveSystem.RequestAutosave();
+        return true;
+    }
+
     internal void RestoreBalance(long savedBalance)
     {
         balance = savedBalance;
