@@ -68,7 +68,10 @@ MonoBehaviour:
   characterXpEarned: 25
   hasCoinsReward: 1
   coinsEarned: 20
-  characterEarned: []
+  hasCharacterReward: 1
+  monsterRewardOptions:
+  - {fileID: 11400000, guid: 73cf047be816af94e890201373bc1e5a, type: 2}
+  - {fileID: 11400000, guid: 5fa2f2d6679c9164196703ff688b2b89, type: 2}
   references:
     version: 2
     RefIds: []
