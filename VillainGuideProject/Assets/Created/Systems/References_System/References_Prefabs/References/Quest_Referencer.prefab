@@ -131,20 +131,10 @@ MonoBehaviour:
     goodMonsters: []
     badMonsters: []
   routeQuests:
-  - routeName: Prince Frederick
+  - routeName: Mayor
     quests:
-    - displayName: ClimateChaos
-      quest: {fileID: 11400000, guid: 454c4361ea55adc45b94b86f9f1c702e, type: 2}
-      questCompleted: 0
-      goodMonsters: []
-      badMonsters: []
-    - displayName: DemonicTranslator
-      quest: {fileID: 11400000, guid: 0c11e1333053b7a448bf4c8c4623bb17, type: 2}
-      questCompleted: 0
-      goodMonsters: []
-      badMonsters: []
-    - displayName: FancyBalance
-      quest: {fileID: 11400000, guid: 2d7d1f87494bace4ead1f628c2aca092, type: 2}
+    - displayName: PrinceFrederick
+      quest: {fileID: 11400000, guid: fb8cfe3624a2ba249ae860443231d0cd, type: 2}
       questCompleted: 0
       goodMonsters: []
       badMonsters: []
@@ -153,18 +143,35 @@ MonoBehaviour:
       questCompleted: 0
       goodMonsters: []
       badMonsters: []
+    - displayName: FancyBalance
+      quest: {fileID: 11400000, guid: 2d7d1f87494bace4ead1f628c2aca092, type: 2}
+      questCompleted: 0
+      goodMonsters: []
+      badMonsters: []
     - displayName: HeistHeart
       quest: {fileID: 11400000, guid: d8a421cc5b1ba2e4e8673c92e0cc7631, type: 2}
       questCompleted: 0
       goodMonsters: []
       badMonsters: []
+  - routeName: World Peace
+    quests:
     - displayName: PresidentialSuite
       quest: {fileID: 11400000, guid: 8509c78124fba9c47a6502707009251c, type: 2}
       questCompleted: 0
       goodMonsters: []
       badMonsters: []
+    - displayName: DemonicTranslator
+      quest: {fileID: 11400000, guid: 0c11e1333053b7a448bf4c8c4623bb17, type: 2}
+      questCompleted: 0
+      goodMonsters: []
+      badMonsters: []
     - displayName: TheCrowdBread
       quest: {fileID: 11400000, guid: 8fd4df5524c788d4a97bb8a87a66a27d, type: 2}
+      questCompleted: 0
+      goodMonsters: []
+      badMonsters: []
+    - displayName: ClimateChaos
+      quest: {fileID: 11400000, guid: 454c4361ea55adc45b94b86f9f1c702e, type: 2}
       questCompleted: 0
       goodMonsters: []
       badMonsters: []

@@ -49,7 +49,7 @@ MonoBehaviour:
     m_FallbackState: 0
     m_WaitForCompletion: 0
     m_LocalVariables: []
-  minPopularity: 0
+  minPopularity: 1
   winMargin: 0
   timeToDoneSeconds: 30
   timeToAcceptSeconds: 30
@@ -59,16 +59,18 @@ MonoBehaviour:
   - requerimenttype: 2
     requerimentValue: 0.45
   - requerimenttype: 5
-    requerimentValue: 0.40
+    requerimentValue: 0.48
   - requerimenttype: 6
     requerimentValue: 0.35
   haspopularityXpReward: 1
-  popularityXpEarned: 10
+  popularityXpEarned: 22
   hasCharacterXpReward: 1
-  characterXpEarned: 25
+  characterXpEarned: 28
   hasCoinsReward: 1
-  coinsEarned: 20
-  characterEarned: []
+  coinsEarned: 24
+  hasCharacterReward: 1
+  characterEarned:
+  - 73cf047be816af94e890201373bc1e5a
   references:
     version: 2
     RefIds: []

@@ -88,6 +88,7 @@ public sealed class BillView : MonoBehaviour
         titleBill.anchoredPosition = AboveScreen(titleBill, billRest);
 
         entrance = DOTween.Sequence().SetUpdate(true);
+        entrance.AppendCallback(() => FmodB8.Play("Letters_Fall"));
         entrance.Append(titleThe.DOAnchorPos(theRest, 0.36f).SetEase(Ease.InQuad));
         entrance.AppendCallback(() => titleThe.anchoredPosition = theRest);
         entrance.Append(Impact(titleRect, 22f, 0.21f));

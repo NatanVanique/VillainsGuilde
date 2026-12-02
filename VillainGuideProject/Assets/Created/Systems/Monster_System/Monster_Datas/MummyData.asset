@@ -15,51 +15,47 @@ MonoBehaviour:
   saveId: 5fa2f2d6679c9164196703ff688b2b89
   monsterName:
     m_TableReference:
-      m_TableCollectionName: 
+      m_TableCollectionName: GUID:071cdd7f752145c4ca401294f9963ebd
     m_TableEntryReference:
-      m_KeyId: 0
+      m_KeyId: 34246385667
       m_Key: 
     m_FallbackState: 0
     m_WaitForCompletion: 0
     m_LocalVariables: []
   monsterDescription:
     m_TableReference:
-      m_TableCollectionName: 
+      m_TableCollectionName: GUID:2c21c9b181a435848b0c43baa6773487
     m_TableEntryReference:
-      m_KeyId: 0
+      m_KeyId: 19318857731
       m_Key: 
     m_FallbackState: 0
     m_WaitForCompletion: 0
     m_LocalVariables: []
-  salaryPerBill: 1
+  salaryPerBill: 15
+  salaryIncreasePerLevel: 2
+  canBeSentOnMissions: 1
   bigImage: {fileID: 21300000, guid: 30adfbccca6f57447aefa07c1cd865f0, type: 3}
   smallImage: {fileID: 0}
   icon: {fileID: 2973255062055760650, guid: 508ec17c4b50ed74296772cd7956d66a, type: 3}
   journalImage: {fileID: 21300000, guid: dfac0d8fd9d7b2a4d89683b529c876a3, type: 3}
-  strength: 0
-  speed: 0
-  intelligence: 0
-  charisma: 0
-  endurance: 0
-  delicacy: 0
   baseStats:
   - statType: 0
-    statValue: 0.50
+    statValue: 0.55
   - statType: 1
-    statValue: 0.48
+    statValue: 0.3
   - statType: 2
-    statValue: 0.69
+    statValue: 0.62
   - statType: 3
     statValue: 0.38
   - statType: 4
-    statValue: 0.50
+    statValue: 0.82
   - statType: 5
-    statValue: 0.84
+    statValue: 0.7
   - statType: 6
-    statValue: 0.16
+    statValue: 0.22
   - statType: 7
-    statValue: 0.87
-  mainPower: 1
+    statValue: 0.45
+  mainPower: 2
   references:
     version: 2
     RefIds: []

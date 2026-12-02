@@ -17,21 +17,6 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &9000000000000000301
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 638250967513505782}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 43d73c1aa19443a0bd65f40d96f7ce18, type: 3}
-  m_Name:
-  m_EditorClassIdentifier: Assembly-CSharp::ContractMonsterCard
-  monsterName: {fileID: 8852853198358526659}
-  portrait: {fileID: 1814599191862749356}
-  infoButton: {fileID: 8714625678116052248}
 --- !u!224 &1620061912151580622
 RectTransform:
   m_ObjectHideFlags: 0
@@ -51,11 +36,26 @@ RectTransform:
   - {fileID: 8944159936208457778}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
   m_AnchoredPosition: {x: -0.000089645, y: 37.84}
   m_SizeDelta: {x: 224.22, y: 338.9}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &9000000000000000301
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 638250967513505782}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 43d73c1aa19443a0bd65f40d96f7ce18, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ContractMonsterCard
+  monsterName: {fileID: 8852853198358526659}
+  portrait: {fileID: 1814599191862749356}
+  infoButton: {fileID: 8714625678116052248}
 --- !u!1 &1679507385319472289
 GameObject:
   m_ObjectHideFlags: 0

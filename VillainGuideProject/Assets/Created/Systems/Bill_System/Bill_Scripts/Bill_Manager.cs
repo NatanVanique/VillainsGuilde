@@ -21,6 +21,8 @@ public sealed class BillManager : MonoBehaviour
     private bool penaltyPending;
     private float previousTimeScale = 1f;
 
+    internal bool IsOpen => openDay > 0;
+
     private void Start()
     {
         references = Main_Referencer.Instance;
@@ -92,7 +94,8 @@ public sealed class BillManager : MonoBehaviour
                 continue;
 
             CreateMonster_Data profile = monster.monstersProfile;
-            int cost = Mathf.Max(0, profile.salaryPerBill);
+            int levelsAboveOne = Mathf.Max(0, monster.monsterLevel - 1);
+            int cost = Mathf.Max(0, profile.salaryPerBill + profile.salaryIncreasePerLevel * levelsAboveOne);
             string name = profile.name.EndsWith("Data", StringComparison.Ordinal) ? profile.name[..^4] : profile.name;
             view.AddEmployee(name, profile.monsterName, cost);
             employeeCharge += cost;

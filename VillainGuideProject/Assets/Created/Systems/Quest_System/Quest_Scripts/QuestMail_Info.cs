@@ -42,6 +42,7 @@ public class QuestMail_Info : MonoBehaviour
 
     public MonsterReferencer.Monsters AssignedMonster { get; private set; }
     internal bool IsResolved => resolved;
+    internal CreateQuest_Data QuestData => questData;
 
     internal QuestSaveData.Mail CaptureProgress()
     {
@@ -81,11 +82,45 @@ public class QuestMail_Info : MonoBehaviour
         questData = data;
         questName = questData.questName;
         questDescription = questData.questDescription;
+        ApplyMailPalette();
         mailName.StringReference = questData.questName;
         mailName.RefreshString();
         AssignMonster(assigned);
         responseDeadline = Time.time + remaining;
         Main_Referencer.Instance.manager.questManager.StartResponseTimer(this);
+    }
+
+    private void ApplyMailPalette()
+    {
+        if (questData.type != CreateQuest_Data.QuestType.Route)
+            return;
+
+        VisualReferencer visual = Main_Referencer.Instance.visual;
+        Image background = Array.Find(GetComponentsInChildren<Image>(true),
+            image => image.gameObject.name == "MensageBg_Image");
+        if (background != null)
+            background.color = visual.routeQuestMailBackgroundColor;
+
+        foreach (Graphic graphic in GetComponentsInChildren<Graphic>(true))
+        {
+            if (graphic == background || graphic is TMP_Text)
+                continue;
+
+            if (ColorsMatch(graphic.color, visual.questMailAccentSourceColor))
+                graphic.color = visual.routeQuestMailAccentColor;
+        }
+
+        foreach (TMP_Text text in GetComponentsInChildren<TMP_Text>(true))
+            text.color = visual.routeQuestMailTextColor;
+    }
+
+    private static bool ColorsMatch(Color left, Color right)
+    {
+        const float tolerance = 0.02f;
+        return Mathf.Abs(left.r - right.r) <= tolerance &&
+            Mathf.Abs(left.g - right.g) <= tolerance &&
+            Mathf.Abs(left.b - right.b) <= tolerance &&
+            Mathf.Abs(left.a - right.a) <= tolerance;
     }
 
     internal bool UpdateResponseTimer()
@@ -120,6 +155,7 @@ public class QuestMail_Info : MonoBehaviour
         PopulateRequirementsAndRewards();
         RefreshMissionInfo();
         RefreshDiscoveredResults();
+        Main_Referencer.Instance.manager.questManager.SetInfoScreenPaused(this, paused: true);
     }
 
     private void PopulateRequirementsAndRewards()
@@ -208,6 +244,7 @@ public class QuestMail_Info : MonoBehaviour
     public void closeInfo()
     {
         viewingInfo = false;
+        Main_Referencer.Instance.manager.questManager.SetInfoScreenPaused(this, paused: false);
         Main_Referencer.Instance.visual.returnInfoButton.onClick.RemoveListener(closeInfo);
         infoRequestId++;
         SetInfoState(isInfoOpen: false);
@@ -216,12 +253,20 @@ public class QuestMail_Info : MonoBehaviour
     public void openMonsters()
     {
         ManagerReferencer managers = Main_Referencer.Instance.manager;
-        if (managers.monsterManager.OpenSelection(this))
-            managers.roomManager.GoToScreen(-1);
+        if (managers.monsterManager.OpenSelection(this, deferDisplay: true))
+        {
+            managers.roomManager.GoToScreen(
+                -1,
+                hideNavigation: true,
+                onComplete: managers.monsterManager.ShowSelectionAfterRoomTransition);
+        }
     }
 
     public void AssignMonster(MonsterReferencer.Monsters monster)
     {
+        if (monster?.monstersProfile != null && !monster.monstersProfile.canBeSentOnMissions)
+            monster = null;
+
         AssignedMonster = monster;
         bool hasMonster = monster != null;
         acceptButton.interactable = hasMonster;
@@ -352,5 +397,11 @@ public class QuestMail_Info : MonoBehaviour
             background.anchoredPosition = new Vector2(background.anchoredPosition.x, targetY);
             background.sizeDelta = new Vector2(background.sizeDelta.x, targetHeight);
         }
+    }
+
+    private void OnDestroy()
+    {
+        if (Main_Referencer.Instance != null && Main_Referencer.Instance.manager.questManager != null)
+            Main_Referencer.Instance.manager.questManager.ReleaseQuestUiPauses(this);
     }
 }

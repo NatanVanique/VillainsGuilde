@@ -22,12 +22,17 @@ public sealed class JournalManager : MonoBehaviour
     private bool waitingForFailedPanel;
     private float? timeScaleBeforeJournal;
     private Tween entranceTween;
+    private bool publishWhenQuestUiCloses;
+    private List<(CreateQuest_Data data, MonsterReferencer.Monsters monster, bool isWinned, bool attempted)> deferredEditionReports;
+    private List<int> deferredEditionLayouts;
+    private int deferredEditionDay;
     private bool rewardsOpen;
     private long totalPopularityXp;
     private long totalCoins;
     private int totalRecruits;
 
     internal bool IsPresentingEdition => waitingForFailedPanel || timeScaleBeforeJournal.HasValue;
+    internal bool IsOpen => timeScaleBeforeJournal.HasValue;
 
     private void Start()
     {
@@ -35,6 +40,30 @@ public sealed class JournalManager : MonoBehaviour
         visual = references.visual;
         daycicle = references.manager.dayCicleManager;
         daycicle.BeforeOfficeDayStart += PublishResults;
+    }
+
+    private void Update()
+    {
+        QuestManager questManager = Main_Referencer.Instance.manager.questManager;
+        if (questManager != null && questManager.IsQuestUiPaused)
+            return;
+
+        if (publishWhenQuestUiCloses)
+        {
+            publishWhenQuestUiCloses = false;
+            PublishResults();
+            return;
+        }
+
+        if (deferredEditionReports == null)
+            return;
+
+        var reports = deferredEditionReports;
+        var layouts = deferredEditionLayouts;
+        int editionDay = deferredEditionDay;
+        deferredEditionReports = null;
+        deferredEditionLayouts = null;
+        ShowEdition(reports, editionDay, layouts);
     }
 
     private void OnEnable()
@@ -65,6 +94,13 @@ public sealed class JournalManager : MonoBehaviour
 
     private void PublishResults()
     {
+        QuestManager questManager = Main_Referencer.Instance.manager.questManager;
+        if (questManager != null && questManager.IsQuestUiPaused)
+        {
+            publishWhenQuestUiCloses = true;
+            return;
+        }
+
         ValuesReferencer values = Main_Referencer.Instance.value;
         int day = values.currentDay_HourValues;
         if (day <= 1 || day == publishedDay)
@@ -205,6 +241,15 @@ public sealed class JournalManager : MonoBehaviour
         List<(CreateQuest_Data data, MonsterReferencer.Monsters monster, bool isWinned, bool attempted)> reports,
         int editionDay, List<int> layouts = null)
     {
+        QuestManager questManager = Main_Referencer.Instance.manager.questManager;
+        if (questManager != null && questManager.IsQuestUiPaused)
+        {
+            deferredEditionReports = reports;
+            deferredEditionDay = editionDay;
+            deferredEditionLayouts = layouts;
+            return;
+        }
+
         visual.dayLabel_Journal.text = $"Day {editionDay:000}";
         ClearRewardRows();
         ShowNewsPage(reports.Count > 0);
@@ -444,6 +489,7 @@ public sealed class JournalManager : MonoBehaviour
         totalRecruits = 0;
         monsterRewards.Clear();
         Dictionary<MonsterReferencer.Monsters, long> experienceByMonster = new();
+        List<string> recruitMonsterIds = new();
 
         foreach (var news in reports)
         {
@@ -462,7 +508,13 @@ public sealed class JournalManager : MonoBehaviour
                 totalCoins += Mathf.Max(0, news.data.coinsEarned);
             }
 
-            totalRecruits += news.data.RecruitChoices;
+            if (news.data.hasCharacterReward)
+            {
+                if (news.data.characterEarned != null && news.data.characterEarned.Length > 0)
+                    recruitMonsterIds.AddRange(news.data.characterEarned);
+                else
+                    totalRecruits += news.data.RecruitChoices;
+            }
 
             if (news.monster == null || news.data.characterXpEarned <= 0)
             {
@@ -475,6 +527,7 @@ public sealed class JournalManager : MonoBehaviour
 
         ManagerReferencer managers = Main_Referencer.Instance.manager;
         totalRecruits = managers.contractManager.AddRecruitChoices(totalRecruits);
+        totalRecruits += managers.contractManager.AddRecruitRewards(recruitMonsterIds);
         managers.popularityManager.GrantExperience(totalPopularityXp);
         managers.moneyManager.Credit(totalCoins);
 

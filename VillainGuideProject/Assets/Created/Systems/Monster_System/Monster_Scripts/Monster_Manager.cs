@@ -34,8 +34,14 @@ public sealed class MonsterManager : MonoBehaviour
             Main_Referencer.Instance.manager.dayCicleManager.DayChanged -= RefreshRoster;
     }
 
-    public bool OpenSelection(QuestMail_Info quest)
+    public bool OpenSelection(QuestMail_Info quest, bool deferDisplay = false)
     {
+        if (quest.AssignedMonster?.monstersProfile != null &&
+            !quest.AssignedMonster.monstersProfile.canBeSentOnMissions)
+        {
+            quest.AssignMonster(null);
+        }
+
         CollectAvailableMonsters();
         if (availableMonsters.Count == 0)
         {
@@ -52,8 +58,16 @@ public sealed class MonsterManager : MonoBehaviour
         visual.vacationControls_MonsterSelection.SetActive(false);
         visual.voiceMailCanvas_voiceMail.SetActive(false);
         RefreshSelection();
-        visual.selectionCanvas_MonsterSelection.SetActive(true);
+        Main_Referencer.Instance.manager.questManager.SetMonsterSelectionPaused(quest, paused: true);
+        if (!deferDisplay)
+            ShowSelectionAfterRoomTransition();
         return true;
+    }
+
+    internal void ShowSelectionAfterRoomTransition()
+    {
+        if (selectedQuest != null)
+            Main_Referencer.Instance.visual.selectionCanvas_MonsterSelection.SetActive(true);
     }
 
     internal void OpenRoomProfile(CreateMonster_Data profile)
@@ -64,7 +78,9 @@ public sealed class MonsterManager : MonoBehaviour
             return;
 
         MonsterReferencer.Monsters monster = FindMonster(profile);
-        if (monster == null || !monster.IsAvailable(references.value.currentDay_HourValues))
+        if (monster == null || !profile.canBeSentOnMissions ||
+            !monster.IsAvailable(references.value.currentDay_HourValues) ||
+            references.manager.questManager.IsMonsterInProgress(monster))
             return;
 
         selectedQuest = null;
@@ -89,13 +105,19 @@ public sealed class MonsterManager : MonoBehaviour
         foreach (RoomMonsterInteraction view in roomMonsters)
         {
             MonsterReferencer.Monsters monster = FindMonster(view.Profile);
-            view.SetAvailable(monster != null && monster.IsAvailable(references.value.currentDay_HourValues));
+            bool available = monster != null &&
+                monster.IsAvailable(references.value.currentDay_HourValues) &&
+                monster.monstersProfile.canBeSentOnMissions &&
+                !references.manager.questManager.IsMonsterInProgress(monster);
+            view.SetAvailable(available);
         }
 
         if (selectedQuest == null)
             return;
 
-        MonsterReferencer.Monsters previousSelection = availableMonsters[selectedIndex];
+        MonsterReferencer.Monsters previousSelection = selectedIndex >= 0 && selectedIndex < availableMonsters.Count
+            ? availableMonsters[selectedIndex]
+            : null;
         CollectAvailableMonsters();
         if (availableMonsters.Count == 0)
         {
@@ -103,7 +125,8 @@ public sealed class MonsterManager : MonoBehaviour
             return;
         }
 
-        selectedIndex = Mathf.Max(0, availableMonsters.IndexOf(previousSelection));
+        int previousIndex = availableMonsters.IndexOf(previousSelection);
+        selectedIndex = previousIndex >= 0 ? previousIndex : 0;
         RefreshSelection();
     }
 
@@ -113,7 +136,9 @@ public sealed class MonsterManager : MonoBehaviour
         availableMonsters.Clear();
         foreach (MonsterReferencer.Monsters monster in references.monster.monsters)
         {
-            if (monster != null && monster.IsAvailable(references.value.currentDay_HourValues))
+            if (monster != null && monster.IsAvailable(references.value.currentDay_HourValues) &&
+                monster.monstersProfile.canBeSentOnMissions &&
+                !references.manager.questManager.IsMonsterInProgress(monster))
                 availableMonsters.Add(monster);
         }
     }
@@ -126,6 +151,7 @@ public sealed class MonsterManager : MonoBehaviour
             return;
         }
 
+        QuestMail_Info questSelection = selectedQuest;
         ClearDisplayedName();
         visual.selectionCanvas_MonsterSelection.SetActive(false);
         if (roomProfile != null)
@@ -134,6 +160,7 @@ public sealed class MonsterManager : MonoBehaviour
             return;
         }
 
+        Main_Referencer.Instance.manager.questManager.SetMonsterSelectionPaused(questSelection, paused: false);
         selectedQuest = null;
         visual.voiceMailCanvas_voiceMail.SetActive(true);
         RoomManager roomManager = Main_Referencer.Instance.manager.roomManager;
@@ -219,7 +246,7 @@ public sealed class MonsterManager : MonoBehaviour
         bool isInProgress = quests.IsMonsterInProgress(monster);
         bool assignedHere = selectedQuest != null && selectedQuest.AssignedMonster == monster;
         bool reservedElsewhere = !isInProgress && !assignedHere && quests.IsMonsterOnMission(monster);
-        bool blocked = isInProgress || reservedElsewhere ||
+        bool blocked = !monster.monstersProfile.canBeSentOnMissions || isInProgress || reservedElsewhere ||
             !monster.IsAvailable(references.value.currentDay_HourValues);
 
         references.visual.sendButton_MonsterSelection.interactable = !blocked;

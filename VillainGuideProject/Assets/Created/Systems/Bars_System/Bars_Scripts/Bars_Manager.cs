@@ -1,13 +1,11 @@
 using System;
 using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 
 public sealed class Bars_Manager : MonoBehaviour
 {
     private const float BackgroundOpacity = 218f / 255f;
 
-    private readonly HashSet<GameObject> openPopups = new();
     private VisualReferencer visual;
     private Coroutine movementBars;
     private bool targetVisible;
@@ -15,35 +13,17 @@ public sealed class Bars_Manager : MonoBehaviour
 
     public event Action<bool> VisibilityChanged;
 
-    internal float Progress => progress;
-    internal bool ManuallyOpen => openPopups.Contains(gameObject);
-
-    internal void RestoreProgress(float savedProgress, bool manuallyOpen)
-    {
-        SetPopupOpen(gameObject, manuallyOpen);
-        if (movementBars != null)
-        {
-            StopCoroutine(movementBars);
-            movementBars = null;
-        }
-        if (!targetVisible && savedProgress <= 0f)
-        {
-            ResetAppearance();
-            return;
-        }
-
-        SetProgress(Mathf.Clamp01(savedProgress));
-        visual.barsCanvas_Bars.SetActive(true);
-        visual.background_Bars.gameObject.SetActive(true);
-        movementBars = StartCoroutine(MoveBars(targetVisible));
-    }
-
     private void OnEnable()
     {
         UpdateVisibility();
     }
 
     private void Start()
+    {
+        UpdateVisibility();
+    }
+
+    private void Update()
     {
         UpdateVisibility();
     }
@@ -60,29 +40,6 @@ public sealed class Bars_Manager : MonoBehaviour
         {
             ResetAppearance();
         }
-    }
-
-    public void ShowBars() => SetPopupOpen(gameObject, true);
-
-    public void HideBars() => SetPopupOpen(gameObject, false);
-
-    public void SetPopupOpen(GameObject popup, bool isOpen)
-    {
-        if (popup == null)
-        {
-            return;
-        }
-
-        if (isOpen)
-        {
-            openPopups.Add(popup);
-        }
-        else
-        {
-            openPopups.Remove(popup);
-        }
-
-        UpdateVisibility();
     }
 
     private void UpdateVisibility()
@@ -104,7 +61,7 @@ public sealed class Bars_Manager : MonoBehaviour
             ResetAppearance();
         }
 
-        bool visible = openPopups.Count > 0;
+        bool visible = Main_Referencer.Instance.value.hasPopUp;
         if (visible == targetVisible)
         {
             return;

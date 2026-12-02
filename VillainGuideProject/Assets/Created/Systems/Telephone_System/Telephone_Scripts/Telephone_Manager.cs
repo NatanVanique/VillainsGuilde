@@ -11,6 +11,8 @@ public sealed class TelephoneManager : MonoBehaviour, IPointerEnterHandler, IPoi
     private Coroutine ringRoutine;
     private double nextTickAt;
     private double ringEndsAt;
+    private int callCountDay = -1;
+    private int callsToday;
 
     private float TickInterval => Mathf.Max(0f,
         Main_Referencer.Instance.value.dayInMinutes_HourValues * 60f / 24f *
@@ -30,6 +32,8 @@ public sealed class TelephoneManager : MonoBehaviour, IPointerEnterHandler, IPoi
         data.phoneOpen = Main_Referencer.Instance.visual.openPhone.activeSelf;
         data.phoneRinging = Main_Referencer.Instance.value.telephoneRinging;
         data.ringSecondsRemaining = ringEndsAt < 0 ? -1f : SecondsRemaining(ringEndsAt);
+        data.callCountDay = callCountDay;
+        data.callsToday = callsToday;
     }
 
     internal void RestoreState(GameplaySaveData data)
@@ -41,6 +45,8 @@ public sealed class TelephoneManager : MonoBehaviour, IPointerEnterHandler, IPoi
         tickRoutine = StartCoroutine(TickTelephone(data.secondsToPhoneTick));
         SetPhoneState(data.phoneOpen);
         Main_Referencer.Instance.value.telephoneRinging = data.phoneRinging;
+        callCountDay = data.callCountDay;
+        callsToday = data.callsToday;
         Main_Referencer.Instance.visual.telephoneAnimator_Telephone.SetBool("Ringing", data.phoneRinging);
         ringRoutine = data.phoneRinging ? StartCoroutine(StopRingingAfter(data.ringSecondsRemaining)) : null;
     }
@@ -74,10 +80,23 @@ public sealed class TelephoneManager : MonoBehaviour, IPointerEnterHandler, IPoi
 
     private void TryRinging()
     {
-        int currentHour = Main_Referencer.Instance.value.currentHour_HourValues;
+        ValuesReferencer values = Main_Referencer.Instance.value;
+        if (values.telephoneRinging)
+            return;
 
-        float chance = Main_Referencer.Instance.value.callChancePerHour_TelephoneValues
-            .Evaluate(currentHour / 24f);
+        int currentDay = values.currentDay_HourValues;
+        if (callCountDay != currentDay)
+        {
+            callCountDay = currentDay;
+            callsToday = 0;
+        }
+
+        int currentHour = values.currentHour_HourValues;
+
+        float hourlyChance = values.callChancePerHour_TelephoneValues.Evaluate(currentHour / 24f);
+        int popularity = Mathf.Max(1, values.popularityLevel_Popularity);
+        float popularityMultiplier = 0.75f + (popularity - 1) * 0.14f;
+        float chance = Mathf.Clamp01(hourlyChance * popularityMultiplier);
 
         if (chance <= 0f)
         {
@@ -90,17 +109,15 @@ public sealed class TelephoneManager : MonoBehaviour, IPointerEnterHandler, IPoi
             return;
         }
 
-        int tries = Mathf.CeilToInt(
-            (float)Main_Referencer.Instance.value.popularityLevel_Popularity /
-            Main_Referencer.Instance.value.popularitysToNewTry_TelephoneValues);
+        int maximumCalls = 2 + (popularity - 1) / 2;
+        if (callsToday >= maximumCalls)
+            return;
 
-        for (int i = 0; i < tries; i++)
+        int guaranteedCalls = 1 + (popularity - 1) / 3;
+        bool needsGuaranteedCall = currentHour >= 14 && callsToday < guaranteedCalls;
+        if (needsGuaranteedCall || Random.value < chance)
         {
-            if (Random.value < chance)
-            {
-                RingingTelephone();
-                break;
-            }
+            RingingTelephone();
         }
     }
 
@@ -112,6 +129,8 @@ public sealed class TelephoneManager : MonoBehaviour, IPointerEnterHandler, IPoi
             : CreateQuest_Data.QuestType.Single;
         if (!references.manager.questManager.AddQuest(type))
             return;
+
+        callsToday++;
 
         if (type == CreateQuest_Data.QuestType.Route)
             lastRouteQuestDay = references.value.currentDay_HourValues;

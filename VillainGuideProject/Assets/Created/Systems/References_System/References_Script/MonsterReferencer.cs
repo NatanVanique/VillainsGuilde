@@ -7,6 +7,7 @@ public class MonsterReferencer : MonoBehaviour
 {
     public const int MaxMonsterLevel = 10;
     public const int ExperiencePerLevel = 100;
+    private const float StatGrowthScale = 0.4f;
 
     [System.Serializable]
     [DeclareBoxGroup("Upgrade", Title = "Upgrade")]
@@ -71,7 +72,8 @@ public class MonsterReferencer : MonoBehaviour
             {
                 if (upgrade != null)
                 {
-                    upgrade.upgradeValue = Mathf.Clamp01(upgrade.upgradeValue + upgrade.upgradeValueperLevel * levelsGained);
+                    upgrade.upgradeValue = Mathf.Clamp01(upgrade.upgradeValue +
+                        upgrade.upgradeValueperLevel * StatGrowthScale * levelsGained);
                 }
             }
         }

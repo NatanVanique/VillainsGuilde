@@ -10,7 +10,9 @@ public class CreateMonster_Data : SavedGameDefinition
     public LocalizedString monsterDescription;
 
     [Header("Employment")]
-    [Min(0)] public int salaryPerBill = 1;
+    [Min(0)] public int salaryPerBill = 10;
+    [Min(0)] public int salaryIncreasePerLevel = 2;
+    public bool canBeSentOnMissions = true;
     
     [Header("Images")]
     public Sprite bigImage;

@@ -10,6 +10,7 @@ using TriInspector;
 [DeclareBoxGroup("Room", Title = "Room")]
 [DeclareBoxGroup("Economy", Title = "Economy")]
 [DeclareBoxGroup("Life", Title = "Life")]
+[DeclareBoxGroup("State", Title = "State")]
 
 public class ManagerReferencer : MonoBehaviour
 {
@@ -29,6 +30,8 @@ public class ManagerReferencer : MonoBehaviour
     [Group("Room")] public RoomManager roomManager;
 
     [Group("Life")] public Life_Manager lifeManager;
+
+    [Group("State")] public StateManager stateManager;
 
     [Group("Economy")] public MoneyManager moneyManager;
     [Group("Economy")] public BillManager billManager;

@@ -8,6 +8,10 @@ public static class FmodEvents
     /// </summary>
     public const string DuckSound = "Duck_Sound";
     /// <summary>
+    /// Id de evento FMODB8: Letters_Fall
+    /// </summary>
+    public const string LettersFall = "Letters_Fall";
+    /// <summary>
     /// Id de evento FMODB8: Menu_Music
     /// </summary>
     public const string MenuMusic = "Menu_Music";
@@ -15,4 +19,8 @@ public static class FmodEvents
     /// Id de evento FMODB8: Splash_Music
     /// </summary>
     public const string SplashMusic = "Splash_Music";
+    /// <summary>
+    /// Id de evento FMODB8: Game_Music
+    /// </summary>
+    public const string GameMusic = "Game_Music";
 }
