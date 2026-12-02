@@ -31,28 +31,29 @@ MonoBehaviour:
     m_FallbackState: 0
     m_WaitForCompletion: 0
     m_LocalVariables: []
-  salaryPerBill: 2
+  salaryPerBill: 20
+  salaryIncreasePerLevel: 3
   bigImage: {fileID: 21300000, guid: 53ca664b1a0ae774585377616ccfe1d4, type: 3}
   smallImage: {fileID: 0}
   icon: {fileID: 505607914848609327, guid: 508ec17c4b50ed74296772cd7956d66a, type: 3}
   journalImage: {fileID: 21300000, guid: d8a4859fb29955a4a97e694cf5cf2e0e, type: 3}
   baseStats:
   - statType: 0
-    statValue: 0.52
+    statValue: 0.32
   - statType: 1
-    statValue: 0.97
+    statValue: 0.72
   - statType: 2
-    statValue: 0.31
+    statValue: 0.48
   - statType: 3
-    statValue: 0.70
+    statValue: 0.75
   - statType: 4
-    statValue: 0.30
+    statValue: 0.38
   - statType: 5
-    statValue: 0.95
+    statValue: 0.82
   - statType: 6
-    statValue: 0.25
+    statValue: 0.28
   - statType: 7
-    statValue: 0.65
+    statValue: 0.78
   mainPower: 2
   references:
     version: 2

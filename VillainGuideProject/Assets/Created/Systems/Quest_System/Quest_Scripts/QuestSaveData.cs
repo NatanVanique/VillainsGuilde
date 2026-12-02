@@ -82,6 +82,7 @@ public sealed class QuestSaveData
     public long popularityReward, coinsReward;
     public int recruitReward;
     public int pendingRecruitChoices;
+    public List<string> pendingRecruitMonsterIds = new();
     public bool contractChoosing;
     public List<MonsterReward> monsterRewards = new();
 
@@ -115,6 +116,7 @@ public sealed class QuestSaveData
         refs.manager.questManager.CaptureProgress(data);
         refs.manager.journalManager.CaptureProgress(data);
         data.pendingRecruitChoices = refs.manager.contractManager.PendingChoices;
+        data.pendingRecruitMonsterIds.AddRange(refs.manager.contractManager.PendingMonsterIds);
         data.contractChoosing = refs.manager.contractManager.IsChoosing;
         return data;
     }
@@ -147,7 +149,7 @@ public sealed class QuestSaveData
         refs.manager.journalManager.RestoreProgress(this, catalog);
         refs.manager.monsterManager.RefreshRoster();
         refs.manager.questManager.RestoreProgress(this, catalog);
-        refs.manager.contractManager.RestoreChoices(pendingRecruitChoices, contractChoosing);
+        refs.manager.contractManager.RestoreChoices(pendingRecruitChoices, pendingRecruitMonsterIds, contractChoosing);
     }
 
     private static IEnumerable<QuestReferencer.QuestReference> GetQuestReferences(QuestReferencer referencer)

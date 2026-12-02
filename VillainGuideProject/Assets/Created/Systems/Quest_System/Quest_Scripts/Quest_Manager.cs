@@ -15,6 +15,11 @@ public sealed class QuestManager : MonoBehaviour
     private readonly List<QuestMail_Info> questMails = new();
     private readonly HashSet<MonsterReferencer.Monsters> monstersOnTimedMissions = new();
     private readonly List<TimedMission> timedMissions = new();
+    private readonly HashSet<QuestMail_Info> infoPauseOwners = new();
+    private readonly HashSet<QuestMail_Info> selectionPauseOwners = new();
+    private float? timeScaleBeforeQuestUi;
+
+    internal bool IsQuestUiPaused => timeScaleBeforeQuestUi.HasValue;
 
     private sealed class TimedMission
     {
@@ -27,6 +32,53 @@ public sealed class QuestManager : MonoBehaviour
     public void StartResponseTimer(QuestMail_Info mail)
     {
         StartCoroutine(WatchResponseTimer(mail));
+    }
+
+    internal void SetInfoScreenPaused(QuestMail_Info mail, bool paused)
+    {
+        SetPauseOwner(infoPauseOwners, mail, paused);
+    }
+
+    internal void SetMonsterSelectionPaused(QuestMail_Info mail, bool paused)
+    {
+        SetPauseOwner(selectionPauseOwners, mail, paused);
+    }
+
+    internal void ReleaseQuestUiPauses(QuestMail_Info mail)
+    {
+        if (mail == null)
+            return;
+
+        infoPauseOwners.Remove(mail);
+        selectionPauseOwners.Remove(mail);
+        RefreshQuestUiPause();
+    }
+
+    private void SetPauseOwner(HashSet<QuestMail_Info> owners, QuestMail_Info mail, bool paused)
+    {
+        if (mail == null)
+            return;
+
+        if (paused)
+            owners.Add(mail);
+        else
+            owners.Remove(mail);
+        RefreshQuestUiPause();
+    }
+
+    private void RefreshQuestUiPause()
+    {
+        bool shouldPause = infoPauseOwners.Count > 0 || selectionPauseOwners.Count > 0;
+        if (shouldPause && !timeScaleBeforeQuestUi.HasValue)
+        {
+            timeScaleBeforeQuestUi = Time.timeScale;
+            Time.timeScale = 0f;
+        }
+        else if (!shouldPause && timeScaleBeforeQuestUi.HasValue)
+        {
+            Time.timeScale = timeScaleBeforeQuestUi.Value;
+            timeScaleBeforeQuestUi = null;
+        }
     }
 
     private static IEnumerator WatchResponseTimer(QuestMail_Info mail)
@@ -58,6 +110,8 @@ public sealed class QuestManager : MonoBehaviour
         var mission = new TimedMission { quest = quest, monster = monster, accepted = accepted,
             deadline = Time.time + remaining };
         timedMissions.Add(mission);
+        if (accepted)
+            Main_Referencer.Instance.manager.monsterManager.RefreshRoster();
         StartCoroutine(CompleteMissionAfterDelay(mission));
     }
 
@@ -73,6 +127,7 @@ public sealed class QuestManager : MonoBehaviour
         if (mission.accepted)
         {
             monstersOnTimedMissions.Remove(mission.monster);
+            managers.monsterManager.RefreshRoster();
             managers.monsterManager.RefreshMissionAvailability();
         }
 
@@ -311,30 +366,68 @@ public sealed class QuestManager : MonoBehaviour
             return null;
         }
 
-        return singleQuests[Random.Range(0, singleQuests.Length)].quest;
+        int popularity = Main_Referencer.Instance.value.popularityLevel_Popularity;
+        var available = new List<CreateQuest_Data>();
+        foreach (QuestReferencer.QuestReference reference in singleQuests)
+        {
+            if (reference?.quest != null && reference.quest.minPopularity <= popularity &&
+                !IsQuestActive(reference.quest))
+            {
+                available.Add(reference.quest);
+            }
+        }
+
+        return available.Count == 0 ? null : available[Random.Range(0, available.Count)];
     }
 
     private CreateQuest_Data GetNextUncalledRouteQuest()
     {
         QuestReferencer.QuestRoute[] routes = Main_Referencer.Instance.quest.routeQuests;
-
-        while (routes != null && nextRouteIndex < routes.Length)
+        int popularity = Main_Referencer.Instance.value.popularityLevel_Popularity;
+        int flatIndex = 0;
+        foreach (QuestReferencer.QuestRoute route in routes ?? Array.Empty<QuestReferencer.QuestRoute>())
         {
-            QuestReferencer.QuestRoute route = routes[nextRouteIndex++];
-            if (route.quests == null)
+            foreach (QuestReferencer.QuestReference reference in route?.quests ?? Array.Empty<QuestReferencer.QuestReference>())
             {
-                continue;
-            }
+                if (reference?.quest == null)
+                    continue;
 
-            foreach (QuestReferencer.QuestReference quest in route.quests)
-            {
-                if (quest != null && quest.quest != null)
-                {
-                    return quest.quest;
-                }
+                if (flatIndex++ < nextRouteIndex)
+                    continue;
+
+                if (reference.quest.minPopularity > popularity)
+                    return null;
+
+                if (IsQuestActive(reference.quest))
+                    return null;
+
+                nextRouteIndex++;
+                return reference.quest;
             }
         }
-        
+
         return null;
+    }
+
+    private bool IsQuestActive(CreateQuest_Data quest)
+    {
+        if (quest == null)
+            return false;
+
+        foreach (TimedMission mission in timedMissions)
+        {
+            if (mission.quest == quest)
+                return true;
+        }
+
+        Main_Referencer.Instance.visual.questMailContainer_VoiceMail
+            .GetComponentsInChildren(true, questMails);
+        foreach (QuestMail_Info mail in questMails)
+        {
+            if (mail != null && !mail.IsResolved && mail.QuestData == quest)
+                return true;
+        }
+
+        return false;
     }
 }

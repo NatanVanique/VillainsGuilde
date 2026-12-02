@@ -77,6 +77,13 @@ public sealed class StateManager : MonoBehaviour
 
     private void RefreshState()
     {
+        ValuesReferencer.GameStates currentState = references.value.curState_GameValues;
+        if (currentState == ValuesReferencer.GameStates.History ||
+            currentState == ValuesReferencer.GameStates.Tutorial)
+        {
+            return;
+        }
+
         ManagerReferencer managers = references.manager;
         bool isTense = (managers.billManager != null && managers.billManager.IsOpen) ||
                        (managers.journalManager != null && managers.journalManager.IsOpen);

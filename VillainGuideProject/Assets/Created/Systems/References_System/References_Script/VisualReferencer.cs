@@ -68,6 +68,10 @@ public class VisualReferencer : MonoBehaviour
     [Group("Voice Mail")] public TMP_Text missionDescriptionText;
     [Group("Voice Mail")] public RectTransform goodDiscoveriesContent;
     [Group("Voice Mail")] public RectTransform badDiscoveriesContent;
+    [Group("Voice Mail")] public Color routeQuestMailBackgroundColor = new(0.45f, 0.15f, 0.55f, 1f);
+    [Group("Voice Mail")] public Color routeQuestMailTextColor = Color.white;
+    [Group("Voice Mail")] public Color questMailAccentSourceColor = new(0.765f, 0.231f, 0.529f, 1f);
+    [Group("Voice Mail")] public Color routeQuestMailAccentColor = Color.black;
 
     [Group("Monster Selection")] public GameObject selectionCanvas_MonsterSelection;
     [Group("Monster Selection")] public GameObject roomMonsters;
@@ -84,7 +88,6 @@ public class VisualReferencer : MonoBehaviour
     [Group("Monster Selection")] public Button nextButton_MonsterSelection;
     [Group("Monster Selection")] public Button sendButton_MonsterSelection;
     [Group("Monster Selection")] public TMP_Text sendButtonText_MonsterSelection;
-
     [Group("Monster Selection")] public Button backButton_MonsterSelection;
     
     [Group("Looking For Job")] public Canvas lookingForJobCanvas_LookingForJob;

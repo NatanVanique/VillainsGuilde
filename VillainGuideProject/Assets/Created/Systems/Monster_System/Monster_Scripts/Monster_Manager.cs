@@ -53,6 +53,7 @@ public sealed class MonsterManager : MonoBehaviour
         visual.voiceMailCanvas_voiceMail.SetActive(false);
         RefreshSelection();
         visual.selectionCanvas_MonsterSelection.SetActive(true);
+        Main_Referencer.Instance.manager.questManager.SetMonsterSelectionPaused(quest, paused: true);
         return true;
     }
 
@@ -64,7 +65,8 @@ public sealed class MonsterManager : MonoBehaviour
             return;
 
         MonsterReferencer.Monsters monster = FindMonster(profile);
-        if (monster == null || !monster.IsAvailable(references.value.currentDay_HourValues))
+        if (monster == null || !monster.IsAvailable(references.value.currentDay_HourValues) ||
+            references.manager.questManager.IsMonsterInProgress(monster))
             return;
 
         selectedQuest = null;
@@ -89,13 +91,18 @@ public sealed class MonsterManager : MonoBehaviour
         foreach (RoomMonsterInteraction view in roomMonsters)
         {
             MonsterReferencer.Monsters monster = FindMonster(view.Profile);
-            view.SetAvailable(monster != null && monster.IsAvailable(references.value.currentDay_HourValues));
+            bool available = monster != null &&
+                monster.IsAvailable(references.value.currentDay_HourValues) &&
+                !references.manager.questManager.IsMonsterInProgress(monster);
+            view.SetAvailable(available);
         }
 
         if (selectedQuest == null)
             return;
 
-        MonsterReferencer.Monsters previousSelection = availableMonsters[selectedIndex];
+        MonsterReferencer.Monsters previousSelection = selectedIndex >= 0 && selectedIndex < availableMonsters.Count
+            ? availableMonsters[selectedIndex]
+            : null;
         CollectAvailableMonsters();
         if (availableMonsters.Count == 0)
         {
@@ -103,7 +110,8 @@ public sealed class MonsterManager : MonoBehaviour
             return;
         }
 
-        selectedIndex = Mathf.Max(0, availableMonsters.IndexOf(previousSelection));
+        int previousIndex = availableMonsters.IndexOf(previousSelection);
+        selectedIndex = previousIndex >= 0 ? previousIndex : 0;
         RefreshSelection();
     }
 
@@ -113,7 +121,8 @@ public sealed class MonsterManager : MonoBehaviour
         availableMonsters.Clear();
         foreach (MonsterReferencer.Monsters monster in references.monster.monsters)
         {
-            if (monster != null && monster.IsAvailable(references.value.currentDay_HourValues))
+            if (monster != null && monster.IsAvailable(references.value.currentDay_HourValues) &&
+                !references.manager.questManager.IsMonsterInProgress(monster))
                 availableMonsters.Add(monster);
         }
     }
@@ -126,6 +135,7 @@ public sealed class MonsterManager : MonoBehaviour
             return;
         }
 
+        QuestMail_Info questSelection = selectedQuest;
         ClearDisplayedName();
         visual.selectionCanvas_MonsterSelection.SetActive(false);
         if (roomProfile != null)
@@ -134,6 +144,7 @@ public sealed class MonsterManager : MonoBehaviour
             return;
         }
 
+        Main_Referencer.Instance.manager.questManager.SetMonsterSelectionPaused(questSelection, paused: false);
         selectedQuest = null;
         visual.voiceMailCanvas_voiceMail.SetActive(true);
         RoomManager roomManager = Main_Referencer.Instance.manager.roomManager;

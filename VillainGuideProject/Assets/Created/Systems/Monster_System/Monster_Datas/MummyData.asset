@@ -31,7 +31,8 @@ MonoBehaviour:
     m_FallbackState: 0
     m_WaitForCompletion: 0
     m_LocalVariables: []
-  salaryPerBill: 1
+  salaryPerBill: 15
+  salaryIncreasePerLevel: 2
   bigImage: {fileID: 21300000, guid: 30adfbccca6f57447aefa07c1cd865f0, type: 3}
   smallImage: {fileID: 0}
   icon: {fileID: 2973255062055760650, guid: 508ec17c4b50ed74296772cd7956d66a, type: 3}
@@ -44,22 +45,22 @@ MonoBehaviour:
   delicacy: 0
   baseStats:
   - statType: 0
-    statValue: 0.50
+    statValue: 0.55
   - statType: 1
-    statValue: 0.48
+    statValue: 0.30
   - statType: 2
-    statValue: 0.69
+    statValue: 0.62
   - statType: 3
     statValue: 0.38
   - statType: 4
-    statValue: 0.50
+    statValue: 0.82
   - statType: 5
-    statValue: 0.84
+    statValue: 0.70
   - statType: 6
-    statValue: 0.16
+    statValue: 0.22
   - statType: 7
-    statValue: 0.87
-  mainPower: 1
+    statValue: 0.45
+  mainPower: 2
   references:
     version: 2
     RefIds: []

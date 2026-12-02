@@ -7,7 +7,7 @@ using UnityEngine.SceneManagement;
 [DisallowMultipleComponent]
 public sealed class GameSaveSystem : MonoBehaviour
 {
-    private const string GameScene = "03_GameScene";
+    private const string GameScene = "02_GameScene";
     private const string MenuScene = "01_MenuScene";
     private const float AutosaveSeconds = 60f;
 

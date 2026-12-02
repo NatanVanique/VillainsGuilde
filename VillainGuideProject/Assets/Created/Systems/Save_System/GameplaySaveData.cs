@@ -37,6 +37,10 @@ public sealed class GameplaySaveData
     public bool phoneOpen;
     public bool phoneRinging;
     public float ringSecondsRemaining;
+    public int callCountDay = -1;
+    public int callsToday;
+    public bool hasSavedGameState;
+    public ValuesReferencer.GameStates gameState;
 
     public static GameplaySaveData Capture(Main_Referencer references)
     {
@@ -51,6 +55,8 @@ public sealed class GameplaySaveData
             balance = managers.moneyManager.Balance,
             popularityLevel = values.popularityLevel_Popularity,
             popularityXp = values.popularityXp_Popularity,
+            hasSavedGameState = true,
+            gameState = values.curState_GameValues,
             roomScreen = managers.roomManager.CurrentScreen,
             roomNavigationHidden = managers.roomManager.NavigationHidden,
             hasPopUp = values.hasPopUp,
@@ -78,6 +84,9 @@ public sealed class GameplaySaveData
         managers.moneyManager.RestoreBalance(balance);
         values.popularityLevel_Popularity = popularityLevel;
         values.popularityXp_Popularity = popularityXp;
+        values.curState_GameValues = hasSavedGameState
+            ? gameState
+            : ValuesReferencer.GameStates.Normal;
         visual.lookingForJobCanvas_LookingForJob.enabled = jobBoardEnabled;
         visual.contractTooltipCanvas_ContractTolltip.enabled = contractTooltipEnabled;
         visual.lookingForJobCanvas_LookingForJob.gameObject.SetActive(jobBoardActive);

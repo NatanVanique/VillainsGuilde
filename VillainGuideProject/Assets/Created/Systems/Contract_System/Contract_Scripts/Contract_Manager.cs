@@ -4,10 +4,13 @@ using UnityEngine;
 public sealed class ContractManager : MonoBehaviour
 {
     private readonly List<ContractMonsterCard> cards = new();
+    private readonly List<string> pendingMonsterIds = new();
+    private int genericChoices;
     private MonsterReferencer.Monsters selectedMonster;
     private VisualReferencer visual;
 
-    internal int PendingChoices { get; private set; }
+    internal int PendingChoices => genericChoices + pendingMonsterIds.Count;
+    internal IReadOnlyList<string> PendingMonsterIds => pendingMonsterIds;
     internal bool IsChoosing => visual.lookingForJobCanvas_LookingForJob.gameObject.activeSelf ||
         visual.contractTooltipCanvas_ContractTolltip.gameObject.activeSelf;
 
@@ -31,14 +34,38 @@ public sealed class ContractManager : MonoBehaviour
         }
 
         int previous = PendingChoices;
-        PendingChoices = Mathf.Min(previous + Mathf.Max(0, amount), candidates);
+        int freeCandidates = Mathf.Max(0, candidates - pendingMonsterIds.Count);
+        genericChoices = Mathf.Min(genericChoices + Mathf.Max(0, amount), freeCandidates);
         return PendingChoices - previous;
     }
 
-    internal void RestoreChoices(int amount, bool choosing)
+    internal int AddRecruitRewards(IEnumerable<string> monsterIds)
     {
-        PendingChoices = 0;
-        AddRecruitChoices(amount);
+        if (monsterIds == null)
+            return 0;
+
+        int added = 0;
+        foreach (string id in monsterIds)
+        {
+            if (string.IsNullOrWhiteSpace(id) || pendingMonsterIds.Contains(id))
+                continue;
+
+            MonsterReferencer.Monsters monster = FindMonster(id);
+            if (monster?.monstersProfile == null || monster.contracted)
+                continue;
+
+            pendingMonsterIds.Add(monster.monstersProfile.SaveId);
+            added++;
+        }
+        return added;
+    }
+
+    internal void RestoreChoices(int amount, IEnumerable<string> monsterIds, bool choosing)
+    {
+        genericChoices = 0;
+        pendingMonsterIds.Clear();
+        AddRecruitRewards(monsterIds);
+        AddRecruitChoices(Mathf.Max(0, amount - pendingMonsterIds.Count));
         if (choosing)
             ShowPendingChoices();
         else
@@ -59,7 +86,8 @@ public sealed class ContractManager : MonoBehaviour
         {
             foreach (MonsterReferencer.Monsters monster in Main_Referencer.Instance.monster.monsters)
             {
-                if (monster?.monstersProfile == null || monster.contracted)
+                if (monster?.monstersProfile == null || monster.contracted ||
+                    (genericChoices <= 0 && !pendingMonsterIds.Contains(monster.monstersProfile.SaveId)))
                     continue;
 
                 ContractMonsterCard card = Instantiate(visual.contractCard_LookingForJob,
@@ -92,12 +120,25 @@ public sealed class ContractManager : MonoBehaviour
         if (selectedMonster == null || selectedMonster.contracted || PendingChoices <= 0)
             return;
 
+        string selectedId = selectedMonster.monstersProfile.SaveId;
         selectedMonster.contracted = true;
         selectedMonster.happiness = 1f;
-        PendingChoices--;
+        if (!pendingMonsterIds.Remove(selectedId))
+            genericChoices = Mathf.Max(0, genericChoices - 1);
         Main_Referencer.Instance.manager.monsterManager.RefreshRoster();
         ShowPendingChoices();
         GameSaveSystem.RequestAutosave();
+    }
+
+    private static MonsterReferencer.Monsters FindMonster(string id)
+    {
+        foreach (MonsterReferencer.Monsters monster in Main_Referencer.Instance.monster.monsters)
+        {
+            if (monster?.monstersProfile != null &&
+                (monster.monstersProfile.SaveId == id || monster.monstersProfile.name == id))
+                return monster;
+        }
+        return null;
     }
 
     private void ShowInfo()

@@ -62,8 +62,8 @@ public static class DoTweenEffects_Commands
     public static void DoTweenAnchorPosYAndHeight(RectTransform target, float positionY, float height, float duration, Ease ease)
     {
         target.DOKill();
-        target.DOAnchorPosY(positionY, duration).SetEase(ease);
-        target.DOSizeDelta(new Vector2(target.sizeDelta.x, height), duration).SetEase(ease);
+        target.DOAnchorPosY(positionY, duration).SetEase(ease).SetUpdate(true);
+        target.DOSizeDelta(new Vector2(target.sizeDelta.x, height), duration).SetEase(ease).SetUpdate(true);
     }
 
     public static void DoTweenPop(Transform target, float duration, float intensity)
