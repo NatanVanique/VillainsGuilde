@@ -1,3 +1,4 @@
+using System;
 using DG.Tweening;
 using UnityEngine;
 
@@ -70,8 +71,14 @@ public sealed class RoomManager : MonoBehaviour
 
     public void GoToScreen(int position, bool hideNavigation)
     {
+        GoToScreen(position, hideNavigation, null);
+    }
+
+    public void GoToScreen(int position, bool hideNavigation, Action onComplete)
+    {
         if (!TryGetRoomScreen(position, out RectTransform screen))
         {
+            onComplete?.Invoke();
             return;
         }
 
@@ -79,7 +86,9 @@ public sealed class RoomManager : MonoBehaviour
         DoTweenEffects_Commands.DoTweenAnchorPosX(
             backgroundContent,
             initialContentPositionX - screen.anchoredPosition.x,
-            screenTransitionDuration, screenTransitionEase);
+            screenTransitionDuration, screenTransitionEase)
+            .SetUpdate(true)
+            .OnComplete(() => onComplete?.Invoke());
         UpdateNavigationButtons();
         if (hideNavigation)
         {

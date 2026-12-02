@@ -253,12 +253,20 @@ public class QuestMail_Info : MonoBehaviour
     public void openMonsters()
     {
         ManagerReferencer managers = Main_Referencer.Instance.manager;
-        if (managers.monsterManager.OpenSelection(this))
-            managers.roomManager.GoToScreen(-1);
+        if (managers.monsterManager.OpenSelection(this, deferDisplay: true))
+        {
+            managers.roomManager.GoToScreen(
+                -1,
+                hideNavigation: true,
+                onComplete: managers.monsterManager.ShowSelectionAfterRoomTransition);
+        }
     }
 
     public void AssignMonster(MonsterReferencer.Monsters monster)
     {
+        if (monster?.monstersProfile != null && !monster.monstersProfile.canBeSentOnMissions)
+            monster = null;
+
         AssignedMonster = monster;
         bool hasMonster = monster != null;
         acceptButton.interactable = hasMonster;

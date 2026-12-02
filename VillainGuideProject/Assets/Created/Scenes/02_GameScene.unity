@@ -426,10 +426,6 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 5095610060817843897, guid: 00000000000000000000000000000036, type: 3}
-      propertyPath: m_AnchoredPosition.x
-      value: -50.23047
-      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -3812,14 +3808,6 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 898469218}
     - target: {fileID: 4726212440438625469, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
-      propertyPath: failedContainer_Life
-      value: 
-      objectReference: {fileID: 1999618825}
-    - target: {fileID: 4726212440438625469, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
-      propertyPath: healthContainer_Life
-      value: 
-      objectReference: {fileID: 920000000}
-    - target: {fileID: 4726212440438625469, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
       propertyPath: badDiscoveriesContent
       value: 
       objectReference: {fileID: 6476883213199858471}
@@ -3839,10 +3827,6 @@ PrefabInstance:
       propertyPath: missionDescriptionText
       value: 
       objectReference: {fileID: 898469215}
-    - target: {fileID: 4726212440438625469, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
-      propertyPath: screensRoom.Array.size
-      value: 3
-      objectReference: {fileID: 0}
     - target: {fileID: 4726212440438625469, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
       propertyPath: bigImage_ContractTolltip
       value: 
@@ -3915,10 +3899,6 @@ PrefabInstance:
       propertyPath: telephoneAnimator_Telephone
       value: 
       objectReference: {fileID: 483798449}
-    - target: {fileID: 4726212440438625469, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
-      propertyPath: healthImages_Life.Array.size
-      value: 3
-      objectReference: {fileID: 0}
     - target: {fileID: 4726212440438625469, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
       propertyPath: levelSlider_MonsterSelection
       value: 
@@ -4003,18 +3983,6 @@ PrefabInstance:
       propertyPath: vacationControls_MonsterSelection
       value: 
       objectReference: {fileID: 920000102}
-    - target: {fileID: 4726212440438625469, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
-      propertyPath: failedHealthImages_Life.Array.size
-      value: 3
-      objectReference: {fileID: 0}
-    - target: {fileID: 4726212440438625469, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
-      propertyPath: screensRoom.Array.data[1].position
-      value: -1
-      objectReference: {fileID: 0}
-    - target: {fileID: 4726212440438625469, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
-      propertyPath: screensRoom.Array.data[2].position
-      value: 1
-      objectReference: {fileID: 0}
     - target: {fileID: 4726212440438625469, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
       propertyPath: contractCardContainer_LookingForJob
       value: 
@@ -4104,10 +4072,6 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 7396132290436264425}
     - target: {fileID: 4726212440438625469, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
-      propertyPath: rewardsNewComponents_Journal.Array.data[0].levelUpObject
-      value: 
-      objectReference: {fileID: 0}
-    - target: {fileID: 4726212440438625469, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
       propertyPath: rewardsNewComponents_Journal.Array.data[1].levelUpObject
       value: 
       objectReference: {fileID: 735512418}
@@ -4119,14 +4083,6 @@ PrefabInstance:
       propertyPath: rewardsNewComponents_Journal.Array.data[3].levelUpObject
       value: 
       objectReference: {fileID: 735512410}
-    - target: {fileID: 4726212440438625469, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
-      propertyPath: rewardsNewComponents_Journal.Array.data[0].LevelValueText
-      value: 
-      objectReference: {fileID: 0}
-    - target: {fileID: 4726212440438625469, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
-      propertyPath: rewardsNewComponents_Journal.Array.data[0].progressSlider
-      value: 
-      objectReference: {fileID: 0}
     - target: {fileID: 4726212440438625469, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
       propertyPath: rewardsNewComponents_Journal.Array.data[1].LevelValueText
       value: 
@@ -4152,10 +4108,6 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 735512413}
     - target: {fileID: 4726212440438625469, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
-      propertyPath: rewardsNewComponents_Journal.Array.data[0].numbersValueText
-      value: 
-      objectReference: {fileID: 0}
-    - target: {fileID: 4726212440438625469, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
       propertyPath: rewardsNewComponents_Journal.Array.data[1].numbersValueText
       value: 
       objectReference: {fileID: 735512420}
@@ -4167,30 +4119,6 @@ PrefabInstance:
       propertyPath: rewardsNewComponents_Journal.Array.data[3].numbersValueText
       value: 
       objectReference: {fileID: 735512412}
-    - target: {fileID: 5717543905197242760, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
-      propertyPath: velocity_Bars
-      value: 2
-      objectReference: {fileID: 0}
-    - target: {fileID: 5717543905197242760, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
-      propertyPath: curState_GameValues
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 5717543905197242760, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
-      propertyPath: NewsTabText_JournalValues.m_TableEntryReference.m_KeyId
-      value: 25410768897
-      objectReference: {fileID: 0}
-    - target: {fileID: 5717543905197242760, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
-      propertyPath: RewardsTabText_JournalValues.m_TableEntryReference.m_KeyId
-      value: 25410768898
-      objectReference: {fileID: 0}
-    - target: {fileID: 5717543905197242760, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
-      propertyPath: NewsTabText_JournalValues.m_TableReference.m_TableCollectionName
-      value: GUID:521794ee59605654f9b774b50a6ec8cb
-      objectReference: {fileID: 0}
-    - target: {fileID: 5717543905197242760, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
-      propertyPath: RewardsTabText_JournalValues.m_TableReference.m_TableCollectionName
-      value: GUID:521794ee59605654f9b774b50a6ec8cb
-      objectReference: {fileID: 0}
     - target: {fileID: 7618967074502631834, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
       propertyPath: barsManager
       value: 

@@ -52,6 +52,9 @@ public sealed class DaycicleManager : MonoBehaviour
 
     private void HourUpdate()
     {
+        if (Main_Referencer.Instance.value.curState_GameValues == ValuesReferencer.GameStates.History)
+            return;
+
         float secondsPerHour = Mathf.Max(
             0.01f,
             Main_Referencer.Instance.value.dayInMinutes_HourValues * 60f / 24f);

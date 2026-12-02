@@ -12,6 +12,7 @@ public class CreateMonster_Data : SavedGameDefinition
     [Header("Employment")]
     [Min(0)] public int salaryPerBill = 10;
     [Min(0)] public int salaryIncreasePerLevel = 2;
+    public bool canBeSentOnMissions = true;
     
     [Header("Images")]
     public Sprite bigImage;

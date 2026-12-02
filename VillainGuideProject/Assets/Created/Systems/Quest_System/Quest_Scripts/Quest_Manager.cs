@@ -97,6 +97,9 @@ public sealed class QuestManager : MonoBehaviour
 
     private void StartMission(CreateQuest_Data quest, MonsterReferencer.Monsters monster, bool accepted, float remaining)
     {
+        if (accepted && (monster?.monstersProfile == null || !monster.monstersProfile.canBeSentOnMissions))
+            return;
+
         if (!accepted && quest.type == CreateQuest_Data.QuestType.Route)
         {
             Main_Referencer.Instance.manager.journalManager.RegisterNew(
