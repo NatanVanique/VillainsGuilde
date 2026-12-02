@@ -235,6 +235,7 @@ public sealed class QuestManager : MonoBehaviour
         }
 
         CreateMail().setInfo(data);
+        Main_Referencer.Instance.manager.stateManager?.RegisterCallReceived();
         GameSaveSystem.RequestAutosave();
         return true;
     }

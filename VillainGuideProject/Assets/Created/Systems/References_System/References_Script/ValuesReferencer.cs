@@ -12,9 +12,12 @@ using System.Collections.Generic;
 [DeclareFoldoutGroup("Quest Values", Expanded = true)]
 [DeclareFoldoutGroup("Monster Values", Expanded = true)]
 [DeclareFoldoutGroup("Journal Values", Expanded = true)]
+[DeclareFoldoutGroup("Game Values", Expanded = true)]
 
 public class ValuesReferencer : MonoBehaviour
 {
+    private readonly HashSet<GameObject> openPopups = new();
+
     [Group("Hour Values")] public Gradient dayGradient_HourValues;
     [Group("Hour Values")] public int currentHour_HourValues;
     [Group("Hour Values")] public float dayInMinutes_HourValues;
@@ -51,4 +54,35 @@ public class ValuesReferencer : MonoBehaviour
     [Group("Journal Values")] public LocalizedString NoMissionResults_JournalValues;
     [Group("Journal Values")] public LocalizedString MissingWinArticle_JournalValues;
     [Group("Journal Values")] public LocalizedString MissingLossArticle_JournalValues;
+
+    [Group("Game Values")] public GameStates curState_GameValues;
+    [Group("Game Values")] public bool hasPopUp;
+
+    public void SetPopupOpen(GameObject popup, bool isOpen)
+    {
+        if (popup == null)
+        {
+            return;
+        }
+
+        if (isOpen)
+        {
+            openPopups.Add(popup);
+        }
+        else
+        {
+            openPopups.Remove(popup);
+        }
+
+        hasPopUp = openPopups.Count > 0;
+    }
+
+    public enum  GameStates
+    {
+        History,
+        Tutorial,
+        Normal,
+        Working,
+        Tense,
+    }
 }

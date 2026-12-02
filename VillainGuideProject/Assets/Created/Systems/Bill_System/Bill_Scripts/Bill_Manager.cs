@@ -21,6 +21,8 @@ public sealed class BillManager : MonoBehaviour
     private bool penaltyPending;
     private float previousTimeScale = 1f;
 
+    internal bool IsOpen => openDay > 0;
+
     private void Start()
     {
         references = Main_Referencer.Instance;

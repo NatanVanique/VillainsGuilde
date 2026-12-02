@@ -3,42 +3,28 @@ using UnityEngine;
 [DisallowMultipleComponent]
 public sealed class PopupBars : MonoBehaviour
 {
-    private Bars_Manager barsManager;
-
     private void OnEnable()
     {
-        RegisterOpenPopup();
+        SetPopupOpen(true);
     }
 
     private void Start()
     {
-        // An initially active popup can enable before the scene references awaken.
-        if (barsManager == null)
-        {
-            RegisterOpenPopup();
-        }
+        // An initially active popup can enable before Main_Referencer finishes Awake.
+        SetPopupOpen(true);
     }
 
     private void OnDisable()
     {
-        if (barsManager != null)
-        {
-            barsManager.SetPopupOpen(gameObject, false);
-        }
+        SetPopupOpen(false);
     }
 
-    private void RegisterOpenPopup()
+    private void SetPopupOpen(bool isOpen)
     {
         Main_Referencer references = Main_Referencer.Instance;
-        if (references == null || references.manager == null)
+        if (references != null && references.value != null)
         {
-            return;
-        }
-
-        barsManager = references.manager.barsManager;
-        if (barsManager != null)
-        {
-            barsManager.SetPopupOpen(gameObject, true);
+            references.value.SetPopupOpen(gameObject, isOpen);
         }
     }
 }

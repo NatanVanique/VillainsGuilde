@@ -75,6 +75,9 @@
 		</relationship>
 	</object>
 	<object class="EventMixerMaster" id="{03bcb828-0883-4a71-ae6c-1b26d3914871}">
+		<property name="volume">
+			<value>-2.5</value>
+		</property>
 		<relationship name="effectChain">
 			<destination>{338806d7-61f6-44cc-975b-20cb64eec03c}</destination>
 		</relationship>
@@ -182,7 +185,7 @@
 	<object class="MixerBusFader" id="{13b694f7-bcf5-4693-9d76-5fcb0743f823}" />
 	<object class="ChorusEffect" id="{3c1d2d03-3978-4c1a-ae3e-481cefa3a9f6}">
 		<property name="rate">
-			<value>3.60000014</value>
+			<value>0.439999998</value>
 		</property>
 		<property name="depth">
 			<value>22</value>
@@ -190,7 +193,7 @@
 	</object>
 	<object class="SFXReverbEffect" id="{84bece14-3318-4c76-ae4d-a2814f9d6754}">
 		<property name="decayTime">
-			<value>1800</value>
+			<value>450</value>
 		</property>
 		<property name="HFDecayRatio">
 			<value>53.5</value>

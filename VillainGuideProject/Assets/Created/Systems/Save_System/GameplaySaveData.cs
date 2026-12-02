@@ -25,8 +25,8 @@ public sealed class GameplaySaveData
 
     public int roomScreen;
     public bool roomNavigationHidden;
-    public float barsProgress;
-    public bool barsManuallyOpen;
+    public bool hasPopUp;
+    public bool firstCallReceivedToday;
     public bool jobBoardActive;
     public bool jobBoardEnabled;
     public bool contractTooltipActive;
@@ -53,8 +53,8 @@ public sealed class GameplaySaveData
             popularityXp = values.popularityXp_Popularity,
             roomScreen = managers.roomManager.CurrentScreen,
             roomNavigationHidden = managers.roomManager.NavigationHidden,
-            barsProgress = managers.barsManager.Progress,
-            barsManuallyOpen = managers.barsManager.ManuallyOpen,
+            hasPopUp = values.hasPopUp,
+            firstCallReceivedToday = managers.stateManager != null && managers.stateManager.FirstCallReceivedToday,
             jobBoardActive = visual.lookingForJobCanvas_LookingForJob.gameObject.activeSelf,
             jobBoardEnabled = visual.lookingForJobCanvas_LookingForJob.enabled,
             contractTooltipActive = visual.contractTooltipCanvas_ContractTolltip.gameObject.activeSelf,
@@ -82,9 +82,10 @@ public sealed class GameplaySaveData
         visual.contractTooltipCanvas_ContractTolltip.enabled = contractTooltipEnabled;
         visual.lookingForJobCanvas_LookingForJob.gameObject.SetActive(jobBoardActive);
         visual.contractTooltipCanvas_ContractTolltip.gameObject.SetActive(contractTooltipActive);
+        values.hasPopUp = hasPopUp;
         managers.lifeManager.RestoreState(this);
         managers.roomManager.RestoreScreen(roomScreen, roomNavigationHidden);
         managers.telephoneManager.RestoreState(this);
-        managers.barsManager.RestoreProgress(barsProgress, barsManuallyOpen);
+        managers.stateManager?.RestoreState(this);
     }
 }

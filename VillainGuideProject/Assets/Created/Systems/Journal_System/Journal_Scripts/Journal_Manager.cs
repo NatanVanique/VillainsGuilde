@@ -28,6 +28,7 @@ public sealed class JournalManager : MonoBehaviour
     private int totalRecruits;
 
     internal bool IsPresentingEdition => waitingForFailedPanel || timeScaleBeforeJournal.HasValue;
+    internal bool IsOpen => timeScaleBeforeJournal.HasValue;
 
     private void Start()
     {
