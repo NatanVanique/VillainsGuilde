@@ -1,108 +1,218 @@
+using System;
 using System.Collections.Generic;
+using TMPro;
 using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.Localization;
+using Button = UnityEngine.UI.Button;
+using Monster = MonsterReferencer.Monsters;
 
 public sealed class ContractManager : MonoBehaviour
 {
-    private readonly List<ContractMonsterCard> cards = new();
-    private readonly List<string> pendingMonsterIds = new();
-    private int genericChoices;
-    private MonsterReferencer.Monsters selectedMonster;
-    private VisualReferencer visual;
+    [SerializeField] private Button previousButton;
+    [SerializeField] private Button nextButton;
+    [SerializeField] private TMP_Text choiceTitle;
 
-    internal int PendingChoices => genericChoices + pendingMonsterIds.Count;
-    internal IReadOnlyList<string> PendingMonsterIds => pendingMonsterIds;
-    internal bool IsChoosing => visual.lookingForJobCanvas_LookingForJob.gameObject.activeSelf ||
-        visual.contractTooltipCanvas_ContractTolltip.gameObject.activeSelf;
+    private readonly Queue<CreateQuest_Data> pendingRewards = new();
+    private readonly List<Monster> candidates = new();
+    private readonly List<ContractMonsterCard> cards = new();
+    private VisualReferencer visual;
+    private LocalizedString currentQuestName;
+    private string defaultChoiceTitle;
+    private int selectedIndex;
+    private float? timeScaleBeforeContracts;
 
     private void Start()
     {
         visual = Main_Referencer.Instance.visual;
+        defaultChoiceTitle = choiceTitle.text;
         visual.hireButton_ContractTooltip.onClick.AddListener(HireSelected);
-        visual.returnButton_ContractTooltip.onClick.AddListener(ShowPendingChoices);
+        visual.returnButton_ContractTooltip.onClick.AddListener(ReturnToCards);
         visual.infoButton_ContractTolltip.onClick.AddListener(ShowInfo);
         visual.statsButton_ContractTolltip.onClick.AddListener(ShowStats);
+        previousButton.onClick.AddListener(() => Navigate(-1));
+        nextButton.onClick.AddListener(() => Navigate(1));
+        AddInputBlocker(visual.lookingForJobCanvas_LookingForJob);
+        AddInputBlocker(visual.contractTooltipCanvas_ContractTolltip);
         SetScreens(false, false);
     }
 
-    internal int AddRecruitChoices(int amount)
+    internal static List<Monster> GetAvailableCandidates(CreateQuest_Data quest)
     {
-        int candidates = 0;
-        foreach (MonsterReferencer.Monsters monster in Main_Referencer.Instance.monster.monsters)
-        {
-            if (monster?.monstersProfile != null && !monster.contracted)
-                candidates++;
-        }
+        var available = new List<Monster>();
+        if (quest != null && (!quest.hasCharacterReward || quest.monsterRewardOptions == null))
+            return available;
 
-        int previous = PendingChoices;
-        int freeCandidates = Mathf.Max(0, candidates - pendingMonsterIds.Count);
-        genericChoices = Mathf.Min(genericChoices + Mathf.Max(0, amount), freeCandidates);
-        return PendingChoices - previous;
+        foreach (Monster monster in Main_Referencer.Instance.monster.monsters)
+        {
+            if (monster?.monstersProfile != null && !monster.contracted &&
+                (quest == null || Array.IndexOf(quest.monsterRewardOptions, monster.monstersProfile) >= 0))
+                available.Add(monster);
+        }
+        return available;
     }
 
-    internal int AddRecruitRewards(IEnumerable<string> monsterIds)
+    internal void QueueReward(CreateQuest_Data quest)
     {
-        if (monsterIds == null)
-            return 0;
-
-        int added = 0;
-        foreach (string id in monsterIds)
-        {
-            if (string.IsNullOrWhiteSpace(id) || pendingMonsterIds.Contains(id))
-                continue;
-
-            MonsterReferencer.Monsters monster = FindMonster(id);
-            if (monster?.monstersProfile == null || monster.contracted)
-                continue;
-
-            pendingMonsterIds.Add(monster.monstersProfile.SaveId);
-            added++;
-        }
-        return added;
+        if (quest != null && quest.hasCharacterReward && GetAvailableCandidates(quest).Count > 0)
+            pendingRewards.Enqueue(quest);
     }
 
-    internal void RestoreChoices(int amount, IEnumerable<string> monsterIds, bool choosing)
+    internal int CountAvailableChoices()
     {
-        genericChoices = 0;
-        pendingMonsterIds.Clear();
-        AddRecruitRewards(monsterIds);
-        AddRecruitChoices(Mathf.Max(0, amount - pendingMonsterIds.Count));
-        if (choosing)
+        var matches = new Dictionary<Monster, List<Monster>>();
+        foreach (CreateQuest_Data quest in pendingRewards)
+            MatchReward(GetAvailableCandidates(quest), matches, new HashSet<Monster>());
+        return matches.Count;
+    }
+
+    private static bool MatchReward(List<Monster> options, Dictionary<Monster, List<Monster>> matches,
+        HashSet<Monster> visited)
+    {
+        foreach (Monster monster in options)
+        {
+            if (!visited.Add(monster))
+                continue;
+            if (!matches.TryGetValue(monster, out List<Monster> otherOptions) ||
+                MatchReward(otherOptions, matches, visited))
+            {
+                matches[monster] = options;
+                return true;
+            }
+        }
+        return false;
+    }
+
+    internal void CaptureProgress(QuestSaveData data)
+    {
+        foreach (CreateQuest_Data quest in pendingRewards)
+            data.pendingContractQuestIds.Add(quest != null ? quest.SaveId : string.Empty);
+        data.contractChoosing = timeScaleBeforeContracts.HasValue;
+        data.timeScaleBeforeContracts = timeScaleBeforeContracts.GetValueOrDefault(1f);
+    }
+
+    internal void RestoreProgress(QuestSaveData data, QuestSaveData.Catalog catalog)
+    {
+        pendingRewards.Clear();
+        if (data.pendingContractQuestIds != null)
+        {
+            foreach (string questId in data.pendingContractQuestIds)
+                pendingRewards.Enqueue(string.IsNullOrEmpty(questId) ? null : catalog.Quest(questId));
+        }
+
+        bool legacy = pendingRewards.Count == 0 && data.pendingRecruitChoices > 0;
+        if (legacy)
+        {
+            int legacyChoices = Mathf.Min(data.pendingRecruitChoices, GetAvailableCandidates(null).Count);
+            for (int i = 0; i < legacyChoices; i++)
+                pendingRewards.Enqueue(null);
+        }
+
+        if (data.contractChoosing)
+        {
+            timeScaleBeforeContracts = legacy ? 1f : data.timeScaleBeforeContracts;
             ShowPendingChoices();
+        }
         else
             SetScreens(false, false);
     }
 
     public void ShowPendingChoices()
     {
-        selectedMonster = null;
+        SetChoiceTitle(null);
         foreach (ContractMonsterCard card in cards)
         {
             card.gameObject.SetActive(false);
             Destroy(card.gameObject);
         }
         cards.Clear();
+        candidates.Clear();
 
-        if (PendingChoices > 0)
+        while (pendingRewards.Count > 0)
         {
-            foreach (MonsterReferencer.Monsters monster in Main_Referencer.Instance.monster.monsters)
+            CreateQuest_Data quest = pendingRewards.Peek();
+            candidates.AddRange(GetAvailableCandidates(quest));
+            if (candidates.Count > 0)
             {
-                if (monster?.monstersProfile == null || monster.contracted ||
-                    (genericChoices <= 0 && !pendingMonsterIds.Contains(monster.monstersProfile.SaveId)))
-                    continue;
-
-                ContractMonsterCard card = Instantiate(visual.contractCard_LookingForJob,
-                    visual.contractCardContainer_LookingForJob.transform).GetComponent<ContractMonsterCard>();
-                card.Bind(monster.monstersProfile, () => SelectMonster(monster));
-                cards.Add(card);
+                SetChoiceTitle(quest);
+                break;
             }
+            pendingRewards.Dequeue();
         }
 
-        SetScreens(cards.Count > 0, false);
+        if (candidates.Count == 0)
+        {
+            SetScreens(false, false);
+            ReleasePause();
+            return;
+        }
+
+        timeScaleBeforeContracts ??= Time.timeScale;
+        Time.timeScale = 0f;
+        var buttons = new Button[candidates.Count];
+        selectedIndex = 0;
+        for (int i = 0; i < candidates.Count; i++)
+        {
+            int index = i;
+            ContractMonsterCard card = Instantiate(visual.contractCard_LookingForJob,
+                visual.contractCardContainer_LookingForJob.transform).GetComponent<ContractMonsterCard>();
+            card.Bind(candidates[i].monstersProfile, () => OpenTooltip(index));
+            cards.Add(card);
+            buttons[i] = card.InfoButton;
+        }
+
+        LinkNavigation(buttons);
+        ReturnToCards();
     }
 
-    private void SelectMonster(MonsterReferencer.Monsters monster)
+    private void SetChoiceTitle(CreateQuest_Data quest)
     {
-        selectedMonster = monster;
+        if (currentQuestName != null)
+            currentQuestName.StringChanged -= UpdateChoiceTitle;
+        choiceTitle.text = defaultChoiceTitle;
+        currentQuestName = quest != null ? quest.questName : null;
+        if (currentQuestName != null && !currentQuestName.IsEmpty)
+            currentQuestName.StringChanged += UpdateChoiceTitle;
+    }
+
+    private void UpdateChoiceTitle(string value) => choiceTitle.text = value;
+
+    private void ReturnToCards()
+    {
+        SetScreens(true, false);
+        if (cards.Count > 0)
+            cards[selectedIndex].InfoButton.Select();
+    }
+
+    private void OpenTooltip(int index)
+    {
+        selectedIndex = index;
+        bool canNavigate = candidates.Count > 1;
+        previousButton.gameObject.SetActive(canNavigate);
+        nextButton.gameObject.SetActive(canNavigate);
+        var controls = new List<Button>();
+        if (canNavigate) controls.Add(previousButton);
+        controls.Add(visual.returnButton_ContractTooltip);
+        controls.Add(visual.infoButton_ContractTolltip);
+        controls.Add(visual.statsButton_ContractTolltip);
+        controls.Add(visual.hireButton_ContractTooltip);
+        if (canNavigate) controls.Add(nextButton);
+        LinkNavigation(controls);
+        ShowInfo();
+        SetScreens(false, true);
+        RefreshTooltip();
+        visual.infoButton_ContractTolltip.Select();
+    }
+
+    private void Navigate(int direction)
+    {
+        selectedIndex = (selectedIndex + direction + candidates.Count) % candidates.Count;
+        RefreshTooltip();
+    }
+
+    private void RefreshTooltip()
+    {
+        Monster monster = candidates[selectedIndex];
         CreateMonster_Data profile = monster.monstersProfile;
         visual.nameText_ContractTolltip.StringReference = profile.monsterName;
         visual.descriptionText_ContractTolltip.StringReference = profile.monsterDescription;
@@ -110,35 +220,26 @@ public sealed class ContractManager : MonoBehaviour
         visual.iconImage__ContractTolltip.sprite = profile.icon;
         foreach (VisualReferencer.StatSlider stat in visual.statsSlider_ContractTolltip)
             stat.slider.SetValueWithoutNotify(monster.GetStatValue(stat.statType));
-
-        ShowInfo();
-        SetScreens(false, true);
     }
 
     private void HireSelected()
     {
-        if (selectedMonster == null || selectedMonster.contracted || PendingChoices <= 0)
+        if (!visual.contractTooltipCanvas_ContractTolltip.gameObject.activeSelf || pendingRewards.Count == 0)
             return;
-
-        string selectedId = selectedMonster.monstersProfile.SaveId;
-        selectedMonster.contracted = true;
-        selectedMonster.happiness = 1f;
-        if (!pendingMonsterIds.Remove(selectedId))
-            genericChoices = Mathf.Max(0, genericChoices - 1);
-        Main_Referencer.Instance.manager.monsterManager.RefreshRoster();
+        Monster monster = candidates[selectedIndex];
+        if (monster.contracted)
+        {
+            ShowPendingChoices();
+            return;
+        }
+        monster.contracted = true;
+        monster.happiness = 1f;
+        pendingRewards.Dequeue();
+        ManagerReferencer managers = Main_Referencer.Instance.manager;
+        managers.monsterManager.RefreshRoster();
+        managers.questManager.RefreshOpenQuestRewards();
         ShowPendingChoices();
         GameSaveSystem.RequestAutosave();
-    }
-
-    private static MonsterReferencer.Monsters FindMonster(string id)
-    {
-        foreach (MonsterReferencer.Monsters monster in Main_Referencer.Instance.monster.monsters)
-        {
-            if (monster?.monstersProfile != null &&
-                (monster.monstersProfile.SaveId == id || monster.monstersProfile.name == id))
-                return monster;
-        }
-        return null;
     }
 
     private void ShowInfo()
@@ -155,6 +256,8 @@ public sealed class ContractManager : MonoBehaviour
 
     private void SetScreens(bool boardOpen, bool tooltipOpen)
     {
+        if (EventSystem.current != null)
+            EventSystem.current.SetSelectedGameObject(null);
         SetScreen(visual.lookingForJobCanvas_LookingForJob, boardOpen);
         SetScreen(visual.contractTooltipCanvas_ContractTolltip, tooltipOpen);
     }
@@ -163,5 +266,49 @@ public sealed class ContractManager : MonoBehaviour
     {
         canvas.enabled = open;
         canvas.gameObject.SetActive(open);
+    }
+
+    private void ReleasePause()
+    {
+        if (!timeScaleBeforeContracts.HasValue) return;
+        Time.timeScale = timeScaleBeforeContracts.Value;
+        timeScaleBeforeContracts = null;
+    }
+
+    private void OnDisable() => ReleasePause();
+
+    private void OnDestroy()
+    {
+        if (currentQuestName != null)
+            currentQuestName.StringChanged -= UpdateChoiceTitle;
+    }
+
+    private static void AddInputBlocker(Canvas canvas)
+    {
+        var blocker = new GameObject("InputBlocker", typeof(RectTransform), typeof(UnityEngine.UI.Image));
+        var rect = (RectTransform)blocker.transform;
+        rect.SetParent(canvas.transform, false);
+        rect.SetAsFirstSibling();
+        rect.anchorMin = Vector2.zero;
+        rect.anchorMax = Vector2.one;
+        rect.offsetMin = rect.offsetMax = Vector2.zero;
+        blocker.GetComponent<UnityEngine.UI.Image>().color = new Color(0f, 0f, 0f, 0.35f);
+    }
+
+    private static void LinkNavigation(IReadOnlyList<Button> buttons)
+    {
+        for (int i = 0; i < buttons.Count; i++)
+        {
+            Button previous = buttons[(i + buttons.Count - 1) % buttons.Count];
+            Button next = buttons[(i + 1) % buttons.Count];
+            buttons[i].navigation = new UnityEngine.UI.Navigation
+            {
+                mode = UnityEngine.UI.Navigation.Mode.Explicit,
+                selectOnLeft = previous,
+                selectOnRight = next,
+                selectOnUp = previous,
+                selectOnDown = next
+            };
+        }
     }
 }

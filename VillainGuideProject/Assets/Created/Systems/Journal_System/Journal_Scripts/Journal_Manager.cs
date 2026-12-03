@@ -489,7 +489,7 @@ public sealed class JournalManager : MonoBehaviour
         totalRecruits = 0;
         monsterRewards.Clear();
         Dictionary<MonsterReferencer.Monsters, long> experienceByMonster = new();
-        List<string> recruitMonsterIds = new();
+        ManagerReferencer managers = Main_Referencer.Instance.manager;
 
         foreach (var news in reports)
         {
@@ -508,13 +508,7 @@ public sealed class JournalManager : MonoBehaviour
                 totalCoins += Mathf.Max(0, news.data.coinsEarned);
             }
 
-            if (news.data.hasCharacterReward)
-            {
-                if (news.data.characterEarned != null && news.data.characterEarned.Length > 0)
-                    recruitMonsterIds.AddRange(news.data.characterEarned);
-                else
-                    totalRecruits += news.data.RecruitChoices;
-            }
+            managers.contractManager.QueueReward(news.data);
 
             if (news.monster == null || news.data.characterXpEarned <= 0)
             {
@@ -525,9 +519,7 @@ public sealed class JournalManager : MonoBehaviour
             experienceByMonster[news.monster] = experience + news.data.characterXpEarned;
         }
 
-        ManagerReferencer managers = Main_Referencer.Instance.manager;
-        totalRecruits = managers.contractManager.AddRecruitChoices(totalRecruits);
-        totalRecruits += managers.contractManager.AddRecruitRewards(recruitMonsterIds);
+        totalRecruits = managers.contractManager.CountAvailableChoices();
         managers.popularityManager.GrantExperience(totalPopularityXp);
         managers.moneyManager.Credit(totalCoins);
 
@@ -569,7 +561,9 @@ public sealed class JournalManager : MonoBehaviour
         rewards[1].numbersValueText.gameObject.SetActive(true);
         rewards[1].numbersValueText.text = $"+{totalPopularityXp:N0} XP";
         rewards[2].numbersValueText.text = $"+{totalCoins:N0}  |  Total {references.manager.moneyManager.Balance:N0}";
-        rewards[3].numbersValueText.text = totalRecruits.ToString();
+        var recruitCount = rewards[3].numbersValueText;
+        recruitCount.transform.parent.gameObject.SetActive(totalRecruits > 0);
+        recruitCount.text = totalRecruits.ToString();
     }
 
     private void ClearRewardRows()
