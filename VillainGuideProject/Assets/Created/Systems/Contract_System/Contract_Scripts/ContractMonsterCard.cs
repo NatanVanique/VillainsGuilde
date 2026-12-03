@@ -7,31 +7,54 @@ using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.UI;
 using UnityEngine.Localization;
 
-public sealed class ContractMonsterCard : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
+public sealed class ContractMonsterCard : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IPointerClickHandler
 {
     [SerializeField] private TMP_Text monsterName;
     [SerializeField] private UnityEngine.UI.Image portrait;
     [SerializeField] private UnityEngine.UI.Button infoButton;
 
     private LocalizedString localizedName;
+    private Vector3 prefabScale;
     private Vector3 normalScale;
     private Tween hoverTween;
+    private Action onSelected;
 
     internal UnityEngine.UI.Button InfoButton => infoButton;
 
-    private void Awake() => normalScale = transform.localScale;
+    private void Awake()
+    {
+        prefabScale = transform.localScale;
+        normalScale = prefabScale;
+    }
+
+    internal void SetLayoutScale(float scale)
+    {
+        hoverTween?.Kill();
+        normalScale = prefabScale * scale;
+        transform.localScale = normalScale;
+    }
 
     internal void Bind(CreateMonster_Data profile, Action onSelected)
     {
-        portrait.sprite = profile.icon != null ? profile.icon : profile.bigImage;
+        portrait.sprite = profile.bigImage;
+        portrait.preserveAspect = true;
         monsterName.text = profile.name.EndsWith("Data", StringComparison.Ordinal)
             ? profile.name[..^4] : profile.name;
         localizedName = profile.monsterName;
         if (localizedName != null && !localizedName.IsEmpty)
             localizedName.StringChanged += UpdateName;
 
-        infoButton.onClick.AddListener(() => onSelected());
+        this.onSelected = onSelected;
+        infoButton.onClick.AddListener(SelectCard);
     }
+
+    public void OnPointerClick(PointerEventData eventData)
+    {
+        if (eventData.button == PointerEventData.InputButton.Left)
+            SelectCard();
+    }
+
+    private void SelectCard() => onSelected?.Invoke();
 
     private void UpdateName(string value) => monsterName.text = value;
 

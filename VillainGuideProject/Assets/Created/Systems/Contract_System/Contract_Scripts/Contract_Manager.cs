@@ -4,6 +4,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.Localization;
+using UnityEngine.UI;
 using Button = UnityEngine.UI.Button;
 using Monster = MonsterReferencer.Monsters;
 
@@ -21,10 +22,23 @@ public sealed class ContractManager : MonoBehaviour
     private string defaultChoiceTitle;
     private int selectedIndex;
     private float? timeScaleBeforeContracts;
+    private RectTransform cardContainerRect;
+    private HorizontalLayoutGroup cardLayout;
+    private float lastContainerWidth = -1f;
+    private float lastContainerHeight = -1f;
+    private int lastLaidOutCardCount = -1;
 
     private void Start()
     {
         visual = Main_Referencer.Instance.visual;
+        cardContainerRect = visual.contractCardContainer_LookingForJob.GetComponent<RectTransform>();
+        cardLayout = visual.contractCardContainer_LookingForJob.GetComponent<HorizontalLayoutGroup>();
+
+        // Close both contract canvases before the rest of the setup. They may
+        // be active in a prefab or inactive in the scene; either way, startup
+        // should never leave a full-screen contract UI intercepting input.
+        SetScreens(false, false);
+
         defaultChoiceTitle = choiceTitle.text;
         visual.hireButton_ContractTooltip.onClick.AddListener(HireSelected);
         visual.returnButton_ContractTooltip.onClick.AddListener(ReturnToCards);
@@ -34,7 +48,18 @@ public sealed class ContractManager : MonoBehaviour
         nextButton.onClick.AddListener(() => Navigate(1));
         AddInputBlocker(visual.lookingForJobCanvas_LookingForJob);
         AddInputBlocker(visual.contractTooltipCanvas_ContractTolltip);
-        SetScreens(false, false);
+    }
+
+    private void LateUpdate()
+    {
+        if (cards.Count == 0 || cardContainerRect == null)
+            return;
+
+        Rect container = cardContainerRect.rect;
+        if (cards.Count != lastLaidOutCardCount ||
+            !Mathf.Approximately(container.width, lastContainerWidth) ||
+            !Mathf.Approximately(container.height, lastContainerHeight))
+            FitCardsToContainer();
     }
 
     internal static List<Monster> GetAvailableCandidates(CreateQuest_Data quest)
@@ -163,6 +188,65 @@ public sealed class ContractManager : MonoBehaviour
 
         LinkNavigation(buttons);
         ReturnToCards();
+        Canvas.ForceUpdateCanvases();
+        FitCardsToContainer();
+    }
+
+    private void FitCardsToContainer()
+    {
+        if (cardContainerRect == null || cards.Count == 0 || !cardContainerRect.gameObject.activeInHierarchy)
+            return;
+
+        Canvas.ForceUpdateCanvases();
+        Rect container = cardContainerRect.rect;
+        if (container.width <= 0f || container.height <= 0f)
+            return;
+
+        int count = cards.Count;
+        float paddingWidth = cardLayout != null ? cardLayout.padding.horizontal : 0f;
+        float paddingHeight = cardLayout != null ? cardLayout.padding.vertical : 0f;
+        float spacing = cardLayout != null ? cardLayout.spacing : 0f;
+        float availableHeight = Mathf.Max(0f, container.height - paddingHeight);
+        float availableWidth = Mathf.Max(0f, container.width - paddingWidth - spacing * (count - 1));
+
+        RectTransform prefabRect = visual.contractCard_LookingForJob.GetComponent<RectTransform>();
+        Vector2 prefabSize = prefabRect != null ? prefabRect.sizeDelta : new Vector2(224.22f, 338.9f);
+        float aspectRatio = prefabSize.x / Mathf.Max(1f, prefabSize.y);
+        float cardHeight = Mathf.Min(availableHeight, availableWidth / (count * aspectRatio));
+        float cardScale = cardHeight / Mathf.Max(1f, prefabSize.y);
+        if (cardScale <= 0f || float.IsNaN(cardScale) || float.IsInfinity(cardScale))
+            return;
+
+        if (cardLayout != null)
+        {
+            cardLayout.childControlWidth = true;
+            cardLayout.childControlHeight = true;
+            cardLayout.childForceExpandWidth = false;
+            cardLayout.childForceExpandHeight = false;
+            cardLayout.childScaleWidth = true;
+            cardLayout.childScaleHeight = true;
+        }
+
+        foreach (ContractMonsterCard card in cards)
+        {
+            RectTransform rect = (RectTransform)card.transform;
+            rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0.5f);
+            rect.pivot = new Vector2(0.5f, 0.5f);
+            rect.sizeDelta = prefabSize;
+            card.SetLayoutScale(cardScale);
+
+            UnityEngine.UI.LayoutElement layoutElement = card.GetComponent<UnityEngine.UI.LayoutElement>();
+            if (layoutElement == null)
+                layoutElement = card.gameObject.AddComponent<UnityEngine.UI.LayoutElement>();
+            layoutElement.minWidth = layoutElement.preferredWidth = prefabSize.x;
+            layoutElement.minHeight = layoutElement.preferredHeight = prefabSize.y;
+            layoutElement.flexibleWidth = layoutElement.flexibleHeight = 0f;
+        }
+
+        LayoutRebuilder.ForceRebuildLayoutImmediate(cardContainerRect);
+        lastContainerWidth = container.width;
+        lastContainerHeight = container.height;
+        lastLaidOutCardCount = count;
     }
 
     private void SetChoiceTitle(CreateQuest_Data quest)
@@ -190,18 +274,18 @@ public sealed class ContractManager : MonoBehaviour
         bool canNavigate = candidates.Count > 1;
         previousButton.gameObject.SetActive(canNavigate);
         nextButton.gameObject.SetActive(canNavigate);
+        ShowInfo();
+
         var controls = new List<Button>();
         if (canNavigate) controls.Add(previousButton);
         controls.Add(visual.returnButton_ContractTooltip);
-        controls.Add(visual.infoButton_ContractTolltip);
         controls.Add(visual.statsButton_ContractTolltip);
         controls.Add(visual.hireButton_ContractTooltip);
         if (canNavigate) controls.Add(nextButton);
         LinkNavigation(controls);
-        ShowInfo();
         SetScreens(false, true);
         RefreshTooltip();
-        visual.infoButton_ContractTolltip.Select();
+        visual.statsButton_ContractTolltip.Select();
     }
 
     private void Navigate(int direction)
@@ -246,26 +330,65 @@ public sealed class ContractManager : MonoBehaviour
     {
         visual.infoWindow_ContractTooltip.SetActive(true);
         visual.statsWindow_ContractTooltip.SetActive(false);
+        visual.statsButton_ContractTolltip.gameObject.SetActive(true);
+        visual.infoButton_ContractTolltip.gameObject.SetActive(false);
+        RefreshTooltipTabNavigation(visual.statsButton_ContractTolltip);
     }
 
     private void ShowStats()
     {
         visual.infoWindow_ContractTooltip.SetActive(false);
         visual.statsWindow_ContractTooltip.SetActive(true);
+        visual.statsButton_ContractTolltip.gameObject.SetActive(false);
+        visual.infoButton_ContractTolltip.gameObject.SetActive(true);
+        RefreshTooltipTabNavigation(visual.infoButton_ContractTolltip);
+    }
+
+    private void RefreshTooltipTabNavigation(Button activeTab)
+    {
+        if (!visual.contractTooltipCanvas_ContractTolltip.gameObject.activeInHierarchy)
+            return;
+
+        var controls = new List<Button>();
+        if (previousButton.gameObject.activeSelf) controls.Add(previousButton);
+        controls.Add(visual.returnButton_ContractTooltip);
+        controls.Add(activeTab);
+        controls.Add(visual.hireButton_ContractTooltip);
+        if (nextButton.gameObject.activeSelf) controls.Add(nextButton);
+        LinkNavigation(controls);
+        activeTab.Select();
     }
 
     private void SetScreens(bool boardOpen, bool tooltipOpen)
     {
         if (EventSystem.current != null)
             EventSystem.current.SetSelectedGameObject(null);
+
+        Main_Referencer references = Main_Referencer.Instance;
+        if (references != null && references.value != null)
+            references.value.SetPopupOpen(gameObject, boardOpen || tooltipOpen);
+
         SetScreen(visual.lookingForJobCanvas_LookingForJob, boardOpen);
         SetScreen(visual.contractTooltipCanvas_ContractTolltip, tooltipOpen);
     }
 
     private static void SetScreen(Canvas canvas, bool open)
     {
-        canvas.enabled = open;
-        canvas.gameObject.SetActive(open);
+        if (canvas == null)
+            return;
+
+        if (open)
+        {
+            // Activate the object first so opening also works when the Canvas
+            // GameObject was serialized inactive in the scene or prefab.
+            canvas.gameObject.SetActive(true);
+            canvas.enabled = true;
+        }
+        else
+        {
+            canvas.enabled = false;
+            canvas.gameObject.SetActive(false);
+        }
     }
 
     private void ReleasePause()
@@ -275,7 +398,13 @@ public sealed class ContractManager : MonoBehaviour
         timeScaleBeforeContracts = null;
     }
 
-    private void OnDisable() => ReleasePause();
+    private void OnDisable()
+    {
+        Main_Referencer references = Main_Referencer.Instance;
+        if (references != null && references.value != null)
+            references.value.SetPopupOpen(gameObject, false);
+        ReleasePause();
+    }
 
     private void OnDestroy()
     {
@@ -285,6 +414,9 @@ public sealed class ContractManager : MonoBehaviour
 
     private static void AddInputBlocker(Canvas canvas)
     {
+        if (canvas == null || canvas.transform.Find("InputBlocker") != null)
+            return;
+
         var blocker = new GameObject("InputBlocker", typeof(RectTransform), typeof(UnityEngine.UI.Image));
         var rect = (RectTransform)blocker.transform;
         rect.SetParent(canvas.transform, false);
