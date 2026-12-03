@@ -61,7 +61,7 @@ public sealed class Bars_Manager : MonoBehaviour
             ResetAppearance();
         }
 
-        bool visible = Main_Referencer.Instance.value.hasPopUp;
+        bool visible = Main_Referencer.Instance.value.hasPopUp_GameValues;
         if (visible == targetVisible)
         {
             return;

@@ -2,30 +2,29 @@ using UnityEngine;
 
 public sealed class MoneyManager : MonoBehaviour
 {
-    [SerializeField] private long balance;
-
-    public long Balance => balance;
+    
+    public long Balance => Main_Referencer.Instance.value.balance_InventoryValues;
 
     public bool TrySpend(long coins)
     {
-        if (coins < 0 || coins > balance)
+        if (coins < 0 || coins > Main_Referencer.Instance.value.balance_InventoryValues)
             return false;
 
-        balance -= coins;
+        Main_Referencer.Instance.value.balance_InventoryValues -= coins;
         GameSaveSystem.RequestAutosave();
         return true;
     }
 
     internal void RestoreBalance(long savedBalance)
     {
-        balance = savedBalance;
+        Main_Referencer.Instance.value.balance_InventoryValues = savedBalance;
     }
 
     public void Credit(long coins)
     {
         if (coins > 0)
         {
-            balance = balance > long.MaxValue - coins ? long.MaxValue : balance + coins;
+            Main_Referencer.Instance.value.balance_InventoryValues = Main_Referencer.Instance.value.balance_InventoryValues > long.MaxValue - coins ? long.MaxValue : Main_Referencer.Instance.value.balance_InventoryValues + coins;
             GameSaveSystem.RequestAutosave();
         }
     }

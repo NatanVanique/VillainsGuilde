@@ -518,6 +518,7 @@ GameObject:
   - component: {fileID: 9098548673581259331}
   - component: {fileID: 407361921957014499}
   - component: {fileID: 2815980625664631382}
+  - component: {fileID: 7080036675230968426}
   m_Layer: 5
   m_Name: Table_Image
   m_TagString: Untagged
@@ -582,6 +583,29 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
+--- !u!223 &7080036675230968426
+Canvas:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1228663851867823432}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_RenderMode: 2
+  m_Camera: {fileID: 0}
+  m_PlaneDistance: 100
+  m_PixelPerfect: 0
+  m_ReceivesEvents: 1
+  m_OverrideSorting: 0
+  m_OverridePixelPerfect: 0
+  m_SortingBucketNormalizedSize: 0
+  m_VertexColorAlwaysGammaSpace: 0
+  m_AdditionalShaderChannelsFlag: 0
+  m_UpdateRectTransformForStandalone: 0
+  m_SortingLayerID: 0
+  m_SortingOrder: 0
+  m_TargetDisplay: 0
 --- !u!1 &1371888185824179395
 GameObject:
   m_ObjectHideFlags: 0
@@ -1451,6 +1475,7 @@ RectTransform:
   - {fileID: 3409018391220813926}
   - {fileID: 7561744744836905585}
   - {fileID: 2172668849331161333}
+  - {fileID: 3441355230181670278}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
@@ -1479,7 +1504,7 @@ Canvas:
   m_AdditionalShaderChannelsFlag: 25
   m_UpdateRectTransformForStandalone: 0
   m_SortingLayerID: 0
-  m_SortingOrder: 0
+  m_SortingOrder: 1
   m_TargetDisplay: 0
 --- !u!114 &1396434879647082394
 MonoBehaviour:
@@ -2844,6 +2869,7 @@ GameObject:
   - component: {fileID: 5080879559242278541}
   - component: {fileID: 95202790402598633}
   - component: {fileID: 2740945774176389226}
+  - component: {fileID: 815572716733021043}
   m_Layer: 5
   m_Name: Room_Image
   m_TagString: Untagged
@@ -2908,6 +2934,29 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
+--- !u!223 &815572716733021043
+Canvas:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4085989978942116359}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_RenderMode: 2
+  m_Camera: {fileID: 0}
+  m_PlaneDistance: 100
+  m_PixelPerfect: 0
+  m_ReceivesEvents: 1
+  m_OverrideSorting: 1
+  m_OverridePixelPerfect: 0
+  m_SortingBucketNormalizedSize: 0
+  m_VertexColorAlwaysGammaSpace: 0
+  m_AdditionalShaderChannelsFlag: 0
+  m_UpdateRectTransformForStandalone: 0
+  m_SortingLayerID: 0
+  m_SortingOrder: 0
+  m_TargetDisplay: 0
 --- !u!1 &4105924808699912430
 GameObject:
   m_ObjectHideFlags: 0
@@ -3371,10 +3420,10 @@ RectTransform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 2433814747746839507}
-  - {fileID: 3104724039781164276}
   - {fileID: 2347160040053420871}
   - {fileID: 8487391840357447051}
   - {fileID: 792365689760446522}
+  - {fileID: 3104724039781164276}
   m_Father: {fileID: 332283453559645836}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
@@ -3468,6 +3517,7 @@ GameObject:
   - component: {fileID: 7244496347938380920}
   - component: {fileID: 5455598004582277773}
   - component: {fileID: 4948692719985509822}
+  - component: {fileID: 3407106679838366528}
   m_Layer: 5
   m_Name: Room_Image
   m_TagString: Untagged
@@ -3532,6 +3582,29 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
+--- !u!223 &3407106679838366528
+Canvas:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5288396037302301474}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_RenderMode: 2
+  m_Camera: {fileID: 0}
+  m_PlaneDistance: 100
+  m_PixelPerfect: 0
+  m_ReceivesEvents: 1
+  m_OverrideSorting: 1
+  m_OverridePixelPerfect: 0
+  m_SortingBucketNormalizedSize: 0
+  m_VertexColorAlwaysGammaSpace: 0
+  m_AdditionalShaderChannelsFlag: 0
+  m_UpdateRectTransformForStandalone: 0
+  m_SortingLayerID: 0
+  m_SortingOrder: 0
+  m_TargetDisplay: 0
 --- !u!1 &5425018342339379634
 GameObject:
   m_ObjectHideFlags: 0
@@ -3561,7 +3634,6 @@ RectTransform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 7244496347938380920}
-  - {fileID: 3441355230181670278}
   - {fileID: 3569150180440182418}
   - {fileID: 6202105582121856898}
   - {fileID: 6549110878255554457}
@@ -4157,6 +4229,7 @@ GameObject:
   - component: {fileID: 8884093494830387721}
   - component: {fileID: 675940254127809447}
   - component: {fileID: 6798090555811857294}
+  - component: {fileID: 8796004063109627126}
   m_Layer: 5
   m_Name: DayColor_Image
   m_TagString: Untagged
@@ -4180,8 +4253,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: -50.23047, y: 0}
-  m_SizeDelta: {x: -100.4612, y: 0}
+  m_AnchoredPosition: {x: -2.0015259, y: 0}
+  m_SizeDelta: {x: 3835.7786, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &675940254127809447
 CanvasRenderer:
@@ -4221,6 +4294,29 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
+--- !u!223 &8796004063109627126
+Canvas:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6836222474148184629}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_RenderMode: 2
+  m_Camera: {fileID: 0}
+  m_PlaneDistance: 100
+  m_PixelPerfect: 0
+  m_ReceivesEvents: 1
+  m_OverrideSorting: 1
+  m_OverridePixelPerfect: 0
+  m_SortingBucketNormalizedSize: 0
+  m_VertexColorAlwaysGammaSpace: 0
+  m_AdditionalShaderChannelsFlag: 0
+  m_UpdateRectTransformForStandalone: 0
+  m_SortingLayerID: 0
+  m_SortingOrder: -1
+  m_TargetDisplay: 0
 --- !u!1 &6997161655747356983
 GameObject:
   m_ObjectHideFlags: 0
@@ -4256,11 +4352,11 @@ RectTransform:
   - {fileID: 6572687363327072374}
   - {fileID: 4250315763303449121}
   - {fileID: 3238453528197521168}
-  m_Father: {fileID: 6426636124120230536}
+  m_Father: {fileID: 28287149128101969}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 4, y: 0}
+  m_AnchoredPosition: {x: -1916, y: 0}
   m_SizeDelta: {x: 100, y: 100}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1 &7012123942489661058
@@ -4274,6 +4370,7 @@ GameObject:
   - component: {fileID: 2433814747746839507}
   - component: {fileID: 2428564800174394347}
   - component: {fileID: 42545248998708575}
+  - component: {fileID: 3150051866203907613}
   m_Layer: 5
   m_Name: Room_Image
   m_TagString: Untagged
@@ -4338,6 +4435,29 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
+--- !u!223 &3150051866203907613
+Canvas:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7012123942489661058}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_RenderMode: 2
+  m_Camera: {fileID: 0}
+  m_PlaneDistance: 100
+  m_PixelPerfect: 0
+  m_ReceivesEvents: 1
+  m_OverrideSorting: 1
+  m_OverridePixelPerfect: 0
+  m_SortingBucketNormalizedSize: 0
+  m_VertexColorAlwaysGammaSpace: 0
+  m_AdditionalShaderChannelsFlag: 0
+  m_UpdateRectTransformForStandalone: 0
+  m_SortingLayerID: 0
+  m_SortingOrder: 0
+  m_TargetDisplay: 0
 --- !u!1 &7015258947191597056
 GameObject:
   m_ObjectHideFlags: 0

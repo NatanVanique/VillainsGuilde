@@ -40,4 +40,7 @@ public class Main_Referencer : MonoBehaviour
     
     [Group("References")] 
     public ManagerReferencer manager;
+    
+    [Group("References")] 
+    public TutorialReferer tutorial;
 }

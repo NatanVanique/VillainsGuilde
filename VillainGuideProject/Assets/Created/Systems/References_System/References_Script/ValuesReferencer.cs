@@ -13,6 +13,7 @@ using System.Collections.Generic;
 [DeclareFoldoutGroup("Monster Values", Expanded = true)]
 [DeclareFoldoutGroup("Journal Values", Expanded = true)]
 [DeclareFoldoutGroup("Game Values", Expanded = true)]
+[DeclareFoldoutGroup("Inventory Values", Expanded = true)]
 
 public class ValuesReferencer : MonoBehaviour
 {
@@ -56,7 +57,10 @@ public class ValuesReferencer : MonoBehaviour
     [Group("Journal Values")] public LocalizedString MissingLossArticle_JournalValues;
 
     [Group("Game Values")] public GameStates curState_GameValues;
-    [Group("Game Values")] public bool hasPopUp;
+    [Group("Game Values")] public bool hasPopUp_GameValues;
+    
+    [Group("Inventory Values")] public long balance_InventoryValues;
+
 
     public void SetPopupOpen(GameObject popup, bool isOpen)
     {
@@ -74,7 +78,7 @@ public class ValuesReferencer : MonoBehaviour
             openPopups.Remove(popup);
         }
 
-        hasPopUp = openPopups.Count > 0;
+        hasPopUp_GameValues = openPopups.Count > 0;
     }
 
     public enum  GameStates

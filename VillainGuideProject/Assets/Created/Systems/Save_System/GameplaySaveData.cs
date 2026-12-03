@@ -59,7 +59,7 @@ public sealed class GameplaySaveData
             gameState = values.curState_GameValues,
             roomScreen = managers.roomManager.CurrentScreen,
             roomNavigationHidden = managers.roomManager.NavigationHidden,
-            hasPopUp = values.hasPopUp,
+            hasPopUp = values.hasPopUp_GameValues,
             firstCallReceivedToday = managers.stateManager != null && managers.stateManager.FirstCallReceivedToday,
             jobBoardActive = visual.lookingForJobCanvas_LookingForJob.gameObject.activeSelf,
             jobBoardEnabled = visual.lookingForJobCanvas_LookingForJob.enabled,
@@ -91,7 +91,7 @@ public sealed class GameplaySaveData
         visual.contractTooltipCanvas_ContractTolltip.enabled = contractTooltipEnabled;
         visual.lookingForJobCanvas_LookingForJob.gameObject.SetActive(jobBoardActive);
         visual.contractTooltipCanvas_ContractTolltip.gameObject.SetActive(contractTooltipActive);
-        values.hasPopUp = hasPopUp;
+        values.hasPopUp_GameValues = hasPopUp;
         managers.lifeManager.RestoreState(this);
         managers.roomManager.RestoreScreen(roomScreen, roomNavigationHidden);
         managers.telephoneManager.RestoreState(this);
