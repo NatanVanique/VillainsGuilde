@@ -63,7 +63,14 @@ public sealed class GameSaveSystem : MonoBehaviour
     {
         // Opening the gameplay scene directly in the Editor is for testing scene defaults.
         if (!newGame && pendingLoad == null)
+        {
+            references = GetComponent<Main_Referencer>();
+            if (references != null && references.value != null &&
+                references.value.curState_GameValues != ValuesReferencer.GameStates.History &&
+                references.value.curState_GameValues != ValuesReferencer.GameStates.Tutorial)
+                Time.timeScale = 1f;
             return;
+        }
 
         references = GetComponent<Main_Referencer>();
         active = this;

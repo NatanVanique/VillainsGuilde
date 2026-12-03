@@ -150,7 +150,9 @@ public class QuestMail_Info : MonoBehaviour
     private void OpenInfo(bool animate)
     {
         viewingInfo = true;
-        Main_Referencer.Instance.visual.returnInfoButton.onClick.AddListener(closeInfo);
+        Main_Referencer references = Main_Referencer.Instance;
+        references.manager.questManager.OpenQuestInfo = this;
+        references.visual.returnInfoButton.onClick.AddListener(closeInfo);
         SetInfoState(isInfoOpen: true, animate);
         PopulateRequirementsAndRewards();
         RefreshMissionInfo();
@@ -158,7 +160,7 @@ public class QuestMail_Info : MonoBehaviour
         Main_Referencer.Instance.manager.questManager.SetInfoScreenPaused(this, paused: true);
     }
 
-    private void PopulateRequirementsAndRewards()
+    internal void PopulateRequirementsAndRewards()
     {
         VisualReferencer visual = Main_Referencer.Instance.visual;
         Transform requirementContent = visual.requirementsContent;
@@ -189,13 +191,11 @@ public class QuestMail_Info : MonoBehaviour
             AddReward(rewardContent, RewardIcon_Element.RewardType.Coins, questData.coinsEarned.ToString());
         }
 
-        if (questData.hasCharacterReward)
+        List<MonsterReferencer.Monsters> candidates = ContractManager.GetAvailableCandidates(questData);
+        if (candidates.Count > 0)
         {
-            AddReward(
-                rewardContent,
-                RewardIcon_Element.RewardType.Character,
-                questData.RecruitChoices.ToString()
-            );
+            RewardIcon_Element reward = Instantiate(rewardPrefab, rewardContent);
+            reward.SetMonsterReward(candidates);
         }
 
         LayoutRebuilder.ForceRebuildLayoutImmediate((RectTransform)rewardContent);

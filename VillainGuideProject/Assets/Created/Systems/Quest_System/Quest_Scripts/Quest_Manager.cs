@@ -12,6 +12,7 @@ public sealed class QuestManager : MonoBehaviour
     private const float InitialVisionFadeDuration = 0.2f;
 
     private int nextRouteIndex;
+    internal QuestMail_Info OpenQuestInfo { private get; set; }
     private readonly List<QuestMail_Info> questMails = new();
     private readonly HashSet<MonsterReferencer.Monsters> monstersOnTimedMissions = new();
     private readonly List<TimedMission> timedMissions = new();
@@ -145,6 +146,12 @@ public sealed class QuestManager : MonoBehaviour
         {
             mail.RefreshDiscoveredResults();
         }
+    }
+
+    internal void RefreshOpenQuestRewards()
+    {
+        if (OpenQuestInfo != null && Main_Referencer.Instance.visual.infoVision.activeInHierarchy)
+            OpenQuestInfo.PopulateRequirementsAndRewards();
     }
 
     private static bool MeetsQuestRequirements(CreateQuest_Data quest, MonsterReferencer.Monsters monster)

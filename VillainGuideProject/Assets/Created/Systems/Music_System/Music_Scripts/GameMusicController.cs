@@ -28,8 +28,12 @@ public class GameMusicController : MonoBehaviour
         var curState = Main_Referencer.Instance.value.curState_GameValues;
         if (curState == lastState) return;
 
+        string stateLabel = curState == ValuesReferencer.GameStates.Tutorial
+            ? "Tutorial"
+            : curState.ToString();
+
         FmodB8.GetKept("GameMusic")
-            .SetParameterLabel(stateParameter, curState.ToString());
+            .SetParameterLabel(stateParameter, stateLabel);
 
         lastState = curState;
     }

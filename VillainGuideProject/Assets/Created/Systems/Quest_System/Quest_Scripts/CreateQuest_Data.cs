@@ -35,9 +35,7 @@
         public bool hasCoinsReward;
         public int coinsEarned;
         public bool hasCharacterReward;
-        public string[] characterEarned = System.Array.Empty<string>();
-
-        public int RecruitChoices => hasCharacterReward ? Mathf.Max(1, characterEarned?.Length ?? 0) : 0;
+        public CreateMonster_Data[] monsterRewardOptions = System.Array.Empty<CreateMonster_Data>();
         
         public enum QuestType
         {
