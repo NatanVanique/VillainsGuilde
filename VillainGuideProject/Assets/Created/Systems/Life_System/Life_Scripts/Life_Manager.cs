@@ -313,7 +313,7 @@ public sealed class Life_Manager : MonoBehaviour
     {
         Visual.fadeAnimator.SetTrigger("FadeIn");
         defeatAt = Time.timeAsDouble + remaining;
-        yield return new WaitForSeconds(remaining);
+        yield return new WaitForSecondsRealtime(remaining);
 
         RectTransform arrow = (RectTransform)Visual.arrowDefeatScreen.transform;
         arrow.DOKill();

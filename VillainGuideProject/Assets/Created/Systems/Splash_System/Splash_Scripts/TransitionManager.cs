@@ -41,7 +41,7 @@ public class TransitionManager : MonoBehaviour
         DontDestroyOnLoad(transition);
         Animator animator = transition.GetComponentInChildren<Animator>();
         animator.SetTrigger(inTrigger);
-        yield return new WaitForSeconds(transitionDuration);
+        yield return new WaitForSecondsRealtime(transitionDuration);
 
         yield return SceneManager.LoadSceneAsync(sceneName, LoadSceneMode.Additive);
 
@@ -51,7 +51,7 @@ public class TransitionManager : MonoBehaviour
         yield return SceneManager.UnloadSceneAsync(oldScene);
 
         animator.SetTrigger(outTrigger);
-        yield return new WaitForSeconds(transitionDuration);
+        yield return new WaitForSecondsRealtime(transitionDuration);
 
         Destroy(transition);
         transitioning = false;

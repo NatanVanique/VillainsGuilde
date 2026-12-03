@@ -24,6 +24,15 @@ public class TutorialReferer : MonoBehaviour
         public string Talker;
         public LocalizedString dialogue;
         public bool IsPopUp;
+        public GameObject FocusObject;
+        [LabelText("Is Interactable"), Tooltip("Permite avançar este stage ao clicar no Focus Object e controla o estado visual do contorno.")]
+        public bool IsInteractable;
+        [LabelText("Not Skip"), Tooltip("Bloqueia o avanço pela barra de espaço enquanto este stage estiver ativo.")]
+        public bool NotSkip;
+        [LabelText("Chat Layer"), Tooltip("Sorting Order do Canvas deste chat, quando houver um Canvas no objeto de chat.")]
+        public int ChatLayer;
+        [LabelText("Chat Y Position"), Tooltip("Deslocamento vertical em relação à posição original do chat.")]
+        public float chatYPosition;
     }
 
     [Group("Talkers Tutorial"), ListDrawerSettings(ShowElementLabels = true)]
@@ -46,6 +55,15 @@ public class TutorialReferer : MonoBehaviour
 
     [Group("Stage Tutorial")]
     public int curStage_StageTutorial = 1;
+
+    [Group("Stage Tutorial"), LabelText("Focus Outline Color — Interactable")]
+    public Color focusOutlineColor_StageTutorial = new(1f, 0.85f, 0.1f, 1f);
+
+    [Group("Stage Tutorial"), LabelText("Focus Outline Color — Not Interactable"), Tooltip("Cor do contorno dos stages sem interação por clique.")]
+    public Color focusOutlineColor_Skippable_StageTutorial = new(0.15f, 0.45f, 1f, 1f);
+
+    [Group("Stage Tutorial"), Min(0.01f), Tooltip("Ciclos completos de pulsação por segundo.")]
+    public float focusPulseSpeed_StageTutorial = 1f;
 
     [Group("Canvas Tutorial")]
     public GameObject popUp_CanvasTutorial;
