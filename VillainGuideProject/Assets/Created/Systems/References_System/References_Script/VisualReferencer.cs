@@ -19,11 +19,18 @@ using TMPro;
 [DeclareFoldoutGroup("Life", Expanded = true)]
 [DeclareFoldoutGroup("Fade", Expanded = true)]
 [DeclareFoldoutGroup("Day Cycle", Expanded = true)]
+[DeclareFoldoutGroup("Money", Expanded = true)]
 
 public class VisualReferencer : MonoBehaviour
 {
+    [Group("Money")] public TextMeshProUGUI moneyText;
+    
     [Group("Fade")] public Animator fadeAnimator;
     [Group("Day Cycle")] public TMP_Text dayText_Daycicle;
+    [Group("Day Cycle")] public TMP_Text hourText_Daycicle;
+    [Group("Day Cycle")] public TMP_Text formatText_Daycicle;
+    [Group("Day Cycle")] public Image hourClockBg_Daycicle;
+    [Group("Day Cycle")] public RectTransform hourClockPointer_Daycicle;
     
     [Group("Life")] public GameObject healthContainer;
     [Group("Life")] public GameObject failedContainer;
