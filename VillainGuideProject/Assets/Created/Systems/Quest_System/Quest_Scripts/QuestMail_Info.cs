@@ -191,11 +191,9 @@ public class QuestMail_Info : MonoBehaviour
             AddReward(rewardContent, RewardIcon_Element.RewardType.Coins, questData.coinsEarned.ToString());
         }
 
-        List<MonsterReferencer.Monsters> candidates = ContractManager.GetAvailableCandidates(questData);
-        if (candidates.Count > 0)
+        if (ContractManager.GetAvailableCandidates(questData).Count > 0)
         {
-            RewardIcon_Element reward = Instantiate(rewardPrefab, rewardContent);
-            reward.SetMonsterReward(candidates);
+            AddReward(rewardContent, RewardIcon_Element.RewardType.Character, "1");
         }
 
         LayoutRebuilder.ForceRebuildLayoutImmediate((RectTransform)rewardContent);
@@ -255,10 +253,8 @@ public class QuestMail_Info : MonoBehaviour
         ManagerReferencer managers = Main_Referencer.Instance.manager;
         if (managers.monsterManager.OpenSelection(this, deferDisplay: true))
         {
-            managers.roomManager.GoToScreen(
-                -1,
-                hideNavigation: true,
-                onComplete: managers.monsterManager.ShowSelectionAfterRoomTransition);
+            managers.roomManager.RestoreScreen(-1, hideNavigation: true);
+            managers.monsterManager.ShowSelectionAfterRoomTransition();
         }
     }
 

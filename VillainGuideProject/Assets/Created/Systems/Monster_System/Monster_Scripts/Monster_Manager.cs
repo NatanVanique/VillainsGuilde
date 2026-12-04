@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Localization;
+using UnityEngine.UI;
 
 public sealed class MonsterManager : MonoBehaviour
 {
@@ -67,7 +68,21 @@ public sealed class MonsterManager : MonoBehaviour
     internal void ShowSelectionAfterRoomTransition()
     {
         if (selectedQuest != null)
-            Main_Referencer.Instance.visual.selectionCanvas_MonsterSelection.SetActive(true);
+            ShowSelection(Main_Referencer.Instance.visual.selectionCanvas_MonsterSelection);
+    }
+
+    private static void ShowSelection(GameObject selectionCanvas)
+    {
+        if (selectionCanvas.activeSelf)
+            return;
+
+        Image background = selectionCanvas.transform.Find("Background_Image")?.GetComponent<Image>();
+        selectionCanvas.SetActive(true);
+        if (background == null)
+            return;
+
+        background.canvasRenderer.SetAlpha(0f);
+        background.CrossFadeAlpha(1f, 0.15f, ignoreTimeScale: true);
     }
 
     internal void OpenRoomProfile(CreateMonster_Data profile)
@@ -90,7 +105,7 @@ public sealed class MonsterManager : MonoBehaviour
         visual.sendButton_MonsterSelection.gameObject.SetActive(false);
         visual.vacationControls_MonsterSelection.SetActive(true);
         RefreshSelection();
-        visual.selectionCanvas_MonsterSelection.SetActive(true);
+        ShowSelection(visual.selectionCanvas_MonsterSelection);
     }
 
     internal MonsterReferencer.Monsters FindMonster(CreateMonster_Data profile)
