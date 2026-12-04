@@ -185,12 +185,12 @@ public sealed class MenuManager : MonoBehaviour
 
     public void NewGame()
     {
-        GameSaveSystem.StartNewGame();
+        GameSaveSystem.StartNewGameFromMenu();
     }
 
     public void ContinueGame()
     {
-        if (continueButton != null && continueButton.isActiveAndEnabled && continueButton.IsInteractable())
+        if (continueButton.IsInteractable())
             GameSaveSystem.ContinueGame();
     }
 

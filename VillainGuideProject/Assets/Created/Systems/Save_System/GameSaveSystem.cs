@@ -34,30 +34,46 @@ public sealed class GameSaveSystem : MonoBehaviour
         recoveredBackup = false;
     }
 
-    public static void StartNewGame()
+    public static void StartNewGame() => StartNewGame(false);
+
+    internal static void StartNewGameFromMenu()
+    {
+        if (!TransitionManager.Instance.IsTransitioning)
+            StartNewGame(true);
+    }
+
+    private static void StartNewGame(bool useTransition)
     {
         pendingLoad = null;
         newGame = true;
         recoveredBackup = false;
-        OpenGameScene();
+        OpenGameScene(useTransition);
     }
 
-    public static void ContinueGame()
+    internal static void ContinueGame()
     {
+        if (TransitionManager.Instance.IsTransitioning)
+            return;
+
         if (!LocalSaveFile.TryLoad(out pendingLoad, out recoveredBackup))
             return;
 
         newGame = false;
-        OpenGameScene();
+        OpenGameScene(true);
     }
 
-    private static void OpenGameScene()
+    private static void OpenGameScene(bool useTransition)
     {
         if (active != null)
             active.ready = false;
 
-        Time.timeScale = 1f;
-        SceneManager.LoadScene(GameScene);
+        if (useTransition)
+            TransitionManager.Instance.LoadSceneAsync(GameScene, LoadSceneMode.Single);
+        else
+        {
+            Time.timeScale = 1f;
+            SceneManager.LoadScene(GameScene);
+        }
     }
 
     private IEnumerator Start()
@@ -110,8 +126,8 @@ public sealed class GameSaveSystem : MonoBehaviour
 
     internal static void SaveAndReturnToMenu()
     {
-        if (SaveBeforeLeaving())
-            OpenMenuScene();
+        if (!TransitionManager.Instance.IsTransitioning && SaveBeforeLeaving())
+            TransitionManager.Instance.LoadSceneAsync(MenuScene, LoadSceneMode.Single);
     }
 
     internal static bool SaveBeforeLeaving()
