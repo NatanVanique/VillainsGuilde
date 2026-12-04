@@ -24,6 +24,9 @@ public sealed class StateManager : MonoBehaviour
 
     private void Update()
     {
+        if (GameplayPause.IsPaused)
+            return;
+
         if (!TryGetReferences())
         {
             return;

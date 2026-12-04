@@ -4,14 +4,13 @@ using System.Collections;
 
 public class TransitionManager : MonoBehaviour
 {
-    public static TransitionManager Instance;
+    public static TransitionManager Instance { get; private set; }
+    public bool IsTransitioning { get; private set; }
 
     [SerializeField] GameObject transitionPrefab;
     [SerializeField] string inTrigger = "InTransition";
     [SerializeField] string outTrigger = "OutTransition";
     float transitionDuration = 2f;
-
-    bool transitioning;
 
     void Awake()
     {
@@ -25,35 +24,43 @@ public class TransitionManager : MonoBehaviour
         DontDestroyOnLoad(gameObject);
     }
 
-    public void LoadSceneAsync(string sceneName)
+    public void LoadSceneAsync(string sceneName, LoadSceneMode mode = LoadSceneMode.Additive)
     {
-        if (!transitioning)
-            StartCoroutine(TransitionRoutine(sceneName));
+        if (!IsTransitioning)
+            StartCoroutine(TransitionRoutine(sceneName, mode));
     }
 
-    IEnumerator TransitionRoutine(string sceneName)
+    IEnumerator TransitionRoutine(string sceneName, LoadSceneMode mode)
     {
-        transitioning = true;
+        IsTransitioning = true;
 
         Scene oldScene = SceneManager.GetActiveScene();
 
         GameObject transition = Instantiate(transitionPrefab);
         DontDestroyOnLoad(transition);
+        transition.GetComponent<Canvas>().sortingOrder = short.MaxValue;
         Animator animator = transition.GetComponentInChildren<Animator>();
+        bool additive = mode == LoadSceneMode.Additive;
+        float duration = additive ? transitionDuration : 0.55f;
+        animator.speed = additive ? 1f : 2f;
+        yield return null;
         animator.SetTrigger(inTrigger);
-        yield return new WaitForSeconds(transitionDuration);
+        yield return new WaitForSecondsRealtime(duration);
 
-        yield return SceneManager.LoadSceneAsync(sceneName, LoadSceneMode.Additive);
+        if (!additive)
+            Time.timeScale = 1f;
+        yield return SceneManager.LoadSceneAsync(sceneName, mode);
+        if (additive)
+        {
+            SceneManager.SetActiveScene(SceneManager.GetSceneByName(sceneName));
+            yield return SceneManager.UnloadSceneAsync(oldScene);
+        }
 
-        Scene newScene = SceneManager.GetSceneByName(sceneName);
-        SceneManager.SetActiveScene(newScene);
-
-        yield return SceneManager.UnloadSceneAsync(oldScene);
-
+        yield return null;
         animator.SetTrigger(outTrigger);
-        yield return new WaitForSeconds(transitionDuration);
+        yield return new WaitForSecondsRealtime(duration);
 
         Destroy(transition);
-        transitioning = false;
+        IsTransitioning = false;
     }
 }

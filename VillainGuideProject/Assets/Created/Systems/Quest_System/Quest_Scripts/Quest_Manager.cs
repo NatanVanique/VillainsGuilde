@@ -112,7 +112,7 @@ public sealed class QuestManager : MonoBehaviour
             return;
 
         var mission = new TimedMission { quest = quest, monster = monster, accepted = accepted,
-            deadline = Time.time + remaining };
+            deadline = GameplayPause.TimeSeconds + remaining };
         timedMissions.Add(mission);
         if (accepted)
             Main_Referencer.Instance.manager.monsterManager.RefreshRoster();
@@ -121,9 +121,8 @@ public sealed class QuestManager : MonoBehaviour
 
     private IEnumerator CompleteMissionAfterDelay(TimedMission mission)
     {
-        float remaining = mission.deadline - Time.time;
-        if (remaining > 0f)
-            yield return new WaitForSeconds(remaining);
+        yield return new WaitUntil(() => !GameplayPause.IsPaused &&
+            GameplayPause.TimeSeconds >= mission.deadline);
 
         ManagerReferencer managers = Main_Referencer.Instance.manager;
         timedMissions.Remove(mission);
@@ -228,6 +227,7 @@ public sealed class QuestManager : MonoBehaviour
         CanvasGroup initialVisionGroup = visual.firstVision.GetComponent<CanvasGroup>();
         DOTween.Kill(initialVisionGroup);
         initialVisionGroup.DOFade(0f, InitialVisionFadeDuration)
+            .SetUpdate(true)
             .OnComplete(() =>
             {
                 visual.firstVision.SetActive(false);
@@ -278,6 +278,8 @@ public sealed class QuestManager : MonoBehaviour
                 Main_Referencer.Instance.visual.voiceMailCanvas_voiceMail.SetActive(false)
             );
         }
+
+        animation.SetUpdate(true);
 
     }
     
@@ -335,7 +337,7 @@ public sealed class QuestManager : MonoBehaviour
                 questId = mission.quest.SaveId,
                 monsterId = mission.monster?.monstersProfile.SaveId,
                 accepted = mission.accepted,
-                remaining = Mathf.Max(0f, mission.deadline - Time.time)
+                remaining = Mathf.Max(0f, mission.deadline - GameplayPause.TimeSeconds)
             });
         }
     }

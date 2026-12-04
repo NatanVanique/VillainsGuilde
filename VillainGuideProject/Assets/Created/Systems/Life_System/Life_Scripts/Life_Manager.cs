@@ -84,7 +84,7 @@ public sealed class Life_Manager : MonoBehaviour
         data.defeatPanelOpen = Visual.defeatContainer.activeSelf;
         data.defeatSecondsRemaining = defeatRoutine == null
             ? -1f
-            : Mathf.Max(0f, (float)(defeatAt - Time.timeAsDouble));
+            : Mathf.Max(0f, (float)(defeatAt - GameplayPause.Realtime));
         data.defeatArrowVisible = Visual.arrowDefeatScreen.activeSelf;
         data.defeatArrowElapsed = defeatArrowTween.IsActive()
             ? defeatArrowTween.Elapsed()
@@ -312,8 +312,8 @@ public sealed class Life_Manager : MonoBehaviour
     private IEnumerator GameOverVisualSequence(float remaining)
     {
         Visual.fadeAnimator.SetTrigger("FadeIn");
-        defeatAt = Time.timeAsDouble + remaining;
-        yield return new WaitForSeconds(remaining);
+        defeatAt = GameplayPause.Realtime + remaining;
+        yield return new WaitUntil(() => !GameplayPause.IsPaused && GameplayPause.Realtime >= defeatAt);
 
         RectTransform arrow = (RectTransform)Visual.arrowDefeatScreen.transform;
         arrow.DOKill();

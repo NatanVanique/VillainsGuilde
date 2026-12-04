@@ -33,6 +33,9 @@ public class VibbingObject_Manager : MonoBehaviour
 
     void Update()
     {
+        if (GameplayPause.IsPaused)
+            return;
+
         FmodPlaybackState state = FmodB8.GetState(musicEvent);
         if (state == FmodPlaybackState.Stopped || state == FmodPlaybackState.Stopping)
             return;

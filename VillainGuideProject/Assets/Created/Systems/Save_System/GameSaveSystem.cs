@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -33,33 +34,49 @@ public sealed class GameSaveSystem : MonoBehaviour
         recoveredBackup = false;
     }
 
-    public static void StartNewGame()
+    public static void StartNewGame() => StartNewGame(false);
+
+    internal static void StartNewGameFromMenu()
+    {
+        if (!TransitionManager.Instance.IsTransitioning)
+            StartNewGame(true);
+    }
+
+    private static void StartNewGame(bool useTransition)
     {
         pendingLoad = null;
         newGame = true;
         recoveredBackup = false;
-        OpenGameScene();
+        OpenGameScene(useTransition);
     }
 
-    public static void ContinueGame()
+    internal static void ContinueGame()
     {
+        if (TransitionManager.Instance.IsTransitioning)
+            return;
+
         if (!LocalSaveFile.TryLoad(out pendingLoad, out recoveredBackup))
             return;
 
         newGame = false;
-        OpenGameScene();
+        OpenGameScene(true);
     }
 
-    private static void OpenGameScene()
+    private static void OpenGameScene(bool useTransition)
     {
         if (active != null)
             active.ready = false;
 
-        Time.timeScale = 1f;
-        SceneManager.LoadScene(GameScene);
+        if (useTransition)
+            TransitionManager.Instance.LoadSceneAsync(GameScene, LoadSceneMode.Single);
+        else
+        {
+            Time.timeScale = 1f;
+            SceneManager.LoadScene(GameScene);
+        }
     }
 
-    private void Start()
+    private IEnumerator Start()
     {
         // Opening the gameplay scene directly in the Editor is for testing scene defaults.
         if (!newGame && pendingLoad == null)
@@ -69,7 +86,7 @@ public sealed class GameSaveSystem : MonoBehaviour
                 references.value.curState_GameValues != ValuesReferencer.GameStates.History &&
                 references.value.curState_GameValues != ValuesReferencer.GameStates.Tutorial)
                 Time.timeScale = 1f;
-            return;
+            yield break;
         }
 
         references = GetComponent<Main_Referencer>();
@@ -77,6 +94,7 @@ public sealed class GameSaveSystem : MonoBehaviour
 
         if (pendingLoad != null)
         {
+            yield return null;
             try
             {
                 pendingLoad.gameplay.Restore(references);
@@ -88,7 +106,7 @@ public sealed class GameSaveSystem : MonoBehaviour
             {
                 pendingLoad = null;
                 ReturnToMenu("The saved game could not be restored. " + exception);
-                return;
+                yield break;
             }
             pendingLoad = null;
         }
@@ -103,6 +121,29 @@ public sealed class GameSaveSystem : MonoBehaviour
     private static void ReturnToMenu(string reason)
     {
         Debug.LogError(reason);
+        OpenMenuScene();
+    }
+
+    internal static void SaveAndReturnToMenu()
+    {
+        if (!TransitionManager.Instance.IsTransitioning && SaveBeforeLeaving())
+            TransitionManager.Instance.LoadSceneAsync(MenuScene, LoadSceneMode.Single);
+    }
+
+    internal static bool SaveBeforeLeaving()
+    {
+        if (active == null || !active.ready)
+            return true;
+
+        if (!active.SaveNow())
+            return false;
+
+        active.ready = false;
+        return true;
+    }
+
+    private static void OpenMenuScene()
+    {
         Time.timeScale = 1f;
         SceneManager.LoadScene(MenuScene);
     }
@@ -142,9 +183,9 @@ public sealed class GameSaveSystem : MonoBehaviour
         nextSave = Time.realtimeSinceStartupAsDouble + AutosaveSeconds;
     }
 
-    private void SaveNow()
+    private bool SaveNow()
     {
-        if (!ready) return;
+        if (!ready) return false;
         ScheduleNextSave();
 
         try
@@ -158,10 +199,12 @@ public sealed class GameSaveSystem : MonoBehaviour
             LocalSaveFile.Write(progress, newGame, recoveredBackup);
             newGame = false;
             recoveredBackup = false;
+            return true;
         }
         catch (Exception exception)
         {
             Debug.LogError("Could not save the game. " + exception);
+            return false;
         }
     }
 }

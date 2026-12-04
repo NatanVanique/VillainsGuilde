@@ -47,6 +47,9 @@ public sealed class InitialStoryManager : MonoBehaviour
 
     private void Update()
     {
+        if (GameplayPause.IsPaused)
+            return;
+
         if (storyReady && Keyboard.current != null && Keyboard.current.spaceKey.wasPressedThisFrame)
             NextQuad();
     }
