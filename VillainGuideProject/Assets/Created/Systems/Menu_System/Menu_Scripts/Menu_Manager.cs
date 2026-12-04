@@ -94,7 +94,8 @@ public sealed class MenuManager : MonoBehaviour
         float targetScaleX = OriginalScales[button].x * ButtonBigXScale;
         button.transform.DOScaleX(targetScaleX, AnimationDuration).SetEase(Ease.OutBack);
 
-        AnimateTowardsSibling(button, targetScaleX);
+        if (button.transform.parent != null && !button.transform.parent.TryGetComponent<RequestConfirm>(out _))
+            AnimateTowardsSibling(button, targetScaleX);
     }
 
     public void RestoreScale(GameObject button)
