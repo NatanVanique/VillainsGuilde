@@ -7,6 +7,8 @@ using UnityEngine.UI;
 
 public sealed class TutorialManager : MonoBehaviour
 {
+    private const long MissionDetailsTutorialEntryId = 1808344702993L;
+
     private readonly struct FocusOutlineRect
     {
         public readonly RectTransform source;
@@ -22,6 +24,7 @@ public sealed class TutorialManager : MonoBehaviour
     }
 
     private readonly Dictionary<Graphic, Color> originalGraphicColors = new();
+    private readonly Dictionary<Graphic, Color> focusTargetOriginalGraphicColors = new();
     private readonly Dictionary<SpriteRenderer, Color> originalSpriteColors = new();
     private readonly Dictionary<Transform, Vector3> originalPersonScales = new();
     private readonly Dictionary<RectTransform, Vector2> originalPersonPositions = new();
@@ -38,6 +41,16 @@ public sealed class TutorialManager : MonoBehaviour
     private GameObject currentFocusObject;
     private TutorialFocusHover currentFocusHover;
     private Material focusSilhouetteMaterial;
+    private Canvas activeMoneyCanvas;
+    private RectTransform activeMoneyShower;
+    private Tween moneyShowerTween;
+    private Tween waitMailTween;
+    private QuestMail_Info tutorialQuestMail;
+    private string activeStageEventId;
+    private int originalMoneyCanvasSortingOrder;
+    private bool originalMoneyCanvasOverrideSorting;
+    private Vector3 originalMoneyCanvasScale;
+    private Vector2 originalMoneyShowerPosition;
     private Color currentFocusOutlineColor;
     private bool currentFocusInteractable;
     private int currentTalkerIndex = -1;
@@ -123,6 +136,7 @@ public sealed class TutorialManager : MonoBehaviour
             outlineRect.copy.localRotation = outlineRect.source.localRotation;
             outlineRect.copy.localScale = outlineRect.source.localScale;
         }
+
     }
 
     private void StartTutorial()
@@ -185,6 +199,7 @@ public sealed class TutorialManager : MonoBehaviour
 
     private void FinishTutorial()
     {
+        EndStageEvent();
         ClearFocusObject();
         introSequence?.Kill();
         introSequence = null;
@@ -204,9 +219,152 @@ public sealed class TutorialManager : MonoBehaviour
             return;
 
         tutorial.curStage_StageTutorial = Mathf.Clamp(tutorial.curStage_StageTutorial, 1, tutorial.tutorialStages_StageTutorial.Length);
-        UpdateFocusObject(tutorial.tutorialStages_StageTutorial[tutorial.curStage_StageTutorial - 1].FocusObject);
+        TutorialReferer.TutorialStage stage = tutorial.tutorialStages_StageTutorial[tutorial.curStage_StageTutorial - 1];
+        EndStageEvent();
+        ExecuteStageEvent(stage.Event);
+        UpdateSpaceTexts(!stage.NotSkip);
+        UpdateFocusObject(stage.FocusObject);
         UpdateCharacters();
         UpdateDialogue();
+    }
+
+    private void UpdateSpaceTexts(bool visible)
+    {
+        foreach (GameObject spaceText in tutorial.spaceTexts_StageTutorial)
+        {
+            if (spaceText != null)
+                spaceText.SetActive(visible);
+        }
+    }
+
+    private void ExecuteStageEvent(string eventId)
+    {
+        if (string.IsNullOrEmpty(eventId))
+            return;
+
+        int eventIndex = System.Array.FindIndex(tutorial.StageEvents, stageEvent => stageEvent.Id == eventId);
+        if (eventIndex < 0)
+            return;
+
+        TutorialReferer.StageEvent stageEvent = tutorial.StageEvents[eventIndex];
+        activeStageEventId = eventId;
+        switch (eventId)
+        {
+            case "showMoney":
+                ExecuteShowMoneyEvent();
+                break;
+            case "waitMail":
+                ExecuteWaitMailEvent(stageEvent.waitToInstance);
+                break;
+            case "disableMissionComponents":
+                tutorialQuestMail.SetMissionComponentsActive(false);
+                break;
+            case "enableMissionComponents":
+                tutorialQuestMail.SetMissionComponentsActive(true);
+                Main_Referencer.Instance.visual.closeVoiceMailButton.gameObject.SetActive(true);
+                break;
+        }
+    }
+
+    private void EndStageEvent()
+    {
+        switch (activeStageEventId)
+        {
+            case "showMoney":
+                EndShowMoneyEvent();
+                break;
+            case "waitMail":
+                EndWaitMailEvent();
+                break;
+            case "disableMissionComponents":
+                tutorialQuestMail.InfoButton.gameObject.SetActive(true);
+                break;
+        }
+
+        activeStageEventId = null;
+    }
+
+    private void ExecuteShowMoneyEvent()
+    {
+        VisualReferencer visual = Main_Referencer.Instance.visual;
+        visual.moneyCanvas ??= visual.moneyText.canvas;
+        visual.MoneyShower ??= visual.moneyText.transform.parent.gameObject;
+        activeMoneyCanvas = visual.moneyCanvas;
+        activeMoneyShower = visual.MoneyShower.GetComponent<RectTransform>();
+        originalMoneyCanvasSortingOrder = activeMoneyCanvas.sortingOrder;
+        originalMoneyCanvasOverrideSorting = activeMoneyCanvas.overrideSorting;
+        originalMoneyCanvasScale = activeMoneyCanvas.transform.localScale;
+        originalMoneyShowerPosition = activeMoneyShower.anchoredPosition;
+
+        activeMoneyCanvas.overrideSorting = true;
+        activeMoneyCanvas.sortingOrder = 15;
+        activeMoneyCanvas.transform.localScale = Vector3.one;
+        activeMoneyShower.DOKill();
+        Vector2 offscreenPosition = originalMoneyShowerPosition;
+        offscreenPosition.y = activeMoneyCanvas.GetComponent<RectTransform>().rect.height + activeMoneyShower.rect.height;
+        activeMoneyShower.anchoredPosition = offscreenPosition;
+        moneyShowerTween = activeMoneyShower.DOAnchorPos(originalMoneyShowerPosition, tutorial.colorTransitionDuration_StageTutorial)
+            .SetEase(Ease.OutCubic)
+            .SetUpdate(true);
+    }
+
+    private void EndShowMoneyEvent()
+    {
+        moneyShowerTween?.Kill();
+        moneyShowerTween = null;
+        if (activeMoneyShower != null)
+        {
+            activeMoneyShower.DOKill();
+            activeMoneyShower.anchoredPosition = originalMoneyShowerPosition;
+        }
+
+        if (activeMoneyCanvas != null)
+        {
+            activeMoneyCanvas.sortingOrder = originalMoneyCanvasSortingOrder;
+            activeMoneyCanvas.overrideSorting = originalMoneyCanvasOverrideSorting;
+            activeMoneyCanvas.transform.localScale = originalMoneyCanvasScale;
+        }
+
+        activeMoneyShower = null;
+        activeMoneyCanvas = null;
+    }
+
+    private void ExecuteWaitMailEvent(float waitToInstance)
+    {
+        VisualReferencer visual = Main_Referencer.Instance.visual;
+        visual.closeVoiceMailButton.gameObject.SetActive(false);
+        waitMailTween = DOVirtual.DelayedCall(waitToInstance, () =>
+        {
+            GameObject questMail = Instantiate(
+                visual.questMail_VoiceMail,
+                visual.questMailContainer_VoiceMail.transform
+            );
+            tutorialQuestMail = questMail.GetComponent<QuestMail_Info>();
+            tutorialQuestMail.setInfo(Main_Referencer.Instance.quest.tutorialQuest);
+            SetMissionDetailsFocusObject(tutorialQuestMail.InfoButton.gameObject);
+            waitMailTween = null;
+            NextStage();
+        }).SetUpdate(true);
+    }
+
+    private void SetMissionDetailsFocusObject(GameObject focusObject)
+    {
+        for (int i = 0; i < tutorial.tutorialStages_StageTutorial.Length; i++)
+        {
+            TutorialReferer.TutorialStage stage = tutorial.tutorialStages_StageTutorial[i];
+            if (stage.dialogue.TableEntryReference.KeyId != MissionDetailsTutorialEntryId)
+                continue;
+
+            stage.FocusObject = focusObject;
+            tutorial.tutorialStages_StageTutorial[i] = stage;
+            return;
+        }
+    }
+
+    private void EndWaitMailEvent()
+    {
+        waitMailTween?.Kill();
+        waitMailTween = null;
     }
 
     private void UpdateFocusObject(GameObject focusObject)
@@ -228,6 +386,13 @@ public sealed class TutorialManager : MonoBehaviour
         startColor.a = 1f;
         float halfCycleDuration = 0.5f / Mathf.Max(0.01f, tutorial.focusPulseSpeed_StageTutorial);
 
+        Graphic targetGraphic = focusObject.GetComponent<Graphic>();
+        bool rectangularFocus = focusObject.name == "Outline_Image" ||
+                                targetGraphic is Image targetImage && targetImage.sprite == null;
+        if (rectangularFocus)
+            CreateFocusRectOutline(focusObject.transform as RectTransform, startColor, pulseColor, halfCycleDuration);
+        else
+        {
         foreach (Image image in focusObject.GetComponentsInChildren<Image>(true))
         {
             if (image.sprite == null || focusSilhouetteMaterial == null)
@@ -388,6 +553,8 @@ public sealed class TutorialManager : MonoBehaviour
             }
         }
 
+        }
+
         if (stage.IsInteractable)
         {
             currentFocusHover = focusObject.GetComponent<TutorialFocusHover>();
@@ -404,6 +571,47 @@ public sealed class TutorialManager : MonoBehaviour
                 button.onClick.AddListener(AdvanceFromFocusObject);
                 activeFocusButtons.Add(button);
             }
+        }
+    }
+
+    private void CreateFocusRectOutline(RectTransform target, Color startColor, Color pulseColor, float halfCycleDuration)
+    {
+        Graphic targetGraphic = target.GetComponent<Graphic>();
+        if (targetGraphic != null)
+        {
+            focusTargetOriginalGraphicColors.TryAdd(targetGraphic, targetGraphic.color);
+            Color targetColor = targetGraphic.color;
+            targetColor.a = 0f;
+            targetGraphic.color = targetColor;
+        }
+
+        Vector2[] anchorMins = { new(0f, 1f), new(0f, 0f), new(0f, 0f), new(1f, 0f) };
+        Vector2[] anchorMaxs = { new(1f, 1f), new(1f, 0f), new(0f, 1f), new(1f, 1f) };
+        Vector2[] pivots = { new(0.5f, 1f), new(0.5f, 0f), new(0f, 0.5f), new(1f, 0.5f) };
+        Vector2[] sizes = { new(0f, 6f), new(0f, 6f), new(6f, 0f), new(6f, 0f) };
+
+        for (int i = 0; i < anchorMins.Length; i++)
+        {
+            GameObject edgeObject = new("Focus Outline Edge", typeof(RectTransform), typeof(CanvasRenderer), typeof(RawImage));
+            RectTransform edgeRect = edgeObject.GetComponent<RectTransform>();
+            edgeRect.SetParent(target, false);
+            edgeRect.anchorMin = anchorMins[i];
+            edgeRect.anchorMax = anchorMaxs[i];
+            edgeRect.pivot = pivots[i];
+            edgeRect.sizeDelta = sizes[i];
+            edgeRect.anchoredPosition = Vector2.zero;
+
+            RawImage edge = edgeObject.GetComponent<RawImage>();
+            edge.texture = Texture2D.whiteTexture;
+            edge.raycastTarget = false;
+            edge.color = startColor;
+            activeFocusOutlineObjects.Add(edgeObject);
+            activeFocusOutlineGraphics.Add(edge);
+            focusPulseTweens.Add(DOTween.To(() => edge.color, color => edge.color = color, pulseColor, halfCycleDuration)
+                .SetLoops(-1, LoopType.Yoyo)
+                .SetEase(Ease.InOutSine)
+                .SetUpdate(true)
+                .SetTarget(edge));
         }
     }
 
@@ -456,6 +664,13 @@ public sealed class TutorialManager : MonoBehaviour
         foreach (Tween tween in focusPulseTweens)
             tween.Kill();
         focusPulseTweens.Clear();
+
+        foreach (KeyValuePair<Graphic, Color> targetColor in focusTargetOriginalGraphicColors)
+        {
+            if (targetColor.Key != null)
+                targetColor.Key.color = targetColor.Value;
+        }
+        focusTargetOriginalGraphicColors.Clear();
 
         if (currentFocusHover != null)
         {

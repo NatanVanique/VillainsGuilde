@@ -41,6 +41,7 @@ public class QuestMail_Info : MonoBehaviour
     private readonly HashSet<MonsterReferencer.Monsters> badDiscoveries = new();
 
     public MonsterReferencer.Monsters AssignedMonster { get; private set; }
+    internal Button InfoButton => infoButton;
     internal bool IsResolved => resolved;
     internal CreateQuest_Data QuestData => questData;
 
@@ -55,6 +56,14 @@ public class QuestMail_Info : MonoBehaviour
             remaining = Mathf.Max(0f, responseDeadline - Time.time),
             infoOpen = viewingInfo && Main_Referencer.Instance.visual.infoVision.activeSelf
         };
+    }
+
+    internal void SetMissionComponentsActive(bool active)
+    {
+        infoButton.gameObject.SetActive(active);
+        acceptButton.gameObject.SetActive(active);
+        declineButton.gameObject.SetActive(active);
+        monstersButton.gameObject.SetActive(active);
     }
 
     internal void RestoreProgress(CreateQuest_Data data, MonsterReferencer.Monsters assigned, QuestSaveData.Mail record)

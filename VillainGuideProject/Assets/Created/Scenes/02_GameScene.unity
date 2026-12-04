@@ -399,6 +399,11 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 450054096377227755, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
   m_PrefabInstance: {fileID: 3651243559769333426}
   m_PrefabAsset: {fileID: 0}
+--- !u!223 &475759171 stripped
+Canvas:
+  m_CorrespondingSourceObject: {fileID: 297914966235921718, guid: 00000000000000000000000000000018, type: 3}
+  m_PrefabInstance: {fileID: 2150432674485633869}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &483798438
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -1638,6 +1643,11 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 400000, guid: 0000000000000000000000000000000c, type: 3}
   m_PrefabInstance: {fileID: 509405309}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1234320228 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 6880354251158975438, guid: 00000000000000000000000000000018, type: 3}
+  m_PrefabInstance: {fileID: 2150432674485633869}
+  m_PrefabAsset: {fileID: 0}
 --- !u!4 &1250584619 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 5082868865568430343, guid: 00000000000000000000000000000024, type: 3}
@@ -1910,6 +1920,17 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0000000000000000000000000000000b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+--- !u!114 &1899776809 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 1631341124355057163, guid: 0000000000000000000000000000000c, type: 3}
+  m_PrefabInstance: {fileID: 509405309}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
 --- !u!1001 &1910151873
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -3049,14 +3070,6 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 323730023141408126, guid: 00000000000000000000000000000018, type: 3}
-      propertyPath: m_AnchoredPosition.x
-      value: 229
-      objectReference: {fileID: 0}
-    - target: {fileID: 2461535020429403569, guid: 00000000000000000000000000000018, type: 3}
-      propertyPath: m_AnchoredPosition.x
-      value: 293.22916
-      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -4146,6 +4159,10 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 898469217}
     - target: {fileID: 4726212440438625469, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
+      propertyPath: MoneyShower
+      value: 
+      objectReference: {fileID: 1234320228}
+    - target: {fileID: 4726212440438625469, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
       propertyPath: bottom_Bars
       value: 
       objectReference: {fileID: 20444676}
@@ -4157,6 +4174,10 @@ PrefabInstance:
       propertyPath: firstVision
       value: 
       objectReference: {fileID: 898469219}
+    - target: {fileID: 4726212440438625469, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
+      propertyPath: moneyCanvas
+      value: 
+      objectReference: {fileID: 475759171}
     - target: {fileID: 4726212440438625469, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
       propertyPath: phoneButton
       value: 
@@ -4252,7 +4273,7 @@ PrefabInstance:
     - target: {fileID: 4726212440438625469, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
       propertyPath: formatText_Daycicle
       value: 
-      objectReference: {fileID: 0}
+      objectReference: {fileID: 1899776809}
     - target: {fileID: 4726212440438625469, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
       propertyPath: requirementsContent
       value: 
@@ -4591,11 +4612,7 @@ PrefabInstance:
       objectReference: {fileID: 735512412}
     - target: {fileID: 5717543905197242760, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
       propertyPath: curState_GameValues
-      value: 2
-      objectReference: {fileID: 0}
-    - target: {fileID: 5717543905197242760, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
-      propertyPath: balance_InventoryValues
-      value: 100
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 6005682300399170369, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
       propertyPath: popUp_CanvasTutorial
@@ -4630,6 +4647,34 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 79648168}
     - target: {fileID: 6005682300399170369, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
+      propertyPath: StageEvents.Array.data[1].waitToInstance
+      value: 5
+      objectReference: {fileID: 0}
+    - target: {fileID: 6005682300399170369, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
+      propertyPath: tutorialStages_StageTutorial.Array.data[11].Event
+      value: showMoney
+      objectReference: {fileID: 0}
+    - target: {fileID: 6005682300399170369, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
+      propertyPath: tutorialStages_StageTutorial.Array.data[14].Event
+      value: waitMail
+      objectReference: {fileID: 0}
+    - target: {fileID: 6005682300399170369, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
+      propertyPath: tutorialStages_StageTutorial.Array.data[15].Event
+      value: waitMail
+      objectReference: {fileID: 0}
+    - target: {fileID: 6005682300399170369, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
+      propertyPath: tutorialStages_StageTutorial.Array.data[17].NotSkip
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6005682300399170369, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
+      propertyPath: tutorialStages_StageTutorial.Array.data[16].ChatLayer
+      value: 6
+      objectReference: {fileID: 0}
+    - target: {fileID: 6005682300399170369, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
+      propertyPath: tutorialStages_StageTutorial.Array.data[17].ChatLayer
+      value: 6
+      objectReference: {fileID: 0}
+    - target: {fileID: 6005682300399170369, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
       propertyPath: tutorialStages_StageTutorial.Array.data[14].FocusObject
       value: 
       objectReference: {fileID: 1323799389}
@@ -4637,6 +4682,18 @@ PrefabInstance:
       propertyPath: tutorialStages_StageTutorial.Array.data[15].FocusObject
       value: 
       objectReference: {fileID: 1926833275}
+    - target: {fileID: 6005682300399170369, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
+      propertyPath: tutorialStages_StageTutorial.Array.data[16].chatYPosition
+      value: -274
+      objectReference: {fileID: 0}
+    - target: {fileID: 6005682300399170369, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
+      propertyPath: tutorialStages_StageTutorial.Array.data[17].chatYPosition
+      value: -274
+      objectReference: {fileID: 0}
+    - target: {fileID: 6005682300399170369, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
+      propertyPath: tutorialStages_StageTutorial.Array.data[17].IsInteractable
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 7618967074502631834, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
       propertyPath: barsManager
       value: 
@@ -4681,6 +4738,10 @@ PrefabInstance:
       propertyPath: telephoneManager
       value: 
       objectReference: {fileID: 597692720}
+    - target: {fileID: 8860733965699580666, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
+      propertyPath: tutorialQuest
+      value: 
+      objectReference: {fileID: 11400000, guid: b8919d62f2d3bb845872f6f37a681d7e, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -5566,6 +5627,10 @@ PrefabInstance:
     - target: {fileID: 7413858631300377870, guid: 33d77b659d2a1834f9008aac40b6107f, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8415103956154625090, guid: 33d77b659d2a1834f9008aac40b6107f, type: 3}
+      propertyPath: m_SortingOrder
+      value: 20
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

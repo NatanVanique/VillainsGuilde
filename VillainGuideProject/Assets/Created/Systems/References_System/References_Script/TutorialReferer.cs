@@ -5,9 +5,18 @@ using UnityEngine.Localization;
 [DrawWithTriInspector]
 [DeclareFoldoutGroup("Talkers Tutorial", Expanded = true)]
 [DeclareFoldoutGroup("Stage Tutorial", Expanded = true)]
+[DeclareFoldoutGroup("Stage Events", Expanded = true)]
 [DeclareFoldoutGroup("Canvas Tutorial", Expanded = true)]
 public class TutorialReferer : MonoBehaviour
 {
+    [System.Serializable]
+    public struct StageEvent
+    {
+        public string Id;
+        [LabelText("Wait To Instance"), Min(0f), Tooltip("Tempo, em segundos, antes de instanciar a quest no evento waitMail.")]
+        public float waitToInstance;
+    }
+
     [System.Serializable]
     public struct TalkerReference
     {
@@ -25,6 +34,7 @@ public class TutorialReferer : MonoBehaviour
         public LocalizedString dialogue;
         public bool IsPopUp;
         public GameObject FocusObject;
+        public string Event;
         [LabelText("Is Interactable"), Tooltip("Permite avançar este stage ao clicar no Focus Object e controla o estado visual do contorno.")]
         public bool IsInteractable;
         [LabelText("Not Skip"), Tooltip("Bloqueia o avanço pela barra de espaço enquanto este stage estiver ativo.")]
@@ -53,6 +63,9 @@ public class TutorialReferer : MonoBehaviour
     [Group("Stage Tutorial"), ListDrawerSettings(ShowElementLabels = true)]
     public TutorialStage[] tutorialStages_StageTutorial = System.Array.Empty<TutorialStage>();
 
+    [Group("Stage Events"), ListDrawerSettings(ShowElementLabels = true)]
+    public StageEvent[] StageEvents = System.Array.Empty<StageEvent>();
+
     [Group("Stage Tutorial")]
     public int curStage_StageTutorial = 1;
 
@@ -70,5 +83,8 @@ public class TutorialReferer : MonoBehaviour
 
     [Group("Canvas Tutorial")]
     public GameObject scene_canvasTutorial;
+
+    [Group("Canvas Tutorial"), ListDrawerSettings(ShowElementLabels = true)]
+    public GameObject[] spaceTexts_StageTutorial = System.Array.Empty<GameObject>();
 
 }
