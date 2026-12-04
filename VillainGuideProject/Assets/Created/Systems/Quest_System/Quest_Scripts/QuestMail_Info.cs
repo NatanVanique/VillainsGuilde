@@ -52,7 +52,7 @@ public class QuestMail_Info : MonoBehaviour
         {
             questId = questData.SaveId,
             assignedMonsterId = AssignedMonster?.monstersProfile.SaveId,
-            remaining = Mathf.Max(0f, responseDeadline - Time.time),
+            remaining = Mathf.Max(0f, responseDeadline - GameplayPause.TimeSeconds),
             infoOpen = viewingInfo && Main_Referencer.Instance.visual.infoVision.activeSelf
         };
     }
@@ -86,7 +86,7 @@ public class QuestMail_Info : MonoBehaviour
         mailName.StringReference = questData.questName;
         mailName.RefreshString();
         AssignMonster(assigned);
-        responseDeadline = Time.time + remaining;
+        responseDeadline = GameplayPause.TimeSeconds + remaining;
         Main_Referencer.Instance.manager.questManager.StartResponseTimer(this);
     }
 
@@ -130,7 +130,10 @@ public class QuestMail_Info : MonoBehaviour
             return false;
         }
 
-        float remaining = responseDeadline - Time.time;
+        if (GameplayPause.IsPaused)
+            return true;
+
+        float remaining = responseDeadline - GameplayPause.TimeSeconds;
         float fraction = remaining > 0f ? Mathf.Clamp01(remaining / questData.timeToAcceptSeconds) : 0f;
         RectTransform barTransform = timerBar.rectTransform;
         barTransform.anchorMax = new Vector2(fraction, barTransform.anchorMax.y);
@@ -347,7 +350,7 @@ public class QuestMail_Info : MonoBehaviour
         AssignedMonster = null;
         gameObject.SetActive(false);
         Destroy(gameObject);
-        references.manager.questManager.ResolveQuest(questData, monster, accepted && Time.time < responseDeadline);
+        references.manager.questManager.ResolveQuest(questData, monster, accepted && GameplayPause.TimeSeconds < responseDeadline);
         references.manager.monsterManager.OnQuestMailResolved(this);
     }
     

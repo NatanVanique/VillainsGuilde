@@ -10,6 +10,10 @@ public sealed class MenuManager : MonoBehaviour
 {
     [Header("Main Menu")]
     [SerializeField] private RectTransform menuPointer;
+    [SerializeField] private RectTransform mainButtons;
+    [SerializeField] private Button continueButton;
+    [SerializeField] private EventTrigger continueHover;
+    [SerializeField] private TMP_Text continueLabel;
 
     [Header("Hover Animation")]
     [SerializeField] private float ButtonBigXScale = 1.2f;
@@ -24,16 +28,12 @@ public sealed class MenuManager : MonoBehaviour
     private Dictionary<GameObject, Vector3> OriginalScales = new();
     private Dictionary<GameObject, Vector2> OriginalAnchoredPositions = new();
     private RectTransform hoveredPointerTarget;
-    private Transform mainButtons;
-    private Button continueButton;
 
     private void Start()
     {
         Cursor.visible = true;
         Cursor.lockState = CursorLockMode.None;
 
-        mainButtons = transform.Find("Menu_Canvas/Buttons_Conteiner");
-        continueButton = mainButtons.Find("ContinueGame_Button").GetComponent<Button>();
         SetContinueAvailability(GameSaveSystem.HasSave);
     }
 
@@ -56,12 +56,11 @@ public sealed class MenuManager : MonoBehaviour
     {
         continueButton.interactable = hasSave;
         continueButton.enabled = hasSave;
-        if (continueButton.TryGetComponent(out EventTrigger hover))
-            hover.enabled = hasSave;
+        continueHover.enabled = hasSave;
         if (!hasSave)
         {
             continueButton.targetGraphic.color = new Color32(75, 75, 75, 255);
-            continueButton.GetComponentInChildren<TMP_Text>().color = new Color32(190, 190, 190, 255);
+            continueLabel.color = new Color32(190, 190, 190, 255);
         }
     }
 
@@ -195,7 +194,9 @@ public sealed class MenuManager : MonoBehaviour
             GameSaveSystem.ContinueGame();
     }
 
-    public void ExitGame()
+    public void ExitGame() => QuitApplication();
+
+    internal static void QuitApplication()
     {
 #if UNITY_EDITOR
         UnityEditor.EditorApplication.isPlaying = false;

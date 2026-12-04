@@ -46,6 +46,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   menuPointer: {fileID: 8100000000000000002}
+  mainButtons: {fileID: 8124371000000000031}
+  continueButton: {fileID: 8124371000000000032}
+  continueHover: {fileID: 8124371000000000033}
+  continueLabel: {fileID: 8124371000000000034}
   ButtonBigXScale: 1.15
   AnimationDuration: 0.2
   HoverColor: {r: 0.2333001, g: 0.81886786, b: 0.80033726, a: 1}
@@ -525,3 +529,52 @@ RectTransform:
   m_CorrespondingSourceObject: {fileID: 5716000879462267577, guid: 39ac1738bc0b16b4a940695f22c48ac8, type: 3}
   m_PrefabInstance: {fileID: 2035985981609747635}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &8124371000000000022 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 8124371000000000020, guid: 39ac1738bc0b16b4a940695f22c48ac8, type: 3}
+  m_PrefabInstance: {fileID: 2035985981609747635}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
+--- !u!224 &8124371000000000031 stripped
+RectTransform:
+  m_CorrespondingSourceObject: {fileID: 952475611727575252, guid: 39ac1738bc0b16b4a940695f22c48ac8, type: 3}
+  m_PrefabInstance: {fileID: 2035985981609747635}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &8124371000000000032 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 2738530152863626039, guid: 39ac1738bc0b16b4a940695f22c48ac8, type: 3}
+  m_PrefabInstance: {fileID: 2035985981609747635}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
+--- !u!114 &8124371000000000033 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 1933641328708767386, guid: 39ac1738bc0b16b4a940695f22c48ac8, type: 3}
+  m_PrefabInstance: {fileID: 2035985981609747635}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d0b148fe25e99eb48b9724523833bab1, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.EventSystems.EventTrigger
+--- !u!114 &8124371000000000034 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 6452368708890743592, guid: 39ac1738bc0b16b4a940695f22c48ac8, type: 3}
+  m_PrefabInstance: {fileID: 2035985981609747635}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
