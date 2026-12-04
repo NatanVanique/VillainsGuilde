@@ -1,5 +1,6 @@
 using TMPro;
 using UnityEngine;
+using UnityEngine.Localization;
 
 public sealed class RewardIcon_Element : MonoBehaviour
 {
@@ -9,6 +10,11 @@ public sealed class RewardIcon_Element : MonoBehaviour
     [SerializeField] private Sprite characterXpIcon;
     [SerializeField] private Sprite coinsIcon;
     [SerializeField] private Sprite characterIcon;
+    [SerializeField] private DescriptionHoverTooltip tooltip;
+    [SerializeField] private LocalizedString reputationXpTooltip;
+    [SerializeField] private LocalizedString characterXpTooltip;
+    [SerializeField] private LocalizedString coinsTooltip;
+    [SerializeField] private LocalizedString characterTooltip;
 
     public enum RewardType
     {
@@ -20,22 +26,17 @@ public sealed class RewardIcon_Element : MonoBehaviour
 
     public void SetReward(RewardType type, string text)
     {
-        switch (type)
+        var (sprite, tooltipText) = type switch
         {
-            case RewardType.ReputationXp:
-                iconImage.sprite = reputationXpIcon;
-                break;
-            case RewardType.CharacterXp:
-                iconImage.sprite = characterXpIcon;
-                break;
-            case RewardType.Coins:
-                iconImage.sprite = coinsIcon;
-                break;
-            case RewardType.Character:
-                iconImage.sprite = characterIcon;
-                break;
-        }
+            RewardType.ReputationXp => (reputationXpIcon, reputationXpTooltip),
+            RewardType.CharacterXp => (characterXpIcon, characterXpTooltip),
+            RewardType.Coins => (coinsIcon, coinsTooltip),
+            RewardType.Character => (characterIcon, characterTooltip),
+            _ => (iconImage.sprite, null)
+        };
 
+        iconImage.sprite = sprite;
+        tooltip.SetText(tooltipText);
         rewardText.text = text;
     }
 }
