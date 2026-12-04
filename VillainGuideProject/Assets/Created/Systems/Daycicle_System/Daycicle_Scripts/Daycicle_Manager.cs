@@ -1,6 +1,7 @@
 using System;
 using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 
 public sealed class DaycicleManager : MonoBehaviour
 {
@@ -35,7 +36,71 @@ public sealed class DaycicleManager : MonoBehaviour
 
     private void Start()
     {
+        CacheClockReferences();
         RefreshDayText(Main_Referencer.Instance.value.currentDay_HourValues);
+        RefreshClock();
+        RefreshClockText();
+    }
+
+    private void CacheClockReferences()
+    {
+        VisualReferencer visual = Main_Referencer.Instance.visual;
+        if (visual.hourClockBg_Daycicle == null)
+        {
+            GameObject clockBackground = GameObject.Find("HourClockBg_Image");
+            if (clockBackground != null)
+                visual.hourClockBg_Daycicle = clockBackground.GetComponent<Image>();
+        }
+
+        if (visual.hourClockPointer_Daycicle == null)
+        {
+            GameObject clockPointer = GameObject.Find("Pointer_Image");
+            if (clockPointer != null)
+                visual.hourClockPointer_Daycicle = clockPointer.GetComponent<RectTransform>();
+        }
+
+        if (visual.hourText_Daycicle == null)
+        {
+            GameObject hourText = GameObject.Find("Hour_Text");
+            if (hourText != null)
+                visual.hourText_Daycicle = hourText.GetComponent<TMP_Text>();
+        }
+
+        if (visual.formatText_Daycicle == null)
+        {
+            GameObject formatText = GameObject.Find("Format_Text");
+            if (formatText != null)
+                visual.formatText_Daycicle = formatText.GetComponent<TMP_Text>();
+        }
+    }
+
+    private void RefreshClock()
+    {
+        float progress = NormalizedDayProgress;
+        VisualReferencer visual = Main_Referencer.Instance.visual;
+
+        if (visual.hourClockBg_Daycicle != null)
+            visual.hourClockBg_Daycicle.fillAmount = 1f - progress;
+
+        if (visual.hourClockPointer_Daycicle != null)
+            visual.hourClockPointer_Daycicle.localRotation = Quaternion.Euler(0f, 0f, -360f * progress);
+    }
+
+    private void RefreshClockText()
+    {
+        int totalMinutes = Mathf.FloorToInt(NormalizedDayProgress * 24f * 60f);
+        int hour = (totalMinutes / 60) % 24;
+        int minute = totalMinutes % 60;
+        int hour12 = hour % 12;
+        if (hour12 == 0)
+            hour12 = 12;
+
+        VisualReferencer visual = Main_Referencer.Instance.visual;
+        if (visual.hourText_Daycicle != null)
+            visual.hourText_Daycicle.text = $"{hour12:00}:{minute:00}";
+
+        if (visual.formatText_Daycicle != null)
+            visual.formatText_Daycicle.text = hour < 12 ? "AM" : "PM";
     }
 
     internal void RefreshDayText(int day)
@@ -48,6 +113,8 @@ public sealed class DaycicleManager : MonoBehaviour
     private void Update()
     {
         HourUpdate();
+        RefreshClock();
+        RefreshClockText();
     }
 
     private void HourUpdate()

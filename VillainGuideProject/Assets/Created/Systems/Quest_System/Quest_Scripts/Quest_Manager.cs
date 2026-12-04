@@ -228,6 +228,7 @@ public sealed class QuestManager : MonoBehaviour
         CanvasGroup initialVisionGroup = visual.firstVision.GetComponent<CanvasGroup>();
         DOTween.Kill(initialVisionGroup);
         initialVisionGroup.DOFade(0f, InitialVisionFadeDuration)
+            .SetUpdate(true)
             .OnComplete(() =>
             {
                 visual.firstVision.SetActive(false);
@@ -278,6 +279,8 @@ public sealed class QuestManager : MonoBehaviour
                 Main_Referencer.Instance.visual.voiceMailCanvas_voiceMail.SetActive(false)
             );
         }
+
+        animation.SetUpdate(true);
 
     }
     

@@ -44,24 +44,52 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 36805cac261d12145887abcf7da0fc31, type: 3}
   m_Name: 
   m_EditorClassIdentifier: '::'
+  moneyText: {fileID: 0}
+  moneyCanvas: {fileID: 0}
+  MoneyShower: {fileID: 0}
+  fadeAnimator: {fileID: 0}
+  dayText_Daycicle: {fileID: 0}
+  hourText_Daycicle: {fileID: 0}
+  formatText_Daycicle: {fileID: 0}
+  hourClockBg_Daycicle: {fileID: 0}
+  hourClockPointer_Daycicle: {fileID: 0}
+  healthContainer: {fileID: 0}
+  failedContainer: {fileID: 0}
+  defeatContainer: {fileID: 0}
+  defeatMenuButton: {fileID: 0}
+  defeatNewGameButton: {fileID: 0}
+  healthImages_Life:
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  failedHealthImages_Life:
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  arrowDefeatScreen: {fileID: 0}
+  duckObject: {fileID: 0}
+  duckButton: {fileID: 0}
   colorImage_Room: {fileID: 0}
   previousScreenButton_Room: {fileID: 0}
   nextScreenButton_Room: {fileID: 0}
-  screens_Room:
-  - position: -1
-    screen: {fileID: 0}
+  screensRoom:
   - position: 0
+    screen: {fileID: 0}
+  - position: -1
     screen: {fileID: 0}
   - position: 1
     screen: {fileID: 0}
   barsCanvas_Bars: {fileID: 0}
   top_Bars: {fileID: 0}
   bottom_Bars: {fileID: 0}
+  background_Bars: {fileID: 0}
   voiceMailCanvas_voiceMail: {fileID: 0}
   questMail_VoiceMail: {fileID: 9027416509029165702, guid: f59c1fe2c192a8e4e8bbaeaaeeb60f00, type: 3}
   questMailContainer_VoiceMail: {fileID: 0}
   firstVision: {fileID: 0}
   infoVision: {fileID: 0}
+  requirementsContent: {fileID: 0}
+  rewardsIconsContent: {fileID: 0}
   returnInfoButton: {fileID: 0}
   closeVoiceMailButton: {fileID: 0}
   voiceMailBackground: {fileID: 0}
@@ -73,12 +101,48 @@ MonoBehaviour:
   routeQuestMailTextColor: {r: 1, g: 1, b: 1, a: 1}
   questMailAccentSourceColor: {r: 0.765, g: 0.231, b: 0.529, a: 1}
   routeQuestMailAccentColor: {r: 0, g: 0, b: 0, a: 1}
+  selectionCanvas_MonsterSelection: {fileID: 0}
+  roomMonsters: {fileID: 0}
+  vacationControls_MonsterSelection: {fileID: 0}
+  vacationButton_MonsterSelection: {fileID: 0}
+  monsterImage_MonsterSelection: {fileID: 0}
+  monsterNameText_MonsterSelection: {fileID: 0}
+  specialAbilityText_MonsterSelection: {fileID: 0}
+  levelText_MonsterSelection: {fileID: 0}
+  levelSlider_MonsterSelection: {fileID: 0}
+  happinessSlider_MonsterSelection: {fileID: 0}
+  statSliders_MonsterSelection:
+  - statType: 0
+    slider: {fileID: 0}
+  - statType: 1
+    slider: {fileID: 0}
+  - statType: 2
+    slider: {fileID: 0}
+  - statType: 3
+    slider: {fileID: 0}
+  - statType: 4
+    slider: {fileID: 0}
+  - statType: 5
+    slider: {fileID: 0}
+  - statType: 6
+    slider: {fileID: 0}
+  - statType: 7
+    slider: {fileID: 0}
+  previousButton_MonsterSelection: {fileID: 0}
+  nextButton_MonsterSelection: {fileID: 0}
+  sendButton_MonsterSelection: {fileID: 0}
+  sendButtonText_MonsterSelection: {fileID: 0}
+  backButton_MonsterSelection: {fileID: 0}
   lookingForJobCanvas_LookingForJob: {fileID: 0}
   contractCard_LookingForJob: {fileID: 638250967513505782, guid: a36293e6ef53584448e3b85d584023ec, type: 3}
   contractCardContainer_LookingForJob: {fileID: 0}
   contractTooltipCanvas_ContractTolltip: {fileID: 0}
   infoButton_ContractTolltip: {fileID: 0}
   statsButton_ContractTolltip: {fileID: 0}
+  hireButton_ContractTooltip: {fileID: 0}
+  returnButton_ContractTooltip: {fileID: 0}
+  infoWindow_ContractTooltip: {fileID: 0}
+  statsWindow_ContractTooltip: {fileID: 0}
   statsSlider_ContractTolltip:
   - statType: 0
     slider: {fileID: 0}
@@ -108,35 +172,6 @@ MonoBehaviour:
   - {fileID: 0}
   openPhoneOutline: {fileID: 0}
   phoneButton: {fileID: 0}
-  selectionCanvas_MonsterSelection: {fileID: 0}
-  monsterImage_MonsterSelection: {fileID: 0}
-  monsterNameText_MonsterSelection: {fileID: 0}
-  specialAbilityText_MonsterSelection: {fileID: 0}
-  levelText_MonsterSelection: {fileID: 0}
-  levelSlider_MonsterSelection: {fileID: 0}
-  happinessSlider_MonsterSelection: {fileID: 0}
-  previousButton_MonsterSelection: {fileID: 0}
-  nextButton_MonsterSelection: {fileID: 0}
-  sendButton_MonsterSelection: {fileID: 0}
-  backButton_MonsterSelection: {fileID: 0}
-  sendButtonText_MonsterSelection: {fileID: 0}
-  statSliders_MonsterSelection:
-  - statType: 0
-    slider: {fileID: 0}
-  - statType: 1
-    slider: {fileID: 0}
-  - statType: 2
-    slider: {fileID: 0}
-  - statType: 3
-    slider: {fileID: 0}
-  - statType: 4
-    slider: {fileID: 0}
-  - statType: 5
-    slider: {fileID: 0}
-  - statType: 6
-    slider: {fileID: 0}
-  - statType: 7
-    slider: {fileID: 0}
   journalCanvas_Journal: {fileID: 0}
   dayLabel_Journal: {fileID: 0}
   smallNewsDivider_Journal: {fileID: 0}
@@ -148,6 +183,29 @@ MonoBehaviour:
   - {fileID: 1463714975924569701, guid: 3b5350b71cce46345ad8c981f0a4b2fd, type: 3}
   routeNewContainer_Journal: {fileID: 0}
   routeNew_Journal: {fileID: 1817309071299043150, guid: 42059efeec703b74ab0f6a4a4282e4fb, type: 3}
-  characterXpElement_Journal: {fileID: 6908302142946551006, guid: 6ccdaf2a4b2d2c94ab44fba8c0938486, type: 3}
   titleText_Journal: {fileID: 0}
   tabButton_Journal: {fileID: 0}
+  tabText_Journal: {fileID: 0}
+  rewardsNew_Journal: {fileID: 0}
+  characterXpElement_Journal: {fileID: 6908302142946551006, guid: 6ccdaf2a4b2d2c94ab44fba8c0938486, type: 3}
+  rewardsNewComponents_Journal:
+  - displayName: CharacterXp
+    progressSlider: {fileID: 0}
+    numbersValueText: {fileID: 0}
+    LevelValueText: {fileID: 0}
+    levelUpObject: {fileID: 0}
+  - displayName: PopularityXp
+    progressSlider: {fileID: 0}
+    numbersValueText: {fileID: 0}
+    LevelValueText: {fileID: 0}
+    levelUpObject: {fileID: 0}
+  - displayName: Coins
+    progressSlider: {fileID: 0}
+    numbersValueText: {fileID: 0}
+    LevelValueText: {fileID: 0}
+    levelUpObject: {fileID: 0}
+  - displayName: Monster
+    progressSlider: {fileID: 0}
+    numbersValueText: {fileID: 0}
+    LevelValueText: {fileID: 0}
+    levelUpObject: {fileID: 0}

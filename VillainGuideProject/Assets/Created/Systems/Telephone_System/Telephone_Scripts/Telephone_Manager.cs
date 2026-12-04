@@ -200,7 +200,8 @@ public sealed class TelephoneManager : MonoBehaviour, IPointerEnterHandler, IPoi
         var buttonTelephone = Main_Referencer.Instance.visual.phoneButton;
         var questManager = Main_Referencer.Instance.manager.questManager;
 
-        buttonTelephone.onClick.RemoveAllListeners();
+        buttonTelephone.onClick.RemoveListener(questManager.OpenVoiceMail);
+        buttonTelephone.onClick.RemoveListener(questManager.CloseVoiceMail);
 
         if (!isOpen)
             buttonTelephone.onClick.AddListener(questManager.OpenVoiceMail);
