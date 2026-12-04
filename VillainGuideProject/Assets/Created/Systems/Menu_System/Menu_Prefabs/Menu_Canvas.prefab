@@ -2991,7 +2991,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &5716000879462267577
 RectTransform:
   m_ObjectHideFlags: 0
@@ -3033,7 +3033,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
-  m_RaycastTarget: 1
+  m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
@@ -5743,19 +5743,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3754788625267686872, guid: 133d9b9c850a3394ba44d7063e8c16ea, type: 3}
       propertyPath: m_Interactable
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 3754788625267686872, guid: 133d9b9c850a3394ba44d7063e8c16ea, type: 3}
-      propertyPath: m_Colors.m_DisabledColor.b
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 3754788625267686872, guid: 133d9b9c850a3394ba44d7063e8c16ea, type: 3}
-      propertyPath: m_Colors.m_DisabledColor.g
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 3754788625267686872, guid: 133d9b9c850a3394ba44d7063e8c16ea, type: 3}
-      propertyPath: m_Colors.m_DisabledColor.r
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 3754788625267686872, guid: 133d9b9c850a3394ba44d7063e8c16ea, type: 3}
       propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.size
@@ -5781,18 +5769,6 @@ PrefabInstance:
       propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_Arguments.m_ObjectArgumentAssemblyTypeName
       value: UnityEngine.Object, UnityEngine
       objectReference: {fileID: 0}
-    - target: {fileID: 4548926599977226519, guid: 133d9b9c850a3394ba44d7063e8c16ea, type: 3}
-      propertyPath: m_EffectColor.b
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 4548926599977226519, guid: 133d9b9c850a3394ba44d7063e8c16ea, type: 3}
-      propertyPath: m_EffectColor.g
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 4548926599977226519, guid: 133d9b9c850a3394ba44d7063e8c16ea, type: 3}
-      propertyPath: m_EffectColor.r
-      value: 0
-      objectReference: {fileID: 0}
     - target: {fileID: 4645927686749809349, guid: 133d9b9c850a3394ba44d7063e8c16ea, type: 3}
       propertyPath: m_Name
       value: ContinueGame_Button
@@ -5806,44 +5782,8 @@ PrefabInstance:
       value: 58
       objectReference: {fileID: 0}
     - target: {fileID: 5445394910039989703, guid: 133d9b9c850a3394ba44d7063e8c16ea, type: 3}
-      propertyPath: m_fontAsset
-      value: 
-      objectReference: {fileID: 11400000, guid: 9113cbb297476a745b328b393b3c62f4, type: 2}
-    - target: {fileID: 5445394910039989703, guid: 133d9b9c850a3394ba44d7063e8c16ea, type: 3}
-      propertyPath: m_fontColor.b
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 5445394910039989703, guid: 133d9b9c850a3394ba44d7063e8c16ea, type: 3}
-      propertyPath: m_fontColor.g
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 5445394910039989703, guid: 133d9b9c850a3394ba44d7063e8c16ea, type: 3}
-      propertyPath: m_fontColor.r
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 5445394910039989703, guid: 133d9b9c850a3394ba44d7063e8c16ea, type: 3}
-      propertyPath: m_sharedMaterial
-      value: 
-      objectReference: {fileID: 6467605856423231148, guid: 9113cbb297476a745b328b393b3c62f4, type: 2}
-    - target: {fileID: 5445394910039989703, guid: 133d9b9c850a3394ba44d7063e8c16ea, type: 3}
-      propertyPath: m_fontColor32.rgba
-      value: 4278190080
-      objectReference: {fileID: 0}
-    - target: {fileID: 5445394910039989703, guid: 133d9b9c850a3394ba44d7063e8c16ea, type: 3}
       propertyPath: m_hasFontAssetChanged
       value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 5681555023166969816, guid: 133d9b9c850a3394ba44d7063e8c16ea, type: 3}
-      propertyPath: m_Color.b
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 5681555023166969816, guid: 133d9b9c850a3394ba44d7063e8c16ea, type: 3}
-      propertyPath: m_Color.g
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 5681555023166969816, guid: 133d9b9c850a3394ba44d7063e8c16ea, type: 3}
-      propertyPath: m_Color.r
-      value: 1
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -5866,6 +5806,17 @@ GameObject:
   m_CorrespondingSourceObject: {fileID: 4645927686749809349, guid: 133d9b9c850a3394ba44d7063e8c16ea, type: 3}
   m_PrefabInstance: {fileID: 1304503434537340655}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &2738530152863626039 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 3754788625267686872, guid: 133d9b9c850a3394ba44d7063e8c16ea, type: 3}
+  m_PrefabInstance: {fileID: 1304503434537340655}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5936624381550650410}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
 --- !u!114 &1933641328708767386
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -5907,18 +5858,6 @@ MonoBehaviour:
             m_StringArgument: 
             m_BoolArgument: 0
           m_CallState: 2
-        - m_Target: {fileID: 0}
-          m_TargetAssemblyTypeName: MenuManager, Assembly-CSharp
-          m_MethodName: ChangeTextMaterial
-          m_Mode: 2
-          m_Arguments:
-            m_ObjectArgument: {fileID: 5936624381550650410}
-            m_ObjectArgumentAssemblyTypeName: UnityEngine.GameObject, UnityEngine
-            m_IntArgument: 0
-            m_FloatArgument: 0
-            m_StringArgument: 
-            m_BoolArgument: 0
-          m_CallState: 2
   - eventID: 1
     callback:
       m_PersistentCalls:
@@ -5938,18 +5877,6 @@ MonoBehaviour:
         - m_Target: {fileID: 0}
           m_TargetAssemblyTypeName: MenuManager, Assembly-CSharp
           m_MethodName: RestoreScale
-          m_Mode: 2
-          m_Arguments:
-            m_ObjectArgument: {fileID: 5936624381550650410}
-            m_ObjectArgumentAssemblyTypeName: UnityEngine.GameObject, UnityEngine
-            m_IntArgument: 0
-            m_FloatArgument: 0
-            m_StringArgument: 
-            m_BoolArgument: 0
-          m_CallState: 2
-        - m_Target: {fileID: 0}
-          m_TargetAssemblyTypeName: MenuManager, Assembly-CSharp
-          m_MethodName: RestoreTextMaterial
           m_Mode: 2
           m_Arguments:
             m_ObjectArgument: {fileID: 5936624381550650410}
@@ -6310,18 +6237,6 @@ MonoBehaviour:
             m_StringArgument: 
             m_BoolArgument: 0
           m_CallState: 2
-        - m_Target: {fileID: 0}
-          m_TargetAssemblyTypeName: MenuManager, Assembly-CSharp
-          m_MethodName: ChangeTextMaterial
-          m_Mode: 2
-          m_Arguments:
-            m_ObjectArgument: {fileID: 6122652913522595116}
-            m_ObjectArgumentAssemblyTypeName: UnityEngine.GameObject, UnityEngine
-            m_IntArgument: 0
-            m_FloatArgument: 0
-            m_StringArgument: 
-            m_BoolArgument: 0
-          m_CallState: 2
   - eventID: 1
     callback:
       m_PersistentCalls:
@@ -6341,18 +6256,6 @@ MonoBehaviour:
         - m_Target: {fileID: 0}
           m_TargetAssemblyTypeName: MenuManager, Assembly-CSharp
           m_MethodName: RestoreScale
-          m_Mode: 2
-          m_Arguments:
-            m_ObjectArgument: {fileID: 6122652913522595116}
-            m_ObjectArgumentAssemblyTypeName: UnityEngine.GameObject, UnityEngine
-            m_IntArgument: 0
-            m_FloatArgument: 0
-            m_StringArgument: 
-            m_BoolArgument: 0
-          m_CallState: 2
-        - m_Target: {fileID: 0}
-          m_TargetAssemblyTypeName: MenuManager, Assembly-CSharp
-          m_MethodName: RestoreTextMaterial
           m_Mode: 2
           m_Arguments:
             m_ObjectArgument: {fileID: 6122652913522595116}
@@ -7126,18 +7029,6 @@ MonoBehaviour:
             m_StringArgument: 
             m_BoolArgument: 0
           m_CallState: 2
-        - m_Target: {fileID: 0}
-          m_TargetAssemblyTypeName: MenuManager, Assembly-CSharp
-          m_MethodName: ChangeTextMaterial
-          m_Mode: 2
-          m_Arguments:
-            m_ObjectArgument: {fileID: 6908231739151504571}
-            m_ObjectArgumentAssemblyTypeName: UnityEngine.GameObject, UnityEngine
-            m_IntArgument: 0
-            m_FloatArgument: 0
-            m_StringArgument: 
-            m_BoolArgument: 0
-          m_CallState: 2
   - eventID: 1
     callback:
       m_PersistentCalls:
@@ -7157,18 +7048,6 @@ MonoBehaviour:
         - m_Target: {fileID: 0}
           m_TargetAssemblyTypeName: MenuManager, Assembly-CSharp
           m_MethodName: RestoreScale
-          m_Mode: 2
-          m_Arguments:
-            m_ObjectArgument: {fileID: 6908231739151504571}
-            m_ObjectArgumentAssemblyTypeName: UnityEngine.GameObject, UnityEngine
-            m_IntArgument: 0
-            m_FloatArgument: 0
-            m_StringArgument: 
-            m_BoolArgument: 0
-          m_CallState: 2
-        - m_Target: {fileID: 0}
-          m_TargetAssemblyTypeName: MenuManager, Assembly-CSharp
-          m_MethodName: RestoreTextMaterial
           m_Mode: 2
           m_Arguments:
             m_ObjectArgument: {fileID: 6908231739151504571}
@@ -7570,18 +7449,6 @@ MonoBehaviour:
             m_StringArgument: 
             m_BoolArgument: 0
           m_CallState: 2
-        - m_Target: {fileID: 0}
-          m_TargetAssemblyTypeName: MenuManager, Assembly-CSharp
-          m_MethodName: ChangeTextMaterial
-          m_Mode: 2
-          m_Arguments:
-            m_ObjectArgument: {fileID: 6984129968891053021}
-            m_ObjectArgumentAssemblyTypeName: UnityEngine.GameObject, UnityEngine
-            m_IntArgument: 0
-            m_FloatArgument: 0
-            m_StringArgument: 
-            m_BoolArgument: 0
-          m_CallState: 2
   - eventID: 1
     callback:
       m_PersistentCalls:
@@ -7601,18 +7468,6 @@ MonoBehaviour:
         - m_Target: {fileID: 0}
           m_TargetAssemblyTypeName: MenuManager, Assembly-CSharp
           m_MethodName: RestoreScale
-          m_Mode: 2
-          m_Arguments:
-            m_ObjectArgument: {fileID: 6984129968891053021}
-            m_ObjectArgumentAssemblyTypeName: UnityEngine.GameObject, UnityEngine
-            m_IntArgument: 0
-            m_FloatArgument: 0
-            m_StringArgument: 
-            m_BoolArgument: 0
-          m_CallState: 2
-        - m_Target: {fileID: 0}
-          m_TargetAssemblyTypeName: MenuManager, Assembly-CSharp
-          m_MethodName: RestoreTextMaterial
           m_Mode: 2
           m_Arguments:
             m_ObjectArgument: {fileID: 6984129968891053021}
@@ -8032,18 +7887,6 @@ MonoBehaviour:
             m_StringArgument: 
             m_BoolArgument: 0
           m_CallState: 2
-        - m_Target: {fileID: 0}
-          m_TargetAssemblyTypeName: MenuManager, Assembly-CSharp
-          m_MethodName: ChangeTextMaterial
-          m_Mode: 2
-          m_Arguments:
-            m_ObjectArgument: {fileID: 7798572039816251303}
-            m_ObjectArgumentAssemblyTypeName: UnityEngine.GameObject, UnityEngine
-            m_IntArgument: 0
-            m_FloatArgument: 0
-            m_StringArgument: 
-            m_BoolArgument: 0
-          m_CallState: 2
   - eventID: 1
     callback:
       m_PersistentCalls:
@@ -8063,18 +7906,6 @@ MonoBehaviour:
         - m_Target: {fileID: 0}
           m_TargetAssemblyTypeName: MenuManager, Assembly-CSharp
           m_MethodName: RestoreScale
-          m_Mode: 2
-          m_Arguments:
-            m_ObjectArgument: {fileID: 7798572039816251303}
-            m_ObjectArgumentAssemblyTypeName: UnityEngine.GameObject, UnityEngine
-            m_IntArgument: 0
-            m_FloatArgument: 0
-            m_StringArgument: 
-            m_BoolArgument: 0
-          m_CallState: 2
-        - m_Target: {fileID: 0}
-          m_TargetAssemblyTypeName: MenuManager, Assembly-CSharp
-          m_MethodName: RestoreTextMaterial
           m_Mode: 2
           m_Arguments:
             m_ObjectArgument: {fileID: 7798572039816251303}
@@ -8304,18 +8135,6 @@ MonoBehaviour:
             m_StringArgument: 
             m_BoolArgument: 0
           m_CallState: 2
-        - m_Target: {fileID: 0}
-          m_TargetAssemblyTypeName: MenuManager, Assembly-CSharp
-          m_MethodName: ChangeTextMaterial
-          m_Mode: 2
-          m_Arguments:
-            m_ObjectArgument: {fileID: 8354100745202089543}
-            m_ObjectArgumentAssemblyTypeName: UnityEngine.GameObject, UnityEngine
-            m_IntArgument: 0
-            m_FloatArgument: 0
-            m_StringArgument: 
-            m_BoolArgument: 0
-          m_CallState: 2
   - eventID: 1
     callback:
       m_PersistentCalls:
@@ -8335,18 +8154,6 @@ MonoBehaviour:
         - m_Target: {fileID: 0}
           m_TargetAssemblyTypeName: MenuManager, Assembly-CSharp
           m_MethodName: RestoreScale
-          m_Mode: 2
-          m_Arguments:
-            m_ObjectArgument: {fileID: 8354100745202089543}
-            m_ObjectArgumentAssemblyTypeName: UnityEngine.GameObject, UnityEngine
-            m_IntArgument: 0
-            m_FloatArgument: 0
-            m_StringArgument: 
-            m_BoolArgument: 0
-          m_CallState: 2
-        - m_Target: {fileID: 0}
-          m_TargetAssemblyTypeName: MenuManager, Assembly-CSharp
-          m_MethodName: RestoreTextMaterial
           m_Mode: 2
           m_Arguments:
             m_ObjectArgument: {fileID: 8354100745202089543}
@@ -8647,18 +8454,6 @@ MonoBehaviour:
             m_StringArgument: 
             m_BoolArgument: 0
           m_CallState: 2
-        - m_Target: {fileID: 0}
-          m_TargetAssemblyTypeName: MenuManager, Assembly-CSharp
-          m_MethodName: ChangeTextMaterial
-          m_Mode: 2
-          m_Arguments:
-            m_ObjectArgument: {fileID: 1618512738199061888}
-            m_ObjectArgumentAssemblyTypeName: UnityEngine.GameObject, UnityEngine
-            m_IntArgument: 0
-            m_FloatArgument: 0
-            m_StringArgument: 
-            m_BoolArgument: 0
-          m_CallState: 2
   - eventID: 1
     callback:
       m_PersistentCalls:
@@ -8678,18 +8473,6 @@ MonoBehaviour:
         - m_Target: {fileID: 0}
           m_TargetAssemblyTypeName: MenuManager, Assembly-CSharp
           m_MethodName: RestoreScale
-          m_Mode: 2
-          m_Arguments:
-            m_ObjectArgument: {fileID: 1618512738199061888}
-            m_ObjectArgumentAssemblyTypeName: UnityEngine.GameObject, UnityEngine
-            m_IntArgument: 0
-            m_FloatArgument: 0
-            m_StringArgument: 
-            m_BoolArgument: 0
-          m_CallState: 2
-        - m_Target: {fileID: 0}
-          m_TargetAssemblyTypeName: MenuManager, Assembly-CSharp
-          m_MethodName: RestoreTextMaterial
           m_Mode: 2
           m_Arguments:
             m_ObjectArgument: {fileID: 1618512738199061888}
@@ -9063,18 +8846,6 @@ MonoBehaviour:
             m_StringArgument: 
             m_BoolArgument: 0
           m_CallState: 2
-        - m_Target: {fileID: 0}
-          m_TargetAssemblyTypeName: MenuManager, Assembly-CSharp
-          m_MethodName: ChangeTextMaterial
-          m_Mode: 2
-          m_Arguments:
-            m_ObjectArgument: {fileID: 2230047507992985331}
-            m_ObjectArgumentAssemblyTypeName: UnityEngine.GameObject, UnityEngine
-            m_IntArgument: 0
-            m_FloatArgument: 0
-            m_StringArgument: 
-            m_BoolArgument: 0
-          m_CallState: 2
   - eventID: 1
     callback:
       m_PersistentCalls:
@@ -9094,18 +8865,6 @@ MonoBehaviour:
         - m_Target: {fileID: 0}
           m_TargetAssemblyTypeName: MenuManager, Assembly-CSharp
           m_MethodName: RestoreScale
-          m_Mode: 2
-          m_Arguments:
-            m_ObjectArgument: {fileID: 2230047507992985331}
-            m_ObjectArgumentAssemblyTypeName: UnityEngine.GameObject, UnityEngine
-            m_IntArgument: 0
-            m_FloatArgument: 0
-            m_StringArgument: 
-            m_BoolArgument: 0
-          m_CallState: 2
-        - m_Target: {fileID: 0}
-          m_TargetAssemblyTypeName: MenuManager, Assembly-CSharp
-          m_MethodName: RestoreTextMaterial
           m_Mode: 2
           m_Arguments:
             m_ObjectArgument: {fileID: 2230047507992985331}
@@ -9885,18 +9644,6 @@ MonoBehaviour:
             m_StringArgument: 
             m_BoolArgument: 0
           m_CallState: 2
-        - m_Target: {fileID: 0}
-          m_TargetAssemblyTypeName: MenuManager, Assembly-CSharp
-          m_MethodName: ChangeTextMaterial
-          m_Mode: 2
-          m_Arguments:
-            m_ObjectArgument: {fileID: 2900844403693459640}
-            m_ObjectArgumentAssemblyTypeName: UnityEngine.GameObject, UnityEngine
-            m_IntArgument: 0
-            m_FloatArgument: 0
-            m_StringArgument: 
-            m_BoolArgument: 0
-          m_CallState: 2
   - eventID: 1
     callback:
       m_PersistentCalls:
@@ -9916,18 +9663,6 @@ MonoBehaviour:
         - m_Target: {fileID: 0}
           m_TargetAssemblyTypeName: MenuManager, Assembly-CSharp
           m_MethodName: RestoreScale
-          m_Mode: 2
-          m_Arguments:
-            m_ObjectArgument: {fileID: 2900844403693459640}
-            m_ObjectArgumentAssemblyTypeName: UnityEngine.GameObject, UnityEngine
-            m_IntArgument: 0
-            m_FloatArgument: 0
-            m_StringArgument: 
-            m_BoolArgument: 0
-          m_CallState: 2
-        - m_Target: {fileID: 0}
-          m_TargetAssemblyTypeName: MenuManager, Assembly-CSharp
-          m_MethodName: RestoreTextMaterial
           m_Mode: 2
           m_Arguments:
             m_ObjectArgument: {fileID: 2900844403693459640}
@@ -10283,18 +10018,6 @@ MonoBehaviour:
             m_StringArgument: 
             m_BoolArgument: 0
           m_CallState: 2
-        - m_Target: {fileID: 0}
-          m_TargetAssemblyTypeName: MenuManager, Assembly-CSharp
-          m_MethodName: ChangeTextMaterial
-          m_Mode: 2
-          m_Arguments:
-            m_ObjectArgument: {fileID: 3698366122460342568}
-            m_ObjectArgumentAssemblyTypeName: UnityEngine.GameObject, UnityEngine
-            m_IntArgument: 0
-            m_FloatArgument: 0
-            m_StringArgument: 
-            m_BoolArgument: 0
-          m_CallState: 2
   - eventID: 1
     callback:
       m_PersistentCalls:
@@ -10314,18 +10037,6 @@ MonoBehaviour:
         - m_Target: {fileID: 0}
           m_TargetAssemblyTypeName: MenuManager, Assembly-CSharp
           m_MethodName: RestoreScale
-          m_Mode: 2
-          m_Arguments:
-            m_ObjectArgument: {fileID: 3698366122460342568}
-            m_ObjectArgumentAssemblyTypeName: UnityEngine.GameObject, UnityEngine
-            m_IntArgument: 0
-            m_FloatArgument: 0
-            m_StringArgument: 
-            m_BoolArgument: 0
-          m_CallState: 2
-        - m_Target: {fileID: 0}
-          m_TargetAssemblyTypeName: MenuManager, Assembly-CSharp
-          m_MethodName: RestoreTextMaterial
           m_Mode: 2
           m_Arguments:
             m_ObjectArgument: {fileID: 3698366122460342568}

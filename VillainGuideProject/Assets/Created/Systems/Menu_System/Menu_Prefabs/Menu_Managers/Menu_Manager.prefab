@@ -45,13 +45,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 00000000000000000000000000000059, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  continueButton: {fileID: 4197478946019202948}
+  menuPointer: {fileID: 8100000000000000002}
   ButtonBigXScale: 1.15
   AnimationDuration: 0.2
   HoverColor: {r: 0.2333001, g: 0.81886786, b: 0.80033726, a: 1}
   HoverOutlineColor: {r: 0, g: 0, b: 0, a: 1}
-  HoverTextColor: {r: 0, g: 0, b: 0, a: 1}
-  HoverTextMaterial: {fileID: 6467605856423231148, guid: 9113cbb297476a745b328b393b3c62f4, type: 2}
 --- !u!1001 &2035985981609747635
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -77,19 +75,11 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 11400000}
     - target: {fileID: 632391905159520056, guid: 39ac1738bc0b16b4a940695f22c48ac8, type: 3}
-      propertyPath: m_Delegates.Array.data[0].callback.m_PersistentCalls.m_Calls.Array.data[2].m_Target
-      value: 
-      objectReference: {fileID: 11400000}
-    - target: {fileID: 632391905159520056, guid: 39ac1738bc0b16b4a940695f22c48ac8, type: 3}
       propertyPath: m_Delegates.Array.data[1].callback.m_PersistentCalls.m_Calls.Array.data[0].m_Target
       value: 
       objectReference: {fileID: 11400000}
     - target: {fileID: 632391905159520056, guid: 39ac1738bc0b16b4a940695f22c48ac8, type: 3}
       propertyPath: m_Delegates.Array.data[1].callback.m_PersistentCalls.m_Calls.Array.data[1].m_Target
-      value: 
-      objectReference: {fileID: 11400000}
-    - target: {fileID: 632391905159520056, guid: 39ac1738bc0b16b4a940695f22c48ac8, type: 3}
-      propertyPath: m_Delegates.Array.data[1].callback.m_PersistentCalls.m_Calls.Array.data[2].m_Target
       value: 
       objectReference: {fileID: 11400000}
     - target: {fileID: 934131763247070910, guid: 39ac1738bc0b16b4a940695f22c48ac8, type: 3}
@@ -129,19 +119,11 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 11400000}
     - target: {fileID: 1614834876912436516, guid: 39ac1738bc0b16b4a940695f22c48ac8, type: 3}
-      propertyPath: m_Delegates.Array.data[0].callback.m_PersistentCalls.m_Calls.Array.data[2].m_Target
-      value: 
-      objectReference: {fileID: 11400000}
-    - target: {fileID: 1614834876912436516, guid: 39ac1738bc0b16b4a940695f22c48ac8, type: 3}
       propertyPath: m_Delegates.Array.data[1].callback.m_PersistentCalls.m_Calls.Array.data[0].m_Target
       value: 
       objectReference: {fileID: 11400000}
     - target: {fileID: 1614834876912436516, guid: 39ac1738bc0b16b4a940695f22c48ac8, type: 3}
       propertyPath: m_Delegates.Array.data[1].callback.m_PersistentCalls.m_Calls.Array.data[1].m_Target
-      value: 
-      objectReference: {fileID: 11400000}
-    - target: {fileID: 1614834876912436516, guid: 39ac1738bc0b16b4a940695f22c48ac8, type: 3}
-      propertyPath: m_Delegates.Array.data[1].callback.m_PersistentCalls.m_Calls.Array.data[2].m_Target
       value: 
       objectReference: {fileID: 11400000}
     - target: {fileID: 1754153370590154938, guid: 39ac1738bc0b16b4a940695f22c48ac8, type: 3}
@@ -185,19 +167,11 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 11400000}
     - target: {fileID: 1933641328708767386, guid: 39ac1738bc0b16b4a940695f22c48ac8, type: 3}
-      propertyPath: m_Delegates.Array.data[0].callback.m_PersistentCalls.m_Calls.Array.data[2].m_Target
-      value: 
-      objectReference: {fileID: 11400000}
-    - target: {fileID: 1933641328708767386, guid: 39ac1738bc0b16b4a940695f22c48ac8, type: 3}
       propertyPath: m_Delegates.Array.data[1].callback.m_PersistentCalls.m_Calls.Array.data[0].m_Target
       value: 
       objectReference: {fileID: 11400000}
     - target: {fileID: 1933641328708767386, guid: 39ac1738bc0b16b4a940695f22c48ac8, type: 3}
       propertyPath: m_Delegates.Array.data[1].callback.m_PersistentCalls.m_Calls.Array.data[1].m_Target
-      value: 
-      objectReference: {fileID: 11400000}
-    - target: {fileID: 1933641328708767386, guid: 39ac1738bc0b16b4a940695f22c48ac8, type: 3}
-      propertyPath: m_Delegates.Array.data[1].callback.m_PersistentCalls.m_Calls.Array.data[2].m_Target
       value: 
       objectReference: {fileID: 11400000}
     - target: {fileID: 1953482655229144464, guid: 39ac1738bc0b16b4a940695f22c48ac8, type: 3}
@@ -321,19 +295,11 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 11400000}
     - target: {fileID: 2632344282619151482, guid: 39ac1738bc0b16b4a940695f22c48ac8, type: 3}
-      propertyPath: m_Delegates.Array.data[0].callback.m_PersistentCalls.m_Calls.Array.data[2].m_Target
-      value: 
-      objectReference: {fileID: 11400000}
-    - target: {fileID: 2632344282619151482, guid: 39ac1738bc0b16b4a940695f22c48ac8, type: 3}
       propertyPath: m_Delegates.Array.data[1].callback.m_PersistentCalls.m_Calls.Array.data[0].m_Target
       value: 
       objectReference: {fileID: 11400000}
     - target: {fileID: 2632344282619151482, guid: 39ac1738bc0b16b4a940695f22c48ac8, type: 3}
       propertyPath: m_Delegates.Array.data[1].callback.m_PersistentCalls.m_Calls.Array.data[1].m_Target
-      value: 
-      objectReference: {fileID: 11400000}
-    - target: {fileID: 2632344282619151482, guid: 39ac1738bc0b16b4a940695f22c48ac8, type: 3}
-      propertyPath: m_Delegates.Array.data[1].callback.m_PersistentCalls.m_Calls.Array.data[2].m_Target
       value: 
       objectReference: {fileID: 11400000}
     - target: {fileID: 2738530152863626039, guid: 39ac1738bc0b16b4a940695f22c48ac8, type: 3}
@@ -361,19 +327,11 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 11400000}
     - target: {fileID: 3416237113962199561, guid: 39ac1738bc0b16b4a940695f22c48ac8, type: 3}
-      propertyPath: m_Delegates.Array.data[0].callback.m_PersistentCalls.m_Calls.Array.data[2].m_Target
-      value: 
-      objectReference: {fileID: 11400000}
-    - target: {fileID: 3416237113962199561, guid: 39ac1738bc0b16b4a940695f22c48ac8, type: 3}
       propertyPath: m_Delegates.Array.data[1].callback.m_PersistentCalls.m_Calls.Array.data[0].m_Target
       value: 
       objectReference: {fileID: 11400000}
     - target: {fileID: 3416237113962199561, guid: 39ac1738bc0b16b4a940695f22c48ac8, type: 3}
       propertyPath: m_Delegates.Array.data[1].callback.m_PersistentCalls.m_Calls.Array.data[1].m_Target
-      value: 
-      objectReference: {fileID: 11400000}
-    - target: {fileID: 3416237113962199561, guid: 39ac1738bc0b16b4a940695f22c48ac8, type: 3}
-      propertyPath: m_Delegates.Array.data[1].callback.m_PersistentCalls.m_Calls.Array.data[2].m_Target
       value: 
       objectReference: {fileID: 11400000}
     - target: {fileID: 3941812262102058455, guid: 39ac1738bc0b16b4a940695f22c48ac8, type: 3}
@@ -385,19 +343,11 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 11400000}
     - target: {fileID: 3941812262102058455, guid: 39ac1738bc0b16b4a940695f22c48ac8, type: 3}
-      propertyPath: m_Delegates.Array.data[0].callback.m_PersistentCalls.m_Calls.Array.data[2].m_Target
-      value: 
-      objectReference: {fileID: 11400000}
-    - target: {fileID: 3941812262102058455, guid: 39ac1738bc0b16b4a940695f22c48ac8, type: 3}
       propertyPath: m_Delegates.Array.data[1].callback.m_PersistentCalls.m_Calls.Array.data[0].m_Target
       value: 
       objectReference: {fileID: 11400000}
     - target: {fileID: 3941812262102058455, guid: 39ac1738bc0b16b4a940695f22c48ac8, type: 3}
       propertyPath: m_Delegates.Array.data[1].callback.m_PersistentCalls.m_Calls.Array.data[1].m_Target
-      value: 
-      objectReference: {fileID: 11400000}
-    - target: {fileID: 3941812262102058455, guid: 39ac1738bc0b16b4a940695f22c48ac8, type: 3}
-      propertyPath: m_Delegates.Array.data[1].callback.m_PersistentCalls.m_Calls.Array.data[2].m_Target
       value: 
       objectReference: {fileID: 11400000}
     - target: {fileID: 5129928338869616181, guid: 39ac1738bc0b16b4a940695f22c48ac8, type: 3}
@@ -441,19 +391,11 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 11400000}
     - target: {fileID: 6942417667077795910, guid: 39ac1738bc0b16b4a940695f22c48ac8, type: 3}
-      propertyPath: m_Delegates.Array.data[0].callback.m_PersistentCalls.m_Calls.Array.data[2].m_Target
-      value: 
-      objectReference: {fileID: 11400000}
-    - target: {fileID: 6942417667077795910, guid: 39ac1738bc0b16b4a940695f22c48ac8, type: 3}
       propertyPath: m_Delegates.Array.data[1].callback.m_PersistentCalls.m_Calls.Array.data[0].m_Target
       value: 
       objectReference: {fileID: 11400000}
     - target: {fileID: 6942417667077795910, guid: 39ac1738bc0b16b4a940695f22c48ac8, type: 3}
       propertyPath: m_Delegates.Array.data[1].callback.m_PersistentCalls.m_Calls.Array.data[1].m_Target
-      value: 
-      objectReference: {fileID: 11400000}
-    - target: {fileID: 6942417667077795910, guid: 39ac1738bc0b16b4a940695f22c48ac8, type: 3}
-      propertyPath: m_Delegates.Array.data[1].callback.m_PersistentCalls.m_Calls.Array.data[2].m_Target
       value: 
       objectReference: {fileID: 11400000}
     - target: {fileID: 6973734711825956985, guid: 39ac1738bc0b16b4a940695f22c48ac8, type: 3}
@@ -481,19 +423,11 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 11400000}
     - target: {fileID: 7156160224933065285, guid: 39ac1738bc0b16b4a940695f22c48ac8, type: 3}
-      propertyPath: m_Delegates.Array.data[0].callback.m_PersistentCalls.m_Calls.Array.data[2].m_Target
-      value: 
-      objectReference: {fileID: 11400000}
-    - target: {fileID: 7156160224933065285, guid: 39ac1738bc0b16b4a940695f22c48ac8, type: 3}
       propertyPath: m_Delegates.Array.data[1].callback.m_PersistentCalls.m_Calls.Array.data[0].m_Target
       value: 
       objectReference: {fileID: 11400000}
     - target: {fileID: 7156160224933065285, guid: 39ac1738bc0b16b4a940695f22c48ac8, type: 3}
       propertyPath: m_Delegates.Array.data[1].callback.m_PersistentCalls.m_Calls.Array.data[1].m_Target
-      value: 
-      objectReference: {fileID: 11400000}
-    - target: {fileID: 7156160224933065285, guid: 39ac1738bc0b16b4a940695f22c48ac8, type: 3}
-      propertyPath: m_Delegates.Array.data[1].callback.m_PersistentCalls.m_Calls.Array.data[2].m_Target
       value: 
       objectReference: {fileID: 11400000}
     - target: {fileID: 7266858728270667488, guid: 39ac1738bc0b16b4a940695f22c48ac8, type: 3}
@@ -521,19 +455,11 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 11400000}
     - target: {fileID: 7340072057764678444, guid: 39ac1738bc0b16b4a940695f22c48ac8, type: 3}
-      propertyPath: m_Delegates.Array.data[0].callback.m_PersistentCalls.m_Calls.Array.data[2].m_Target
-      value: 
-      objectReference: {fileID: 11400000}
-    - target: {fileID: 7340072057764678444, guid: 39ac1738bc0b16b4a940695f22c48ac8, type: 3}
       propertyPath: m_Delegates.Array.data[1].callback.m_PersistentCalls.m_Calls.Array.data[0].m_Target
       value: 
       objectReference: {fileID: 11400000}
     - target: {fileID: 7340072057764678444, guid: 39ac1738bc0b16b4a940695f22c48ac8, type: 3}
       propertyPath: m_Delegates.Array.data[1].callback.m_PersistentCalls.m_Calls.Array.data[1].m_Target
-      value: 
-      objectReference: {fileID: 11400000}
-    - target: {fileID: 7340072057764678444, guid: 39ac1738bc0b16b4a940695f22c48ac8, type: 3}
-      propertyPath: m_Delegates.Array.data[1].callback.m_PersistentCalls.m_Calls.Array.data[2].m_Target
       value: 
       objectReference: {fileID: 11400000}
     - target: {fileID: 7678829389990373870, guid: 39ac1738bc0b16b4a940695f22c48ac8, type: 3}
@@ -573,19 +499,11 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 11400000}
     - target: {fileID: 8234385321659081884, guid: 39ac1738bc0b16b4a940695f22c48ac8, type: 3}
-      propertyPath: m_Delegates.Array.data[0].callback.m_PersistentCalls.m_Calls.Array.data[2].m_Target
-      value: 
-      objectReference: {fileID: 11400000}
-    - target: {fileID: 8234385321659081884, guid: 39ac1738bc0b16b4a940695f22c48ac8, type: 3}
       propertyPath: m_Delegates.Array.data[1].callback.m_PersistentCalls.m_Calls.Array.data[0].m_Target
       value: 
       objectReference: {fileID: 11400000}
     - target: {fileID: 8234385321659081884, guid: 39ac1738bc0b16b4a940695f22c48ac8, type: 3}
       propertyPath: m_Delegates.Array.data[1].callback.m_PersistentCalls.m_Calls.Array.data[1].m_Target
-      value: 
-      objectReference: {fileID: 11400000}
-    - target: {fileID: 8234385321659081884, guid: 39ac1738bc0b16b4a940695f22c48ac8, type: 3}
-      propertyPath: m_Delegates.Array.data[1].callback.m_PersistentCalls.m_Calls.Array.data[2].m_Target
       value: 
       objectReference: {fileID: 11400000}
     m_RemovedComponents: []
@@ -598,14 +516,8 @@ RectTransform:
   m_CorrespondingSourceObject: {fileID: 1953482655229144464, guid: 39ac1738bc0b16b4a940695f22c48ac8, type: 3}
   m_PrefabInstance: {fileID: 2035985981609747635}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &4197478946019202948 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 2738530152863626039, guid: 39ac1738bc0b16b4a940695f22c48ac8, type: 3}
+--- !u!224 &8100000000000000002 stripped
+RectTransform:
+  m_CorrespondingSourceObject: {fileID: 5716000879462267577, guid: 39ac1738bc0b16b4a940695f22c48ac8, type: 3}
   m_PrefabInstance: {fileID: 2035985981609747635}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button

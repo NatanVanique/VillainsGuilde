@@ -8,8 +8,8 @@ using System.Collections.Generic;
 
 public sealed class MenuManager : MonoBehaviour
 {
-    [Header("Save")]
-    [SerializeField] private Button continueButton;
+    [Header("Main Menu")]
+    [SerializeField] private RectTransform menuPointer;
 
     [Header("Hover Animation")]
     [SerializeField] private float ButtonBigXScale = 1.2f;
@@ -18,41 +18,57 @@ public sealed class MenuManager : MonoBehaviour
     [Header("Hover Colors")]
     [SerializeField] private Color HoverColor = Color.blue;
     [SerializeField] private Color HoverOutlineColor = Color.black;
-    [SerializeField] private Color HoverTextColor = Color.white;
-
-    [Header("Text Material")]
-    [SerializeField] private Material HoverTextMaterial;
 
     private Dictionary<GameObject, Color> OriginalButtonColors = new();
     private Dictionary<GameObject, Color> OriginalOutlineColors = new();
-    private Dictionary<GameObject, Color> OriginalTextColors = new();
-    private Dictionary<GameObject, Material> OriginalTextMaterials = new();
-    private readonly Dictionary<Material, Material> HoverTextMaterials = new();
     private Dictionary<GameObject, Vector3> OriginalScales = new();
     private Dictionary<GameObject, Vector2> OriginalAnchoredPositions = new();
+    private RectTransform hoveredPointerTarget;
+    private Transform mainButtons;
+    private Button continueButton;
 
     private void Start()
     {
         Cursor.visible = true;
         Cursor.lockState = CursorLockMode.None;
 
-        bool hasSave = GameSaveSystem.HasSave;
+        mainButtons = transform.Find("Menu_Canvas/Buttons_Conteiner");
+        continueButton = mainButtons.Find("ContinueGame_Button").GetComponent<Button>();
+        SetContinueAvailability(GameSaveSystem.HasSave);
+    }
+
+    private void LateUpdate()
+    {
+        RectTransform target = hoveredPointerTarget;
+        bool showPointer = target != null && target.gameObject.activeInHierarchy;
+        menuPointer.gameObject.SetActive(showPointer);
+        if (!showPointer)
+            return;
+
+        Vector2 leftCenter = new(target.rect.xMin, target.rect.center.y);
+        Vector3 position = menuPointer.parent.InverseTransformPoint(target.TransformPoint(leftCenter));
+        position.x -= menuPointer.rect.height * 0.5f + 18f;
+        position.z = menuPointer.localPosition.z;
+        menuPointer.localPosition = position;
+    }
+
+    private void SetContinueAvailability(bool hasSave)
+    {
+        continueButton.interactable = hasSave;
         continueButton.enabled = hasSave;
         if (continueButton.TryGetComponent(out EventTrigger hover))
             hover.enabled = hasSave;
-    }
-
-    private void OnDestroy()
-    {
-        foreach (Material material in HoverTextMaterials.Values)
-            Destroy(material);
+        if (!hasSave)
+        {
+            continueButton.targetGraphic.color = new Color32(75, 75, 75, 255);
+            continueButton.GetComponentInChildren<TMP_Text>().color = new Color32(190, 190, 190, 255);
+        }
     }
 
     public void SaveOriginalValues(GameObject button)
     {
         Image image = button.GetComponentInChildren<Image>();
         Outline outline = button.GetComponentInChildren<Outline>();
-        TextMeshProUGUI text = button.GetComponentInChildren<TextMeshProUGUI>();
 
         if (!OriginalScales.ContainsKey(button))
             OriginalScales.Add(button, button.transform.localScale);
@@ -67,11 +83,6 @@ public sealed class MenuManager : MonoBehaviour
         if (!OriginalOutlineColors.ContainsKey(button))
             OriginalOutlineColors.Add(button, outline.effectColor);
 
-        if (!OriginalTextColors.ContainsKey(button))
-            OriginalTextColors.Add(button, text.color);
-
-        if (!OriginalTextMaterials.ContainsKey(button))
-            OriginalTextMaterials.Add(button, text.fontSharedMaterial);
     }
 
     public void ChangeScale(GameObject button)
@@ -133,55 +144,43 @@ public sealed class MenuManager : MonoBehaviour
 
     public void ChangeColor(GameObject button)
     {
+        if (button.transform.parent == mainButtons)
+        {
+            if (button.TryGetComponent(out Button menuButton) && menuButton.IsInteractable())
+                hoveredPointerTarget = (RectTransform)button.transform;
+            return;
+        }
+
         SaveOriginalValues(button);
 
         Image image = button.GetComponentInChildren<Image>();
         Outline outline = button.GetComponentInChildren<Outline>();
-        TextMeshProUGUI text = button.GetComponentInChildren<TextMeshProUGUI>();
 
         image.DOKill();
         image.DOColor(HoverColor, AnimationDuration);
 
         outline.effectColor = HoverOutlineColor;
 
-        text.DOKill();
-        text.DOColor(HoverTextColor, AnimationDuration);
     }
 
     public void RestoreColor(GameObject button)
     {
+        if (button.transform.parent == mainButtons)
+        {
+            if (hoveredPointerTarget == button.transform)
+                hoveredPointerTarget = null;
+            return;
+        }
+
         SaveOriginalValues(button);
         Image image = button.GetComponentInChildren<Image>();
         Outline outline = button.GetComponentInChildren<Outline>();
-        TextMeshProUGUI text = button.GetComponentInChildren<TextMeshProUGUI>();
 
         image.DOKill();
         image.DOColor(OriginalButtonColors[button], AnimationDuration);
 
         outline.effectColor = OriginalOutlineColors[button];
 
-        text.DOKill();
-        text.DOColor(OriginalTextColors[button], AnimationDuration);
-    }
-
-    public void ChangeTextMaterial(GameObject button)
-    {
-        SaveOriginalValues(button);
-        Material originalMaterial = OriginalTextMaterials[button];
-        if (!HoverTextMaterials.TryGetValue(originalMaterial, out Material hoverMaterial))
-        {
-            hoverMaterial = new Material(originalMaterial);
-            TMP_MaterialManager.CopyMaterialPresetProperties(HoverTextMaterial, hoverMaterial);
-            HoverTextMaterials.Add(originalMaterial, hoverMaterial);
-        }
-
-        button.GetComponentInChildren<TextMeshProUGUI>().fontSharedMaterial = hoverMaterial;
-    }
-
-    public void RestoreTextMaterial(GameObject button)
-    {
-        SaveOriginalValues(button);
-        button.GetComponentInChildren<TextMeshProUGUI>().fontSharedMaterial = OriginalTextMaterials[button];
     }
 
     public void NewGame()
@@ -191,7 +190,8 @@ public sealed class MenuManager : MonoBehaviour
 
     public void ContinueGame()
     {
-        GameSaveSystem.ContinueGame();
+        if (continueButton != null && continueButton.isActiveAndEnabled && continueButton.IsInteractable())
+            GameSaveSystem.ContinueGame();
     }
 
     public void ExitGame()
