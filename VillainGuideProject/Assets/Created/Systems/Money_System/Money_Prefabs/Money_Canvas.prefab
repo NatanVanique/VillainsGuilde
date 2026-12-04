@@ -1,5 +1,42 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
+--- !u!1 &469289956914240535
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 6653824881365323614}
+  m_Layer: 0
+  m_Name: MoneyShower_Obj
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &6653824881365323614
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 469289956914240535}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 6739271511634154151}
+  - {fileID: 8922066308309518952}
+  m_Father: {fileID: 7305116821429829082}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 229, y: 478.04}
+  m_SizeDelta: {x: 433.64, y: 131.26}
+  m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1 &1305275240381544324
 GameObject:
   m_ObjectHideFlags: 0
@@ -30,11 +67,11 @@ RectTransform:
   m_LocalScale: {x: 0.99989885, y: 0.99989885, z: 0.99989885}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 7305116821429829082}
+  m_Father: {fileID: 6653824881365323614}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 335.2292, y: 451.25058}
+  m_AnchoredPosition: {x: 64.22925, y: -26.789429}
   m_SizeDelta: {x: 278.689, y: 50}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &3532842726821481933
@@ -169,11 +206,11 @@ RectTransform:
   m_Children:
   - {fileID: 1742349610680480250}
   - {fileID: 6266118524758408108}
-  m_Father: {fileID: 7305116821429829082}
+  m_Father: {fileID: 6653824881365323614}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 271, y: 478.04764}
+  m_AnchoredPosition: {x: -0.000030517578, y: 0.0075683594}
   m_SizeDelta: {x: 433.6445, y: 131.2668}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &6263069249663156129
@@ -245,8 +282,7 @@ RectTransform:
   m_LocalScale: {x: 0, y: 0, z: 0}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 6739271511634154151}
-  - {fileID: 8922066308309518952}
+  - {fileID: 6653824881365323614}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
@@ -351,7 +387,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -146.01474, y: 0}
+  m_AnchoredPosition: {x: -146.0148, y: 0}
   m_SizeDelta: {x: 106, y: 106}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &4376377652176348755
@@ -426,7 +462,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 0.0000121593475}
+  m_AnchoredPosition: {x: 0.000061035156, y: 0}
   m_SizeDelta: {x: 428.9468, y: 131.2668}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &5989818966111217722

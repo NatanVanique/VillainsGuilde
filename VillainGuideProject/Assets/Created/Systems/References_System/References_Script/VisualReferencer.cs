@@ -24,6 +24,8 @@ using TMPro;
 public class VisualReferencer : MonoBehaviour
 {
     [Group("Money")] public TextMeshProUGUI moneyText;
+    [Group("Money")] public Canvas moneyCanvas;
+    [Group("Money")] public GameObject MoneyShower;
     
     [Group("Fade")] public Animator fadeAnimator;
     [Group("Day Cycle")] public TMP_Text dayText_Daycicle;

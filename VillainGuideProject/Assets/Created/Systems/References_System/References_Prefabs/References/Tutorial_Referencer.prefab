@@ -44,15 +44,505 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 267e6ed5b3b0b584a954fadc73f561e3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: '::'
-  Talkers: []
-  inactiveCharacterColor_StageTutorial: {r: 0.45, g: 0.25, b: 0.65, a: 1}
+  Talkers:
+  - Name: Atlas
+    Person_Scene: {fileID: 0}
+    Person_Popup: {fileID: 0}
+    Chat_Scene: {fileID: 0}
+    Chat_PopUp: {fileID: 0}
+  - Name: Noxus
+    Person_Scene: {fileID: 0}
+    Person_Popup: {fileID: 0}
+    Chat_Scene: {fileID: 0}
+    Chat_PopUp: {fileID: 0}
+  inactiveCharacterColor_StageTutorial: {r: 0.38039216, g: 0.29803923, b: 0.5176471, a: 1}
   colorTransitionDuration_StageTutorial: 0.35
   characterEntranceDuration_StageTutorial: 0.85
-  inactiveScale: 0.8
-  tutorialStages_StageTutorial: []
+  inactiveScale: 0.95
+  tutorialStages_StageTutorial:
+  - Talker: Atlas
+    dialogue:
+      m_TableReference:
+        m_TableCollectionName: GUID:72f3a97ae477eb049a299386900bf312
+      m_TableEntryReference:
+        m_KeyId: 1808344702976
+        m_Key: 
+      m_FallbackState: 0
+      m_WaitForCompletion: 0
+      m_LocalVariables: []
+    IsPopUp: 1
+    FocusObject: {fileID: 0}
+    IsInteractable: 0
+    NotSkip: 0
+    ChatLayer: 0
+    chatYPosition: 0
+  - Talker: Atlas
+    dialogue:
+      m_TableReference:
+        m_TableCollectionName: GUID:72f3a97ae477eb049a299386900bf312
+      m_TableEntryReference:
+        m_KeyId: 1808344702977
+        m_Key: 
+      m_FallbackState: 0
+      m_WaitForCompletion: 0
+      m_LocalVariables: []
+    IsPopUp: 1
+    FocusObject: {fileID: 0}
+    IsInteractable: 0
+    NotSkip: 0
+    ChatLayer: 0
+    chatYPosition: 0
+  - Talker: Noxus
+    dialogue:
+      m_TableReference:
+        m_TableCollectionName: GUID:72f3a97ae477eb049a299386900bf312
+      m_TableEntryReference:
+        m_KeyId: 1808344702978
+        m_Key: 
+      m_FallbackState: 0
+      m_WaitForCompletion: 0
+      m_LocalVariables: []
+    IsPopUp: 1
+    FocusObject: {fileID: 0}
+    IsInteractable: 0
+    NotSkip: 0
+    ChatLayer: 0
+    chatYPosition: 0
+  - Talker: Atlas
+    dialogue:
+      m_TableReference:
+        m_TableCollectionName: GUID:72f3a97ae477eb049a299386900bf312
+      m_TableEntryReference:
+        m_KeyId: 1808344702979
+        m_Key: 
+      m_FallbackState: 0
+      m_WaitForCompletion: 0
+      m_LocalVariables: []
+    IsPopUp: 1
+    FocusObject: {fileID: 0}
+    IsInteractable: 0
+    NotSkip: 0
+    ChatLayer: 0
+    chatYPosition: 0
+  - Talker: Noxus
+    dialogue:
+      m_TableReference:
+        m_TableCollectionName: GUID:72f3a97ae477eb049a299386900bf312
+      m_TableEntryReference:
+        m_KeyId: 1808344702980
+        m_Key: 
+      m_FallbackState: 0
+      m_WaitForCompletion: 0
+      m_LocalVariables: []
+    IsPopUp: 1
+    FocusObject: {fileID: 0}
+    IsInteractable: 0
+    NotSkip: 0
+    ChatLayer: 0
+    chatYPosition: 0
+  - Talker: Atlas
+    dialogue:
+      m_TableReference:
+        m_TableCollectionName: GUID:72f3a97ae477eb049a299386900bf312
+      m_TableEntryReference:
+        m_KeyId: 1808344702981
+        m_Key: 
+      m_FallbackState: 0
+      m_WaitForCompletion: 0
+      m_LocalVariables: []
+    IsPopUp: 1
+    FocusObject: {fileID: 0}
+    IsInteractable: 0
+    NotSkip: 0
+    ChatLayer: 0
+    chatYPosition: 0
+  - Talker: Atlas
+    dialogue:
+      m_TableReference:
+        m_TableCollectionName: GUID:72f3a97ae477eb049a299386900bf312
+      m_TableEntryReference:
+        m_KeyId: 1808344702982
+        m_Key: 
+      m_FallbackState: 0
+      m_WaitForCompletion: 0
+      m_LocalVariables: []
+    IsPopUp: 1
+    FocusObject: {fileID: 0}
+    IsInteractable: 0
+    NotSkip: 0
+    ChatLayer: 0
+    chatYPosition: 0
+  - Talker: Noxus
+    dialogue:
+      m_TableReference:
+        m_TableCollectionName: GUID:72f3a97ae477eb049a299386900bf312
+      m_TableEntryReference:
+        m_KeyId: 1808344702983
+        m_Key: 
+      m_FallbackState: 0
+      m_WaitForCompletion: 0
+      m_LocalVariables: []
+    IsPopUp: 1
+    FocusObject: {fileID: 0}
+    IsInteractable: 0
+    NotSkip: 0
+    ChatLayer: 0
+    chatYPosition: 0
+  - Talker: Atlas
+    dialogue:
+      m_TableReference:
+        m_TableCollectionName: GUID:72f3a97ae477eb049a299386900bf312
+      m_TableEntryReference:
+        m_KeyId: 1808344702984
+        m_Key: 
+      m_FallbackState: 0
+      m_WaitForCompletion: 0
+      m_LocalVariables: []
+    IsPopUp: 1
+    FocusObject: {fileID: 0}
+    IsInteractable: 0
+    NotSkip: 0
+    ChatLayer: 0
+    chatYPosition: 0
+  - Talker: Noxus
+    dialogue:
+      m_TableReference:
+        m_TableCollectionName: GUID:72f3a97ae477eb049a299386900bf312
+      m_TableEntryReference:
+        m_KeyId: 1808344702985
+        m_Key: 
+      m_FallbackState: 0
+      m_WaitForCompletion: 0
+      m_LocalVariables: []
+    IsPopUp: 1
+    FocusObject: {fileID: 0}
+    IsInteractable: 0
+    NotSkip: 0
+    ChatLayer: 0
+    chatYPosition: 0
+  - Talker: Atlas
+    dialogue:
+      m_TableReference:
+        m_TableCollectionName: GUID:72f3a97ae477eb049a299386900bf312
+      m_TableEntryReference:
+        m_KeyId: 1808344702986
+        m_Key: 
+      m_FallbackState: 0
+      m_WaitForCompletion: 0
+      m_LocalVariables: []
+    IsPopUp: 1
+    FocusObject: {fileID: 0}
+    IsInteractable: 0
+    NotSkip: 0
+    ChatLayer: 0
+    chatYPosition: 0
+  - Talker: Noxus
+    dialogue:
+      m_TableReference:
+        m_TableCollectionName: GUID:72f3a97ae477eb049a299386900bf312
+      m_TableEntryReference:
+        m_KeyId: 1808344702987
+        m_Key: 
+      m_FallbackState: 0
+      m_WaitForCompletion: 0
+      m_LocalVariables: []
+    IsPopUp: 1
+    FocusObject: {fileID: 0}
+    IsInteractable: 0
+    NotSkip: 0
+    ChatLayer: 0
+    chatYPosition: 0
+  - Talker: Atlas
+    dialogue:
+      m_TableReference:
+        m_TableCollectionName: GUID:72f3a97ae477eb049a299386900bf312
+      m_TableEntryReference:
+        m_KeyId: 1808344702988
+        m_Key: 
+      m_FallbackState: 0
+      m_WaitForCompletion: 0
+      m_LocalVariables: []
+    IsPopUp: 1
+    FocusObject: {fileID: 0}
+    IsInteractable: 0
+    NotSkip: 0
+    ChatLayer: 0
+    chatYPosition: 0
+  - Talker: Atlas
+    dialogue:
+      m_TableReference:
+        m_TableCollectionName: GUID:72f3a97ae477eb049a299386900bf312
+      m_TableEntryReference:
+        m_KeyId: 1808344702989
+        m_Key: 
+      m_FallbackState: 0
+      m_WaitForCompletion: 0
+      m_LocalVariables: []
+    IsPopUp: 1
+    FocusObject: {fileID: 0}
+    IsInteractable: 0
+    NotSkip: 0
+    ChatLayer: 0
+    chatYPosition: 0
+  - Talker: Atlas
+    dialogue:
+      m_TableReference:
+        m_TableCollectionName: GUID:72f3a97ae477eb049a299386900bf312
+      m_TableEntryReference:
+        m_KeyId: 1808344702990
+        m_Key: 
+      m_FallbackState: 0
+      m_WaitForCompletion: 0
+      m_LocalVariables: []
+    IsPopUp: 0
+    FocusObject: {fileID: 0}
+    IsInteractable: 1
+    NotSkip: 1
+    ChatLayer: 3
+    chatYPosition: 0
+  - Talker: Atlas
+    dialogue:
+      m_TableReference:
+        m_TableCollectionName: GUID:72f3a97ae477eb049a299386900bf312
+      m_TableEntryReference:
+        m_KeyId: 1808344702991
+        m_Key: 
+      m_FallbackState: 0
+      m_WaitForCompletion: 0
+      m_LocalVariables: []
+    IsPopUp: 0
+    FocusObject: {fileID: 0}
+    IsInteractable: 0
+    NotSkip: 1
+    ChatLayer: 6
+    chatYPosition: -274
+  - Talker: Atlas
+    dialogue:
+      m_TableReference:
+        m_TableCollectionName: GUID:72f3a97ae477eb049a299386900bf312
+      m_TableEntryReference:
+        m_KeyId: 1808344702992
+        m_Key: 
+      m_FallbackState: 0
+      m_WaitForCompletion: 0
+      m_LocalVariables: []
+    IsPopUp: 0
+    FocusObject: {fileID: 0}
+    IsInteractable: 0
+    NotSkip: 0
+    ChatLayer: 0
+    chatYPosition: 0
+  - Talker: Atlas
+    dialogue:
+      m_TableReference:
+        m_TableCollectionName: GUID:72f3a97ae477eb049a299386900bf312
+      m_TableEntryReference:
+        m_KeyId: 1808344702993
+        m_Key: 
+      m_FallbackState: 0
+      m_WaitForCompletion: 0
+      m_LocalVariables: []
+    IsPopUp: 0
+    FocusObject: {fileID: 0}
+    IsInteractable: 0
+    NotSkip: 0
+    ChatLayer: 0
+    chatYPosition: 0
+  - Talker: Atlas
+    dialogue:
+      m_TableReference:
+        m_TableCollectionName: GUID:72f3a97ae477eb049a299386900bf312
+      m_TableEntryReference:
+        m_KeyId: 1808344702994
+        m_Key: 
+      m_FallbackState: 0
+      m_WaitForCompletion: 0
+      m_LocalVariables: []
+    IsPopUp: 0
+    FocusObject: {fileID: 0}
+    IsInteractable: 0
+    NotSkip: 0
+    ChatLayer: 0
+    chatYPosition: 0
+  - Talker: Atlas
+    dialogue:
+      m_TableReference:
+        m_TableCollectionName: GUID:72f3a97ae477eb049a299386900bf312
+      m_TableEntryReference:
+        m_KeyId: 1808344702995
+        m_Key: 
+      m_FallbackState: 0
+      m_WaitForCompletion: 0
+      m_LocalVariables: []
+    IsPopUp: 0
+    FocusObject: {fileID: 0}
+    IsInteractable: 0
+    NotSkip: 0
+    ChatLayer: 0
+    chatYPosition: 0
+  - Talker: Atlas
+    dialogue:
+      m_TableReference:
+        m_TableCollectionName: GUID:72f3a97ae477eb049a299386900bf312
+      m_TableEntryReference:
+        m_KeyId: 1808344702996
+        m_Key: 
+      m_FallbackState: 0
+      m_WaitForCompletion: 0
+      m_LocalVariables: []
+    IsPopUp: 0
+    FocusObject: {fileID: 0}
+    IsInteractable: 0
+    NotSkip: 0
+    ChatLayer: 0
+    chatYPosition: 0
+  - Talker: Atlas
+    dialogue:
+      m_TableReference:
+        m_TableCollectionName: GUID:72f3a97ae477eb049a299386900bf312
+      m_TableEntryReference:
+        m_KeyId: 1808344702997
+        m_Key: 
+      m_FallbackState: 0
+      m_WaitForCompletion: 0
+      m_LocalVariables: []
+    IsPopUp: 0
+    FocusObject: {fileID: 0}
+    IsInteractable: 0
+    NotSkip: 0
+    ChatLayer: 0
+    chatYPosition: 0
+  - Talker: Atlas
+    dialogue:
+      m_TableReference:
+        m_TableCollectionName: GUID:72f3a97ae477eb049a299386900bf312
+      m_TableEntryReference:
+        m_KeyId: 1808344702998
+        m_Key: 
+      m_FallbackState: 0
+      m_WaitForCompletion: 0
+      m_LocalVariables: []
+    IsPopUp: 0
+    FocusObject: {fileID: 0}
+    IsInteractable: 0
+    NotSkip: 0
+    ChatLayer: 0
+    chatYPosition: 0
+  - Talker: Atlas
+    dialogue:
+      m_TableReference:
+        m_TableCollectionName: GUID:72f3a97ae477eb049a299386900bf312
+      m_TableEntryReference:
+        m_KeyId: 1808344702999
+        m_Key: 
+      m_FallbackState: 0
+      m_WaitForCompletion: 0
+      m_LocalVariables: []
+    IsPopUp: 0
+    FocusObject: {fileID: 0}
+    IsInteractable: 0
+    NotSkip: 0
+    ChatLayer: 0
+    chatYPosition: 0
+  - Talker: Atlas
+    dialogue:
+      m_TableReference:
+        m_TableCollectionName: GUID:72f3a97ae477eb049a299386900bf312
+      m_TableEntryReference:
+        m_KeyId: 1808344703000
+        m_Key: 
+      m_FallbackState: 0
+      m_WaitForCompletion: 0
+      m_LocalVariables: []
+    IsPopUp: 0
+    FocusObject: {fileID: 0}
+    IsInteractable: 0
+    NotSkip: 0
+    ChatLayer: 0
+    chatYPosition: 0
+  - Talker: Atlas
+    dialogue:
+      m_TableReference:
+        m_TableCollectionName: GUID:72f3a97ae477eb049a299386900bf312
+      m_TableEntryReference:
+        m_KeyId: 4693803556864
+        m_Key: 
+      m_FallbackState: 0
+      m_WaitForCompletion: 0
+      m_LocalVariables: []
+    IsPopUp: 0
+    FocusObject: {fileID: 0}
+    IsInteractable: 0
+    NotSkip: 0
+    ChatLayer: 0
+    chatYPosition: 0
+  - Talker: Atlas
+    dialogue:
+      m_TableReference:
+        m_TableCollectionName: GUID:72f3a97ae477eb049a299386900bf312
+      m_TableEntryReference:
+        m_KeyId: 4693803556865
+        m_Key: 
+      m_FallbackState: 0
+      m_WaitForCompletion: 0
+      m_LocalVariables: []
+    IsPopUp: 0
+    FocusObject: {fileID: 0}
+    IsInteractable: 0
+    NotSkip: 0
+    ChatLayer: 0
+    chatYPosition: 0
+  - Talker: Atlas
+    dialogue:
+      m_TableReference:
+        m_TableCollectionName: GUID:72f3a97ae477eb049a299386900bf312
+      m_TableEntryReference:
+        m_KeyId: 4693803556866
+        m_Key: 
+      m_FallbackState: 0
+      m_WaitForCompletion: 0
+      m_LocalVariables: []
+    IsPopUp: 0
+    FocusObject: {fileID: 0}
+    IsInteractable: 0
+    NotSkip: 0
+    ChatLayer: 0
+    chatYPosition: 0
+  - Talker: Atlas
+    dialogue:
+      m_TableReference:
+        m_TableCollectionName: GUID:72f3a97ae477eb049a299386900bf312
+      m_TableEntryReference:
+        m_KeyId: 4693803556867
+        m_Key: 
+      m_FallbackState: 0
+      m_WaitForCompletion: 0
+      m_LocalVariables: []
+    IsPopUp: 0
+    FocusObject: {fileID: 0}
+    IsInteractable: 0
+    NotSkip: 0
+    ChatLayer: 0
+    chatYPosition: 0
+  - Talker: Atlas
+    dialogue:
+      m_TableReference:
+        m_TableCollectionName: GUID:72f3a97ae477eb049a299386900bf312
+      m_TableEntryReference:
+        m_KeyId: 4693803556868
+        m_Key: 
+      m_FallbackState: 0
+      m_WaitForCompletion: 0
+      m_LocalVariables: []
+    IsPopUp: 0
+    FocusObject: {fileID: 0}
+    IsInteractable: 0
+    NotSkip: 0
+    ChatLayer: 0
+    chatYPosition: 0
   curStage_StageTutorial: 1
   focusOutlineColor_StageTutorial: {r: 1, g: 0.85, b: 0.1, a: 1}
-  focusOutlineColor_Skippable_StageTutorial: {r: 0.15, g: 0.45, b: 1, a: 1}
+  focusOutlineColor_Skippable_StageTutorial: {r: 0.14509805, g: 0.8470589, b: 0.82745105, a: 1}
   focusPulseSpeed_StageTutorial: 1
   popUp_CanvasTutorial: {fileID: 0}
   scene_canvasTutorial: {fileID: 0}
