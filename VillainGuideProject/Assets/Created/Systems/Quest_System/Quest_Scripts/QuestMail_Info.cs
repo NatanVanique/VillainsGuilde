@@ -171,9 +171,9 @@ public class QuestMail_Info : MonoBehaviour
         ClearContent(requirementContent);
         ClearContent(rewardContent);
 
-        if (questData.timeToDoneSeconds > 0f)
+        if (questData.timeToAcceptSeconds > 0f)
         {
-            int totalSeconds = Mathf.CeilToInt(questData.timeToDoneSeconds);
+            int totalSeconds = Mathf.CeilToInt(questData.timeToAcceptSeconds);
             string time = $"{totalSeconds / 60:00}:{totalSeconds % 60:00}";
             Requirement_Element requirement = Instantiate(requirementPrefab, requirementContent);
             requirement.SetRequirement(Requirement_Element.RequirementType.TimeToDone, time);
