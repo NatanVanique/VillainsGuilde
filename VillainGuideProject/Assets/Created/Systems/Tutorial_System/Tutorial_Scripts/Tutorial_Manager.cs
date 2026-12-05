@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using DG.Tweening;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using UnityEngine.Localization.Components;
 using UnityEngine.UI;
@@ -8,6 +9,8 @@ using UnityEngine.UI;
 public sealed class TutorialManager : MonoBehaviour
 {
     private const long MissionDetailsTutorialEntryId = 1808344702993L;
+    private const long SelectHeroTutorialEntryId = 1808344703000L;
+    private const long AcceptMissionTutorialEntryId = 4693803556866L;
 
     private readonly struct FocusOutlineRect
     {
@@ -23,6 +26,18 @@ public sealed class TutorialManager : MonoBehaviour
         }
     }
 
+    private readonly struct FocusRectOutline
+    {
+        public readonly RectTransform source;
+        public readonly RectTransform copy;
+
+        public FocusRectOutline(RectTransform source, RectTransform copy)
+        {
+            this.source = source;
+            this.copy = copy;
+        }
+    }
+
     private readonly Dictionary<Graphic, Color> originalGraphicColors = new();
     private readonly Dictionary<Graphic, Color> focusTargetOriginalGraphicColors = new();
     private readonly Dictionary<SpriteRenderer, Color> originalSpriteColors = new();
@@ -35,6 +50,7 @@ public sealed class TutorialManager : MonoBehaviour
     private readonly List<Graphic> activeFocusOutlineGraphics = new();
     private readonly List<SpriteRenderer> activeFocusOutlineSprites = new();
     private readonly List<FocusOutlineRect> activeFocusOutlineRects = new();
+    private readonly List<FocusRectOutline> activeFocusRectOutlines = new();
     private readonly List<Button> activeFocusButtons = new();
     private TutorialReferer tutorial;
     private Sequence introSequence;
@@ -58,6 +74,8 @@ public sealed class TutorialManager : MonoBehaviour
     private bool tutorialActive;
     private bool tutorialIntroRunning;
     private float timeScaleBeforeTutorial;
+    private EventSystem tutorialEventSystem;
+    private bool originalSendNavigationEvents;
 
     private void Start()
     {
@@ -137,6 +155,20 @@ public sealed class TutorialManager : MonoBehaviour
             outlineRect.copy.localScale = outlineRect.source.localScale;
         }
 
+        foreach (FocusRectOutline outlineRect in activeFocusRectOutlines)
+        {
+            if (outlineRect.source == null || outlineRect.copy == null)
+                continue;
+
+            outlineRect.copy.anchorMin = outlineRect.source.anchorMin;
+            outlineRect.copy.anchorMax = outlineRect.source.anchorMax;
+            outlineRect.copy.pivot = outlineRect.source.pivot;
+            outlineRect.copy.sizeDelta = outlineRect.source.sizeDelta;
+            outlineRect.copy.anchoredPosition = outlineRect.source.anchoredPosition;
+            outlineRect.copy.localRotation = outlineRect.source.localRotation;
+            outlineRect.copy.localScale = Vector3.one;
+        }
+
     }
 
     private void StartTutorial()
@@ -145,6 +177,12 @@ public sealed class TutorialManager : MonoBehaviour
             return;
 
         timeScaleBeforeTutorial = Time.timeScale;
+        tutorialEventSystem = EventSystem.current;
+        if (tutorialEventSystem != null)
+        {
+            originalSendNavigationEvents = tutorialEventSystem.sendNavigationEvents;
+            tutorialEventSystem.sendNavigationEvents = false;
+        }
         Time.timeScale = 0f;
         tutorialActive = true;
         tutorialIntroRunning = true;
@@ -211,6 +249,9 @@ public sealed class TutorialManager : MonoBehaviour
         tutorial.scene_canvasTutorial.transform.DOScale(Vector3.one, tutorial.colorTransitionDuration_StageTutorial).SetUpdate(true);
         Main_Referencer.Instance.value.SetPopupOpen(gameObject, false);
         Time.timeScale = timeScaleBeforeTutorial;
+        if (tutorialEventSystem != null)
+            tutorialEventSystem.sendNavigationEvents = originalSendNavigationEvents;
+        tutorialEventSystem = null;
     }
 
     public void UpdateStage()
@@ -262,6 +303,21 @@ public sealed class TutorialManager : MonoBehaviour
             case "enableMissionComponents":
                 tutorialQuestMail.SetMissionComponentsActive(true);
                 Main_Referencer.Instance.visual.closeVoiceMailButton.gameObject.SetActive(true);
+                break;
+            case "removeBackIndo":
+                Main_Referencer.Instance.visual.returnInfoButton.gameObject.SetActive(false);
+                break;
+            case "addBackInfo":
+                Main_Referencer.Instance.visual.returnInfoButton.gameObject.SetActive(true);
+                break;
+            case "addMonsterSelect":
+                tutorialQuestMail.MonstersButton.gameObject.SetActive(true);
+                break;
+            case "addAcceptButton":
+                tutorialQuestMail.AcceptButton.gameObject.SetActive(true);
+                break;
+            case "CloseMail":
+                Main_Referencer.Instance.manager.questManager.CloseVoiceMail();
                 break;
         }
     }
@@ -341,18 +397,20 @@ public sealed class TutorialManager : MonoBehaviour
             );
             tutorialQuestMail = questMail.GetComponent<QuestMail_Info>();
             tutorialQuestMail.setInfo(Main_Referencer.Instance.quest.tutorialQuest);
-            SetMissionDetailsFocusObject(tutorialQuestMail.InfoButton.gameObject);
+            SetFocusObjectForDialogueEntry(MissionDetailsTutorialEntryId, tutorialQuestMail.InfoButton.gameObject);
+            SetFocusObjectForDialogueEntry(SelectHeroTutorialEntryId, tutorialQuestMail.MonstersButton.gameObject);
+            SetFocusObjectForDialogueEntry(AcceptMissionTutorialEntryId, tutorialQuestMail.AcceptButton.gameObject);
             waitMailTween = null;
             NextStage();
         }).SetUpdate(true);
     }
 
-    private void SetMissionDetailsFocusObject(GameObject focusObject)
+    private void SetFocusObjectForDialogueEntry(long entryId, GameObject focusObject)
     {
         for (int i = 0; i < tutorial.tutorialStages_StageTutorial.Length; i++)
         {
             TutorialReferer.TutorialStage stage = tutorial.tutorialStages_StageTutorial[i];
-            if (stage.dialogue.TableEntryReference.KeyId != MissionDetailsTutorialEntryId)
+            if (stage.dialogue.TableEntryReference.KeyId != entryId)
                 continue;
 
             stage.FocusObject = focusObject;
@@ -589,12 +647,26 @@ public sealed class TutorialManager : MonoBehaviour
         Vector2[] anchorMaxs = { new(1f, 1f), new(1f, 0f), new(0f, 1f), new(1f, 1f) };
         Vector2[] pivots = { new(0.5f, 1f), new(0.5f, 0f), new(0f, 0.5f), new(1f, 0.5f) };
         Vector2[] sizes = { new(0f, 6f), new(0f, 6f), new(6f, 0f), new(6f, 0f) };
+        GameObject borderRootObject = new("Focus Outline", typeof(RectTransform), typeof(LayoutElement));
+        RectTransform borderRoot = borderRootObject.GetComponent<RectTransform>();
+        borderRoot.SetParent(target.parent, false);
+        borderRoot.anchorMin = target.anchorMin;
+        borderRoot.anchorMax = target.anchorMax;
+        borderRoot.pivot = target.pivot;
+        borderRoot.sizeDelta = target.sizeDelta;
+        borderRoot.anchoredPosition = target.anchoredPosition;
+        borderRoot.localRotation = target.localRotation;
+        borderRoot.localScale = Vector3.one;
+        borderRoot.SetAsLastSibling();
+        borderRootObject.GetComponent<LayoutElement>().ignoreLayout = true;
+        activeFocusOutlineObjects.Add(borderRootObject);
+        activeFocusRectOutlines.Add(new FocusRectOutline(target, borderRoot));
 
         for (int i = 0; i < anchorMins.Length; i++)
         {
             GameObject edgeObject = new("Focus Outline Edge", typeof(RectTransform), typeof(CanvasRenderer), typeof(RawImage));
             RectTransform edgeRect = edgeObject.GetComponent<RectTransform>();
-            edgeRect.SetParent(target, false);
+            edgeRect.SetParent(borderRoot, false);
             edgeRect.anchorMin = anchorMins[i];
             edgeRect.anchorMax = anchorMaxs[i];
             edgeRect.pivot = pivots[i];
@@ -698,6 +770,7 @@ public sealed class TutorialManager : MonoBehaviour
         activeFocusOutlineGraphics.Clear();
         activeFocusOutlineSprites.Clear();
         activeFocusOutlineRects.Clear();
+        activeFocusRectOutlines.Clear();
         currentFocusObject = null;
         currentFocusInteractable = false;
     }
@@ -850,7 +923,7 @@ public sealed class TutorialManager : MonoBehaviour
 
         if (chat.transform is RectTransform chatRect && originalChatPositions.TryGetValue(chatRect, out Vector2 originalChatPosition))
         {
-            Vector2 chatTarget = originalChatPosition + Vector2.up * stage.chatYPosition;
+            Vector2 chatTarget = originalChatPosition + Vector2.up * stage.chatYPosition + Vector2.right * stage.chatXPosition;
             if (!currentChatTargets.TryGetValue(chatRect, out Vector2 currentChatTarget) || currentChatTarget != chatTarget)
             {
                 chatRect.DOKill();

@@ -42,6 +42,8 @@ public class QuestMail_Info : MonoBehaviour
 
     public MonsterReferencer.Monsters AssignedMonster { get; private set; }
     internal Button InfoButton => infoButton;
+    internal Button MonstersButton => monstersButton;
+    internal Button AcceptButton => acceptButton;
     internal bool IsResolved => resolved;
     internal CreateQuest_Data QuestData => questData;
 

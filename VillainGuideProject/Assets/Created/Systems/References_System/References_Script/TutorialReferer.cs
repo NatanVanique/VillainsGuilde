@@ -43,6 +43,8 @@ public class TutorialReferer : MonoBehaviour
         public int ChatLayer;
         [LabelText("Chat Y Position"), Tooltip("Deslocamento vertical em relação à posição original do chat.")]
         public float chatYPosition;
+        [LabelText("Chat X Position"), Tooltip("Deslocamento horizontal em relação à posição original do chat.")]
+        public float chatXPosition;
     }
 
     [Group("Talkers Tutorial"), ListDrawerSettings(ShowElementLabels = true)]
