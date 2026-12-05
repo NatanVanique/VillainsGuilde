@@ -6,10 +6,14 @@ using UnityEngine.UI;
 public class RequestConfirm : MonoBehaviour
 {
     private Coroutine closeRoutine;
+    private GameObject opener;
     [SerializeField, Min(0f)] private float optionSwitchGraceTime = 0.12f;
 
     public void OpenConfirm(GameObject confirmObject)
     {
+        if (confirmObject.TryGetComponent(out RequestConfirm confirmation))
+            confirmation.opener = gameObject;
+
         gameObject.SetActive(false);
         confirmObject.SetActive(true);   
     }
@@ -24,9 +28,11 @@ public class RequestConfirm : MonoBehaviour
 
     public void CancelConfirm(GameObject button)
     {
+        GameObject returnButton = opener != null ? opener : button;
+        opener = null;
         closeRoutine = null;
         gameObject.SetActive(false);
-        button.SetActive(true);
+        returnButton.SetActive(true);
     }
 
     private IEnumerator CloseAfterLeavingConfirmation(GameObject button)

@@ -120,6 +120,9 @@ public sealed class TutorialManager : MonoBehaviour
 
     private void Update()
     {
+        if (GameplayPause.IsPaused)
+            return;
+
         if (Main_Referencer.Instance.value.curState_GameValues != ValuesReferencer.GameStates.Tutorial)
         {
             if (tutorialActive)

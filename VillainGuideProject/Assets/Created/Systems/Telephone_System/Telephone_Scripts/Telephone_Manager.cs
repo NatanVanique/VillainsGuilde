@@ -53,7 +53,7 @@ public sealed class TelephoneManager : MonoBehaviour, IPointerEnterHandler, IPoi
 
     private static float SecondsRemaining(double deadline)
     {
-        return Mathf.Max(0f, (float)(deadline - Time.timeAsDouble));
+        return Mathf.Max(0f, (float)(deadline - GameplayPause.TimeAsDouble));
     }
     public void OnPointerEnter(PointerEventData eventData)
     {
@@ -71,8 +71,9 @@ public sealed class TelephoneManager : MonoBehaviour, IPointerEnterHandler, IPoi
     {
         while (true)
         {
-            nextTickAt = Time.timeAsDouble + delay;
-            yield return new WaitForSeconds(delay);
+            nextTickAt = GameplayPause.TimeAsDouble + delay;
+            yield return new WaitUntil(() => !GameplayPause.IsPaused &&
+                GameplayPause.TimeAsDouble >= nextTickAt);
             TryRinging();
             delay = TickInterval;
         }
@@ -176,8 +177,9 @@ public sealed class TelephoneManager : MonoBehaviour, IPointerEnterHandler, IPoi
             delay = duration * repeats;
         }
 
-        ringEndsAt = Time.timeAsDouble + delay;
-        yield return new WaitForSeconds(delay);
+        ringEndsAt = GameplayPause.TimeAsDouble + delay;
+        yield return new WaitUntil(() => !GameplayPause.IsPaused &&
+            GameplayPause.TimeAsDouble >= ringEndsAt);
 
         animator.SetBool("Ringing", false);
         Main_Referencer.Instance.value.telephoneRinging = false;

@@ -1,0 +1,48 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5b11a58205ec3474ca216360e9fa74a8, type: 3}
+  m_Name: Descriptions Rewards Shared Data
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.SharedTableData
+  m_TableCollectionName: Descriptions Rewards
+  m_TableCollectionNameGuidString: 9f1e1326e7fb7e64cbb36feb6c3572ac
+  m_Entries:
+  - m_Id: 28309032960
+    m_Key: Reward_ReputationXP
+    m_Metadata:
+      m_Items: []
+  - m_Id: 28388724736
+    m_Key: Reward_CharacterXP
+    m_Metadata:
+      m_Items: []
+  - m_Id: 28388724737
+    m_Key: Reward_Coins
+    m_Metadata:
+      m_Items: []
+  - m_Id: 28388724738
+    m_Key: Reward_Character
+    m_Metadata:
+      m_Items: []
+  - m_Id: 28397113344
+    m_Key: Requirement_TimeToDone
+    m_Metadata:
+      m_Items: []
+  m_Metadata:
+    m_Items: []
+  m_KeyGenerator:
+    rid: 6107662952644477017
+  references:
+    version: 2
+    RefIds:
+    - rid: 6107662952644477017
+      type: {class: DistributedUIDGenerator, ns: UnityEngine.Localization.Tables, asm: Unity.Localization}
+      data:
+        m_CustomEpoch: 1796415518435

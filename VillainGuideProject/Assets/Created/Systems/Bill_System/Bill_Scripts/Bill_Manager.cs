@@ -69,6 +69,9 @@ public sealed class BillManager : MonoBehaviour
 
     private void Update()
     {
+        if (GameplayPause.IsPaused)
+            return;
+
         if (scheduledDay <= 0 || Managers.lifeManager.CurrentLives <= 0 ||
             Managers.journalManager.IsPresentingEdition || Time.timeScale <= 0f)
             return;

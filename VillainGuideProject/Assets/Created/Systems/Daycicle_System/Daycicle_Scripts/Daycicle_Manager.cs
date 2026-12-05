@@ -112,6 +112,9 @@ public sealed class DaycicleManager : MonoBehaviour
 
     private void Update()
     {
+        if (GameplayPause.IsPaused)
+            return;
+
         HourUpdate();
         RefreshClock();
         RefreshClockText();

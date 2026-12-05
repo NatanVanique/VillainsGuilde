@@ -44,6 +44,9 @@ public sealed class JournalManager : MonoBehaviour
 
     private void Update()
     {
+        if (GameplayPause.IsPaused)
+            return;
+
         QuestManager questManager = Main_Referencer.Instance.manager.questManager;
         if (questManager != null && questManager.IsQuestUiPaused)
             return;
