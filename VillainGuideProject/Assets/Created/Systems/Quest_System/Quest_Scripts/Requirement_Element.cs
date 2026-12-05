@@ -15,12 +15,8 @@ public sealed class Requirement_Element : MonoBehaviour
 
     public void SetRequirement(RequirementType type, string text)
     {
-        switch (type)
-        {
-            case RequirementType.TimeToDone:
-                iconImage.sprite = timeToDoneIcon;
-                break;
-        }
+        if (type == RequirementType.TimeToDone)
+            iconImage.sprite = timeToDoneIcon;
 
         requirementText.text = text;
     }
