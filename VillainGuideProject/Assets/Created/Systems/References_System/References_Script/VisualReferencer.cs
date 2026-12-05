@@ -121,6 +121,8 @@ public class VisualReferencer : MonoBehaviour
     [Group("Telephone")] public GameObject openPhone;
     [Group("Telephone")] public GameObject[] closedPhoneOutlines;
     [Group("Telephone")] public GameObject openPhoneOutline;
+    [Group("Tutorial")] public Button skipTutorialButton;
+
     [Group("Telephone")] public Button phoneButton;
 
     [Group("Journal")] public GameObject journalCanvas_Journal;
