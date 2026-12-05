@@ -195,7 +195,6 @@ public sealed class TutorialManager : MonoBehaviour
         ManagerReferencer managers = Main_Referencer.Instance.manager;
         managers.roomManager.SetTutorialNavigationLocked(true);
         managers.questManager.TutorialPhoneLocked = true;
-        visual.skipTutorialButton.gameObject.SetActive(GameSaveSystem.CanSkipTutorial);
 
         tutorialIntroRunning = true;
         tutorial.curStage_StageTutorial = 1;
@@ -205,7 +204,7 @@ public sealed class TutorialManager : MonoBehaviour
 
     private void SkipTutorial()
     {
-        if (!tutorialActive || !GameSaveSystem.CanSkipTutorial || GameplayPause.IsPaused)
+        if (!tutorialActive || !visual.skipTutorialButton.gameObject.activeInHierarchy || GameplayPause.IsPaused)
             return;
 
         CompleteTutorial();
@@ -313,6 +312,7 @@ public sealed class TutorialManager : MonoBehaviour
         TutorialReferer.TutorialStage stage = tutorial.tutorialStages_StageTutorial[tutorial.curStage_StageTutorial - 1];
         EndStageEvent();
         ExecuteStageEvent(stage.Event);
+        visual.skipTutorialButton.gameObject.SetActive(GameSaveSystem.CanSkipTutorial && !stage.HideSkipTutorialButton);
         UpdateSpaceTexts(!stage.NotSkip);
         UpdateFocusObject(stage.FocusObject);
         UpdateCharacters();
@@ -1001,9 +1001,12 @@ public sealed class TutorialManager : MonoBehaviour
             }
         }
 
-        LocalizeStringEvent localizedDialogue = chat.GetComponentInChildren<LocalizeStringEvent>(true);
-        localizedDialogue.StringReference = stage.dialogue;
-        localizedDialogue.RefreshString();
+        Transform dialogueText = chat.transform.Find("Talk_Text");
+        if (dialogueText != null && dialogueText.TryGetComponent(out LocalizeStringEvent localizedDialogue))
+        {
+            localizedDialogue.StringReference = stage.dialogue;
+            localizedDialogue.RefreshString();
+        }
 
         Canvas chatCanvas = chat.GetComponentInChildren<Canvas>(true);
         if (chatCanvas != null)
