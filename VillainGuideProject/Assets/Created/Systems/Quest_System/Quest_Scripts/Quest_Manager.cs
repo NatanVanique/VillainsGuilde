@@ -220,7 +220,27 @@ public sealed class QuestManager : MonoBehaviour
         Main_Referencer.Instance.value.telephoneRinging = false;
     }
     
+    internal bool TutorialPhoneLocked { get; set; }
+
     public void CloseVoiceMail()
+    {
+        if (!TutorialPhoneLocked)
+            CloseVoiceMailPanel();
+    }
+
+    internal void CloseTutorialVoiceMail()
+    {
+        TutorialPhoneLocked = false;
+        VisualReferencer visual = Main_Referencer.Instance.visual;
+        if (!visual.openPhone.activeSelf)
+            return;
+
+        if (visual.infoVision.activeSelf && OpenQuestInfo != null)
+            OpenQuestInfo.closeInfo();
+        CloseVoiceMailPanel();
+    }
+
+    private void CloseVoiceMailPanel()
     {
         Main_Referencer.Instance.manager.monsterManager.CloseSelection();
         VisualReferencer visual = Main_Referencer.Instance.visual;
