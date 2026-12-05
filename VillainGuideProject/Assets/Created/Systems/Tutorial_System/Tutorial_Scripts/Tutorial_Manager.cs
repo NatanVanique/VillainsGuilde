@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using DG.Tweening;
+using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
@@ -71,6 +72,7 @@ public sealed class TutorialManager : MonoBehaviour
     private bool currentFocusInteractable;
     private int currentTalkerIndex = -1;
     private bool currentIsPopUp;
+    private GameObject skipTutorialCanvas;
     private bool tutorialActive;
     private bool tutorialIntroRunning;
     private float timeScaleBeforeTutorial;
@@ -188,10 +190,71 @@ public sealed class TutorialManager : MonoBehaviour
         }
         Time.timeScale = 0f;
         tutorialActive = true;
+        Main_Referencer.Instance.manager.questManager.TutorialPhoneLocked = true;
+        if (GameSaveSystem.CanSkipTutorial)
+            CreateSkipTutorialButton();
+
         tutorialIntroRunning = true;
         tutorial.curStage_StageTutorial = 1;
         UpdateStage();
         PlayTutorialIntro(tutorial.tutorialStages_StageTutorial[0]);
+    }
+
+    private void CreateSkipTutorialButton()
+    {
+        skipTutorialCanvas = new GameObject("Skip Tutorial Canvas", typeof(RectTransform), typeof(Canvas),
+            typeof(CanvasScaler), typeof(GraphicRaycaster));
+        Canvas canvas = skipTutorialCanvas.GetComponent<Canvas>();
+        canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+        canvas.sortingOrder = 25;
+        CanvasScaler scaler = skipTutorialCanvas.GetComponent<CanvasScaler>();
+        scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+        scaler.referenceResolution = new Vector2(1920f, 1080f);
+        scaler.matchWidthOrHeight = 0.5f;
+
+        GameObject buttonObject = new("Skip Tutorial", typeof(RectTransform), typeof(Image), typeof(Button));
+        RectTransform buttonRect = buttonObject.GetComponent<RectTransform>();
+        buttonRect.SetParent(canvas.transform, false);
+        buttonRect.anchorMin = buttonRect.anchorMax = buttonRect.pivot = Vector2.one;
+        buttonRect.anchoredPosition = new Vector2(-24f, -24f);
+        buttonRect.sizeDelta = new Vector2(240f, 52f);
+        Image background = buttonObject.GetComponent<Image>();
+        background.color = new Color32(33, 27, 41, 255);
+        Button button = buttonObject.GetComponent<Button>();
+        button.targetGraphic = background;
+        button.onClick.AddListener(SkipTutorial);
+
+        GameObject labelObject = new("Label", typeof(RectTransform), typeof(TextMeshProUGUI), typeof(LocalizeStringEvent));
+        TextMeshProUGUI label = labelObject.GetComponent<TextMeshProUGUI>();
+        label.rectTransform.SetParent(buttonRect, false);
+        label.rectTransform.anchorMin = Vector2.zero;
+        label.rectTransform.anchorMax = Vector2.one;
+        label.rectTransform.offsetMin = Vector2.zero;
+        label.rectTransform.offsetMax = Vector2.zero;
+        label.fontSize = 24f;
+        label.alignment = TextAlignmentOptions.Center;
+        label.raycastTarget = false;
+        label.text = "Skip Tutorial";
+
+        LocalizeStringEvent localizedLabel = labelObject.GetComponent<LocalizeStringEvent>();
+        localizedLabel.OnUpdateString.AddListener(value => label.text = value);
+        localizedLabel.StringReference.SetReference("TutorialTalk_Table", "SkipTutorial");
+        localizedLabel.RefreshString();
+    }
+
+    private void SkipTutorial()
+    {
+        if (!tutorialActive || !GameSaveSystem.CanSkipTutorial || GameplayPause.IsPaused)
+            return;
+
+        CompleteTutorial();
+    }
+
+    private void CompleteTutorial()
+    {
+        Main_Referencer.Instance.value.curState_GameValues = ValuesReferencer.GameStates.Normal;
+        FinishTutorial();
+        GameSaveSystem.RequestAutosave();
     }
 
     private void PlayTutorialIntro(TutorialReferer.TutorialStage stage)
@@ -244,12 +307,39 @@ public sealed class TutorialManager : MonoBehaviour
         ClearFocusObject();
         introSequence?.Kill();
         introSequence = null;
+        if (tutorialIntroRunning)
+        {
+            foreach (KeyValuePair<RectTransform, Vector2> position in originalPersonPositions)
+                position.Key.anchoredPosition = position.Value;
+        }
         tutorialIntroRunning = false;
         tutorialActive = false;
-        tutorial.popUp_CanvasTutorial.SetActive(false);
-        tutorial.scene_canvasTutorial.SetActive(true);
+        if (skipTutorialCanvas != null)
+        {
+            skipTutorialCanvas.SetActive(false);
+            Destroy(skipTutorialCanvas);
+            skipTutorialCanvas = null;
+        }
+
+        foreach (TutorialReferer.TalkerReference talker in tutorial.Talkers)
+        {
+            if (talker.Chat_Scene != null)
+                talker.Chat_Scene.SetActive(false);
+            if (talker.Chat_PopUp != null)
+                talker.Chat_PopUp.SetActive(false);
+        }
+
+        Main_Referencer references = Main_Referencer.Instance;
+        references.visual.closeVoiceMailButton.gameObject.SetActive(true);
+        references.visual.returnInfoButton.gameObject.SetActive(true);
+        if (tutorialQuestMail != null && !tutorialQuestMail.IsResolved)
+            tutorialQuestMail.SetMissionComponentsActive(true);
+        references.manager.questManager.CloseTutorialVoiceMail();
+        UpdateSpaceTexts(false);
+        tutorial.popUp_CanvasTutorial.transform.DOKill();
         tutorial.scene_canvasTutorial.transform.DOKill();
-        tutorial.scene_canvasTutorial.transform.DOScale(Vector3.one, tutorial.colorTransitionDuration_StageTutorial).SetUpdate(true);
+        tutorial.popUp_CanvasTutorial.SetActive(false);
+        tutorial.scene_canvasTutorial.SetActive(false);
         Main_Referencer.Instance.value.SetPopupOpen(gameObject, false);
         Time.timeScale = timeScaleBeforeTutorial;
         if (tutorialEventSystem != null)
@@ -320,7 +410,7 @@ public sealed class TutorialManager : MonoBehaviour
                 tutorialQuestMail.AcceptButton.gameObject.SetActive(true);
                 break;
             case "CloseMail":
-                Main_Referencer.Instance.manager.questManager.CloseVoiceMail();
+                Main_Referencer.Instance.manager.questManager.CloseTutorialVoiceMail();
                 break;
         }
     }
@@ -780,6 +870,10 @@ public sealed class TutorialManager : MonoBehaviour
 
     private void OnDestroy()
     {
+        EndWaitMailEvent();
+        introSequence?.Kill();
+        if (skipTutorialCanvas != null)
+            Destroy(skipTutorialCanvas);
         ClearFocusObject();
         if (focusSilhouetteMaterial != null)
             Destroy(focusSilhouetteMaterial);
@@ -808,8 +902,7 @@ public sealed class TutorialManager : MonoBehaviour
 
         if (tutorial.curStage_StageTutorial >= tutorial.tutorialStages_StageTutorial.Length)
         {
-            Main_Referencer.Instance.value.curState_GameValues = ValuesReferencer.GameStates.Normal;
-            FinishTutorial();
+            CompleteTutorial();
             return;
         }
 
