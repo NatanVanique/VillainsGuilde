@@ -190,7 +190,9 @@ public sealed class TutorialManager : MonoBehaviour
         }
         Time.timeScale = 0f;
         tutorialActive = true;
-        Main_Referencer.Instance.manager.questManager.TutorialPhoneLocked = true;
+        ManagerReferencer managers = Main_Referencer.Instance.manager;
+        managers.roomManager.SetTutorialNavigationLocked(true);
+        managers.questManager.TutorialPhoneLocked = true;
         if (GameSaveSystem.CanSkipTutorial)
             CreateSkipTutorialButton();
 
@@ -335,6 +337,7 @@ public sealed class TutorialManager : MonoBehaviour
         if (tutorialQuestMail != null && !tutorialQuestMail.IsResolved)
             tutorialQuestMail.SetMissionComponentsActive(true);
         references.manager.questManager.CloseTutorialVoiceMail();
+        references.manager.roomManager.SetTutorialNavigationLocked(false);
         UpdateSpaceTexts(false);
         tutorial.popUp_CanvasTutorial.transform.DOKill();
         tutorial.scene_canvasTutorial.transform.DOKill();
