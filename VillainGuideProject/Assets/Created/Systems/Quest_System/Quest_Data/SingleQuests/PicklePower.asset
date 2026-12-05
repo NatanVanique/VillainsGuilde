@@ -31,6 +31,7 @@ MonoBehaviour:
     m_FallbackState: 0
     m_WaitForCompletion: 0
     m_LocalVariables: []
+  type: 0
   goodResult:
     m_TableReference:
       m_TableCollectionName: GUID:f80b487d8ae49e7419af8aa439284030
@@ -51,7 +52,7 @@ MonoBehaviour:
     m_LocalVariables: []
   minPopularity: 1
   winMargin: 0
-  timeToDoneSeconds: 25
+  timeToDoneSeconds: 30
   timeToAcceptSeconds: 30
   powersToWin: 
   statsToWin: 2
@@ -68,7 +69,8 @@ MonoBehaviour:
   characterXpEarned: 22
   hasCoinsReward: 1
   coinsEarned: 18
-  characterEarned: []
+  hasCharacterReward: 0
+  monsterRewardOptions: []
   references:
     version: 2
     RefIds: []

@@ -4,6 +4,7 @@ using UnityEngine;
 
 [DeclareBoxGroup("Single Quests", Title = "Single Quests")]
 [DeclareBoxGroup("Routes", Title = "Routes")]
+[DeclareBoxGroup("Tutorial", Title = "Tutorial")]
 public class QuestReferencer : MonoBehaviour
 {
     [Serializable]
@@ -50,6 +51,9 @@ public class QuestReferencer : MonoBehaviour
     [Group("Routes")]
     [ListDrawerSettings(ShowElementLabels = true)]
     public QuestRoute[] routeQuests;
+
+    [Group("Tutorial")]
+    public CreateQuest_Data tutorialQuest;
 
     private void OnValidate()
     {
