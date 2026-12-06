@@ -21,6 +21,10 @@ public sealed class QuestManager : MonoBehaviour
     private float? timeScaleBeforeQuestUi;
 
     internal bool IsQuestUiPaused => timeScaleBeforeQuestUi.HasValue;
+    internal bool HasAcceptedMissionInProgress => timedMissions.Exists(mission => mission.accepted);
+
+    internal bool IsAcceptedMissionInProgress(CreateQuest_Data quest) =>
+        timedMissions.Exists(mission => mission.accepted && mission.quest == quest);
 
     private sealed class TimedMission
     {
@@ -314,6 +318,9 @@ public sealed class QuestManager : MonoBehaviour
     
     public bool AddQuest(CreateQuest_Data.QuestType type)
     {
+        if (Main_Referencer.Instance.value.curState_GameValues == ValuesReferencer.GameStates.Tutorial)
+            return false;
+
         CreateQuest_Data data = null;
 
         if (type == CreateQuest_Data.QuestType.Single)

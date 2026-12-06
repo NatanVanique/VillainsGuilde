@@ -20,6 +20,7 @@ public class QuestMail_Info : MonoBehaviour
     [SerializeField] private float mailInfoHeight = 1170f;
 
     [SerializeField] private LocalizeStringEvent mailName;
+    [SerializeField] private Image messageBackground;
     [SerializeField] private Button infoButton;
     [SerializeField] private Button monstersButton;
     [SerializeField] private Button acceptButton;
@@ -48,6 +49,8 @@ public class QuestMail_Info : MonoBehaviour
     internal Button InfoButton => infoButton;
     internal Button MonstersButton => monstersButton;
     internal Button AcceptButton => acceptButton;
+    internal Button DeclineButton => declineButton;
+    internal GameObject FocusBackground => messageBackground != null ? messageBackground.gameObject : null;
     internal bool IsResolved => resolved;
     internal CreateQuest_Data QuestData => questData;
 
