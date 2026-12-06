@@ -18,6 +18,7 @@ public sealed class QuestSaveData
     {
         public string id;
         public bool contracted;
+        public int contractedDay;
         public int vacationReturnDay;
         public int level;
         public int experience;
@@ -104,6 +105,7 @@ public sealed class QuestSaveData
             {
                 id = monster.monstersProfile.SaveId,
                 contracted = monster.contracted,
+                contractedDay = monster.contractedDay,
                 vacationReturnDay = monster.vacationReturnDay,
                 level = monster.monsterLevel,
                 experience = monster.monsterExperience,
@@ -132,6 +134,7 @@ public sealed class QuestSaveData
         {
             var monster = catalog.Monster(record.id);
             monster.contracted = record.contracted;
+            monster.contractedDay = record.contractedDay;
             monster.vacationReturnDay = record.vacationReturnDay;
             monster.monsterLevel = record.level;
             monster.monsterExperience = record.experience;

@@ -71,6 +71,7 @@ public sealed class TutorialManager : MonoBehaviour
     private bool currentFocusInteractable;
     private int currentTalkerIndex = -1;
     private bool currentIsPopUp;
+    private VisualReferencer visual;
     private bool tutorialActive;
     private bool tutorialIntroRunning;
     private float timeScaleBeforeTutorial;
@@ -80,6 +81,9 @@ public sealed class TutorialManager : MonoBehaviour
     private void Start()
     {
         tutorial = Main_Referencer.Instance.tutorial;
+        visual = Main_Referencer.Instance.visual;
+        visual.skipTutorialButton.onClick.AddListener(SkipTutorial);
+        visual.skipTutorialButton.gameObject.SetActive(false);
         Shader focusSilhouetteShader = Resources.Load<Shader>("TutorialFocusSilhouette");
         if (focusSilhouetteShader != null)
             focusSilhouetteMaterial = new Material(focusSilhouetteShader);
@@ -104,8 +108,14 @@ public sealed class TutorialManager : MonoBehaviour
 
             foreach (GameObject chat in new[] { talker.Chat_Scene, talker.Chat_PopUp })
             {
-                if (chat != null && chat.transform is RectTransform rectTransform)
+                if (chat == null)
+                    continue;
+
+                if (chat.transform is RectTransform rectTransform)
                     originalChatPositions.TryAdd(rectTransform, rectTransform.anchoredPosition);
+
+                foreach (Graphic graphic in chat.GetComponentsInChildren<Graphic>(true))
+                    graphic.raycastTarget = false;
             }
         }
 
@@ -188,10 +198,29 @@ public sealed class TutorialManager : MonoBehaviour
         }
         Time.timeScale = 0f;
         tutorialActive = true;
+        ManagerReferencer managers = Main_Referencer.Instance.manager;
+        managers.roomManager.SetTutorialNavigationLocked(true);
+        managers.questManager.TutorialPhoneLocked = true;
+
         tutorialIntroRunning = true;
         tutorial.curStage_StageTutorial = 1;
         UpdateStage();
         PlayTutorialIntro(tutorial.tutorialStages_StageTutorial[0]);
+    }
+
+    private void SkipTutorial()
+    {
+        if (!tutorialActive || !visual.skipTutorialButton.gameObject.activeInHierarchy || GameplayPause.IsPaused)
+            return;
+
+        CompleteTutorial();
+    }
+
+    private void CompleteTutorial()
+    {
+        Main_Referencer.Instance.value.curState_GameValues = ValuesReferencer.GameStates.Normal;
+        FinishTutorial();
+        GameSaveSystem.RequestAutosave();
     }
 
     private void PlayTutorialIntro(TutorialReferer.TutorialStage stage)
@@ -244,12 +273,35 @@ public sealed class TutorialManager : MonoBehaviour
         ClearFocusObject();
         introSequence?.Kill();
         introSequence = null;
+        if (tutorialIntroRunning)
+        {
+            foreach (KeyValuePair<RectTransform, Vector2> position in originalPersonPositions)
+                position.Key.anchoredPosition = position.Value;
+        }
         tutorialIntroRunning = false;
         tutorialActive = false;
-        tutorial.popUp_CanvasTutorial.SetActive(false);
-        tutorial.scene_canvasTutorial.SetActive(true);
+        visual.skipTutorialButton.gameObject.SetActive(false);
+
+        foreach (TutorialReferer.TalkerReference talker in tutorial.Talkers)
+        {
+            if (talker.Chat_Scene != null)
+                talker.Chat_Scene.SetActive(false);
+            if (talker.Chat_PopUp != null)
+                talker.Chat_PopUp.SetActive(false);
+        }
+
+        Main_Referencer references = Main_Referencer.Instance;
+        references.visual.closeVoiceMailButton.gameObject.SetActive(true);
+        references.visual.returnInfoButton.gameObject.SetActive(true);
+        if (tutorialQuestMail != null && !tutorialQuestMail.IsResolved)
+            tutorialQuestMail.SetMissionComponentsActive(true);
+        references.manager.questManager.CloseTutorialVoiceMail();
+        references.manager.roomManager.SetTutorialNavigationLocked(false);
+        UpdateSpaceTexts(false);
+        tutorial.popUp_CanvasTutorial.transform.DOKill();
         tutorial.scene_canvasTutorial.transform.DOKill();
-        tutorial.scene_canvasTutorial.transform.DOScale(Vector3.one, tutorial.colorTransitionDuration_StageTutorial).SetUpdate(true);
+        tutorial.popUp_CanvasTutorial.SetActive(false);
+        tutorial.scene_canvasTutorial.SetActive(false);
         Main_Referencer.Instance.value.SetPopupOpen(gameObject, false);
         Time.timeScale = timeScaleBeforeTutorial;
         if (tutorialEventSystem != null)
@@ -266,6 +318,7 @@ public sealed class TutorialManager : MonoBehaviour
         TutorialReferer.TutorialStage stage = tutorial.tutorialStages_StageTutorial[tutorial.curStage_StageTutorial - 1];
         EndStageEvent();
         ExecuteStageEvent(stage.Event);
+        visual.skipTutorialButton.gameObject.SetActive(GameSaveSystem.CanSkipTutorial && !stage.HideSkipTutorialButton);
         UpdateSpaceTexts(!stage.NotSkip);
         UpdateFocusObject(stage.FocusObject);
         UpdateCharacters();
@@ -320,7 +373,7 @@ public sealed class TutorialManager : MonoBehaviour
                 tutorialQuestMail.AcceptButton.gameObject.SetActive(true);
                 break;
             case "CloseMail":
-                Main_Referencer.Instance.manager.questManager.CloseVoiceMail();
+                Main_Referencer.Instance.manager.questManager.CloseTutorialVoiceMail();
                 break;
         }
     }
@@ -780,6 +833,10 @@ public sealed class TutorialManager : MonoBehaviour
 
     private void OnDestroy()
     {
+        EndWaitMailEvent();
+        introSequence?.Kill();
+        if (visual != null && visual.skipTutorialButton != null)
+            visual.skipTutorialButton.onClick.RemoveListener(SkipTutorial);
         ClearFocusObject();
         if (focusSilhouetteMaterial != null)
             Destroy(focusSilhouetteMaterial);
@@ -808,8 +865,7 @@ public sealed class TutorialManager : MonoBehaviour
 
         if (tutorial.curStage_StageTutorial >= tutorial.tutorialStages_StageTutorial.Length)
         {
-            Main_Referencer.Instance.value.curState_GameValues = ValuesReferencer.GameStates.Normal;
-            FinishTutorial();
+            CompleteTutorial();
             return;
         }
 
@@ -833,8 +889,20 @@ public sealed class TutorialManager : MonoBehaviour
     {
         TutorialReferer.TutorialStage stage = tutorial.tutorialStages_StageTutorial[tutorial.curStage_StageTutorial - 1];
         GameObject activeCanvas = stage.IsPopUp ? tutorial.popUp_CanvasTutorial : tutorial.scene_canvasTutorial;
-        GameObject inactiveCanvas = stage.IsPopUp ? tutorial.scene_canvasTutorial : tutorial.popUp_CanvasTutorial;
-        inactiveCanvas.SetActive(false);
+        if (stage.IsPopUp)
+        {
+            GameObject sceneCanvas = tutorial.scene_canvasTutorial;
+            sceneCanvas.SetActive(visual.skipTutorialButton.gameObject.activeSelf);
+            if (sceneCanvas.activeSelf)
+            {
+                sceneCanvas.transform.DOKill();
+                sceneCanvas.transform.localScale = Vector3.one;
+            }
+        }
+        else
+        {
+            tutorial.popUp_CanvasTutorial.SetActive(false);
+        }
         if (!activeCanvas.activeSelf)
         {
             activeCanvas.SetActive(true);
@@ -851,6 +919,8 @@ public sealed class TutorialManager : MonoBehaviour
         {
             TutorialReferer.TalkerReference talker = tutorial.Talkers[i];
             bool isSpeaking = i == talkerIndex;
+            if (talker.Person_Scene != null)
+                talker.Person_Scene.SetActive(!stage.IsPopUp);
             if (talker.Chat_Scene != null)
                 talker.Chat_Scene.SetActive(isSpeaking && !stage.IsPopUp && !tutorialIntroRunning);
             if (talker.Chat_PopUp != null)
@@ -937,9 +1007,12 @@ public sealed class TutorialManager : MonoBehaviour
             }
         }
 
-        LocalizeStringEvent localizedDialogue = chat.GetComponentInChildren<LocalizeStringEvent>(true);
-        localizedDialogue.StringReference = stage.dialogue;
-        localizedDialogue.RefreshString();
+        Transform dialogueText = chat.transform.Find("Talk_Text");
+        if (dialogueText != null && dialogueText.TryGetComponent(out LocalizeStringEvent localizedDialogue))
+        {
+            localizedDialogue.StringReference = stage.dialogue;
+            localizedDialogue.RefreshString();
+        }
 
         Canvas chatCanvas = chat.GetComponentInChildren<Canvas>(true);
         if (chatCanvas != null)

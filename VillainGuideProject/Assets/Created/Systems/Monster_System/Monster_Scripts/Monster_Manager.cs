@@ -12,6 +12,7 @@ public sealed class MonsterManager : MonoBehaviour
     private string sendLabel;
     private QuestMail_Info selectedQuest;
     private LocalizedString displayedName;
+    private LocalizedString displayedHistory;
     private int selectedIndex;
 
     private void Start()
@@ -22,6 +23,8 @@ public sealed class MonsterManager : MonoBehaviour
         visual.nextButton_MonsterSelection.onClick.AddListener(SelectNext);
         visual.sendButton_MonsterSelection.onClick.AddListener(SendMonster);
         visual.backButton_MonsterSelection.onClick.AddListener(CloseSelection);
+        visual.infoButton_MonsterSelection.onClick.AddListener(() => SetHistoryVisible(true));
+        visual.historyBackButton_MonsterSelection.onClick.AddListener(() => SetHistoryVisible(false));
         visual.vacationButton_MonsterSelection.onClick.AddListener(GiveVacation);
         roomMonsters = visual.roomMonsters.GetComponentsInChildren<RoomMonsterInteraction>(true);
         Main_Referencer.Instance.manager.dayCicleManager.DayChanged += RefreshRoster;
@@ -31,6 +34,7 @@ public sealed class MonsterManager : MonoBehaviour
     private void OnDestroy()
     {
         ClearDisplayedName();
+        ClearDisplayedHistory();
         if (Main_Referencer.Instance != null)
             Main_Referencer.Instance.manager.dayCicleManager.DayChanged -= RefreshRoster;
     }
@@ -51,7 +55,12 @@ public sealed class MonsterManager : MonoBehaviour
 
         selectedQuest = quest;
         roomProfile = null;
-        selectedIndex = Mathf.Max(0, availableMonsters.IndexOf(quest.AssignedMonster));
+        selectedIndex = availableMonsters.IndexOf(quest.AssignedMonster);
+        if (selectedIndex < 0)
+        {
+            QuestManager quests = Main_Referencer.Instance.manager.questManager;
+            selectedIndex = Mathf.Max(0, availableMonsters.FindIndex(monster => !quests.IsMonsterOnMission(monster)));
+        }
         VisualReferencer visual = Main_Referencer.Instance.visual;
         visual.previousButton_MonsterSelection.gameObject.SetActive(true);
         visual.nextButton_MonsterSelection.gameObject.SetActive(true);
@@ -76,6 +85,7 @@ public sealed class MonsterManager : MonoBehaviour
         if (selectionCanvas.activeSelf)
             return;
 
+        SetHistoryVisible(false);
         Image background = selectionCanvas.transform.Find("Background_Image")?.GetComponent<Image>();
         selectionCanvas.SetActive(true);
         if (background == null)
@@ -83,6 +93,15 @@ public sealed class MonsterManager : MonoBehaviour
 
         background.canvasRenderer.SetAlpha(0f);
         background.CrossFadeAlpha(1f, 0.15f, ignoreTimeScale: true);
+    }
+
+    private static void SetHistoryVisible(bool visible)
+    {
+        VisualReferencer visual = Main_Referencer.Instance.visual;
+        visual.statsContent_MonsterSelection.SetActive(!visible);
+        visual.historyContent_MonsterSelection.SetActive(visible);
+        visual.infoButton_MonsterSelection.gameObject.SetActive(!visible);
+        visual.historyBackButton_MonsterSelection.gameObject.SetActive(visible);
     }
 
     internal void OpenRoomProfile(CreateMonster_Data profile)
@@ -152,8 +171,7 @@ public sealed class MonsterManager : MonoBehaviour
         foreach (MonsterReferencer.Monsters monster in references.monster.monsters)
         {
             if (monster != null && monster.IsAvailable(references.value.currentDay_HourValues) &&
-                monster.monstersProfile.canBeSentOnMissions &&
-                !references.manager.questManager.IsMonsterInProgress(monster))
+                monster.monstersProfile.canBeSentOnMissions)
                 availableMonsters.Add(monster);
         }
     }
@@ -168,6 +186,7 @@ public sealed class MonsterManager : MonoBehaviour
 
         QuestMail_Info questSelection = selectedQuest;
         ClearDisplayedName();
+        ClearDisplayedHistory();
         visual.selectionCanvas_MonsterSelection.SetActive(false);
         if (roomProfile != null)
         {
@@ -303,8 +322,13 @@ public sealed class MonsterManager : MonoBehaviour
         visual.previousButton_MonsterSelection.interactable = canNavigate;
         visual.nextButton_MonsterSelection.interactable = canNavigate;
         visual.monsterImage_MonsterSelection.sprite = profile.bigImage;
-        visual.specialAbilityText_MonsterSelection.text = profile.mainPower.ToString();
-        visual.levelText_MonsterSelection.text = $"Level: {monster.monsterLevel}";
+        UpdateDisplayedHistory(profile.monsterDescription);
+        visual.specialAbilityText_MonsterSelection.StringReference =
+            new LocalizedString("Ui", $"MonsterPower{profile.mainPower}_Ui");
+        visual.specialAbilityText_MonsterSelection.RefreshString();
+        visual.levelText_MonsterSelection.StringReference.Arguments =
+            new object[] { monster.monsterLevel };
+        visual.levelText_MonsterSelection.RefreshString();
         visual.levelSlider_MonsterSelection.SetValueWithoutNotify((float)monster.monsterLevel / MonsterReferencer.MaxMonsterLevel);
         visual.happinessSlider_MonsterSelection.SetValueWithoutNotify(monster.happiness);
 
@@ -335,6 +359,34 @@ public sealed class MonsterManager : MonoBehaviour
         Main_Referencer references = Main_Referencer.Instance;
         references.visual.vacationButton_MonsterSelection.interactable =
             !references.manager.questManager.IsMonsterOnMission(roomProfile);
+    }
+
+    private void UpdateDisplayedHistory(LocalizedString history)
+    {
+        if (history == displayedHistory && displayedHistory != null)
+            return;
+
+        ClearDisplayedHistory();
+        SetMonsterHistory(string.Empty);
+        if (history != null && !history.IsEmpty)
+        {
+            displayedHistory = history;
+            displayedHistory.StringChanged += SetMonsterHistory;
+        }
+    }
+
+    private void SetMonsterHistory(string localizedHistory)
+    {
+        Main_Referencer.Instance.visual.historyText_MonsterSelection.text = localizedHistory;
+    }
+
+    private void ClearDisplayedHistory()
+    {
+        if (displayedHistory == null)
+            return;
+
+        displayedHistory.StringChanged -= SetMonsterHistory;
+        displayedHistory = null;
     }
 
     private void SetMonsterName(string localizedName)

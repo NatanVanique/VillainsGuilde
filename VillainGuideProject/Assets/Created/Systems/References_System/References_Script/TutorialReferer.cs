@@ -39,6 +39,8 @@ public class TutorialReferer : MonoBehaviour
         public bool IsInteractable;
         [LabelText("Not Skip"), Tooltip("Bloqueia o avanço pela barra de espaço enquanto este stage estiver ativo.")]
         public bool NotSkip;
+        [Tooltip("Oculta o botão de pular o tutorial durante esta etapa.")]
+        public bool HideSkipTutorialButton;
         [LabelText("Chat Layer"), Tooltip("Sorting Order do Canvas deste chat, quando houver um Canvas no objeto de chat.")]
         public int ChatLayer;
         [LabelText("Chat Y Position"), Tooltip("Deslocamento vertical em relação à posição original do chat.")]

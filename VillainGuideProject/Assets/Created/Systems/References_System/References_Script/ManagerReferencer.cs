@@ -15,6 +15,7 @@ using TriInspector;
 public class ManagerReferencer : MonoBehaviour
 {
     [Group("Quest")] public QuestManager questManager;
+    [Group("Quest")] public MissionProgressManager missionProgressManager;
 
     [Group("Monster")] public MonsterManager monsterManager;
     [Group("Monster")] public ContractManager contractManager;

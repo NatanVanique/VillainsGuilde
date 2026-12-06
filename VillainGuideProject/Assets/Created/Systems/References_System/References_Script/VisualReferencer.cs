@@ -1,4 +1,4 @@
-    
+
 using System.Collections.Generic;
 using TriInspector;
 using UnityEngine;
@@ -26,9 +26,10 @@ public class VisualReferencer : MonoBehaviour
     [Group("Money")] public TextMeshProUGUI moneyText;
     [Group("Money")] public Canvas moneyCanvas;
     [Group("Money")] public GameObject MoneyShower;
-    
+
     [Group("Fade")] public Animator fadeAnimator;
-    [Group("Day Cycle")] public TMP_Text dayText_Daycicle;
+
+    [Group("Day Cycle")] public LocalizeStringEvent dayText_Daycicle;
     [Group("Day Cycle")] public TMP_Text hourText_Daycicle;
     [Group("Day Cycle")] public TMP_Text formatText_Daycicle;
     [Group("Day Cycle")] public Image hourClockBg_Daycicle;
@@ -38,6 +39,7 @@ public class VisualReferencer : MonoBehaviour
     [Group("Day Cycle")] public Sprite sunsetSky_Daycicle;
     [Group("Day Cycle")] public Sprite nightSky_Daycicle;
     
+
     [Group("Life")] public GameObject healthContainer;
     [Group("Life")] public GameObject failedContainer;
     [Group("Life")] public GameObject defeatContainer;
@@ -56,7 +58,7 @@ public class VisualReferencer : MonoBehaviour
 
     [Group("Duck")] public GameObject duckObject;
     [Group("Duck")] public Button duckButton;
-    
+
     [Group("Room")] public Image colorImage_Room;
     [Group("Room")] public Image[] colorImages_Room = new Image[0];
     [Group("Room")] public Button previousScreenButton_Room;
@@ -93,8 +95,8 @@ public class VisualReferencer : MonoBehaviour
     [Group("Monster Selection")] public Button vacationButton_MonsterSelection;
     [Group("Monster Selection")] public Image monsterImage_MonsterSelection;
     [Group("Monster Selection")] public TMP_Text monsterNameText_MonsterSelection;
-    [Group("Monster Selection")] public TMP_Text specialAbilityText_MonsterSelection;
-    [Group("Monster Selection")] public TMP_Text levelText_MonsterSelection;
+    [Group("Monster Selection")] public LocalizeStringEvent specialAbilityText_MonsterSelection;
+    [Group("Monster Selection")] public LocalizeStringEvent levelText_MonsterSelection;
     [Group("Monster Selection")] public Slider levelSlider_MonsterSelection;
     [Group("Monster Selection")] public Slider happinessSlider_MonsterSelection;
     [Group("Monster Selection")] public StatSlider[] statSliders_MonsterSelection;
@@ -103,7 +105,12 @@ public class VisualReferencer : MonoBehaviour
     [Group("Monster Selection")] public Button sendButton_MonsterSelection;
     [Group("Monster Selection")] public TMP_Text sendButtonText_MonsterSelection;
     [Group("Monster Selection")] public Button backButton_MonsterSelection;
-    
+    [Group("Monster Selection")] public Button infoButton_MonsterSelection;
+    [Group("Monster Selection")] public Button historyBackButton_MonsterSelection;
+    [Group("Monster Selection")] public GameObject statsContent_MonsterSelection;
+    [Group("Monster Selection")] public GameObject historyContent_MonsterSelection;
+    [Group("Monster Selection")] public TMP_Text historyText_MonsterSelection;
+
     [Group("Looking For Job")] public Canvas lookingForJobCanvas_LookingForJob;
     [Group("Looking For Job")] public GameObject contractCard_LookingForJob;
     [Group("Looking For Job")] public GameObject contractCardContainer_LookingForJob;
@@ -126,10 +133,13 @@ public class VisualReferencer : MonoBehaviour
     [Group("Telephone")] public GameObject openPhone;
     [Group("Telephone")] public GameObject[] closedPhoneOutlines;
     [Group("Telephone")] public GameObject openPhoneOutline;
+
+    [Group("Tutorial")] public Button skipTutorialButton;
+
     [Group("Telephone")] public Button phoneButton;
 
     [Group("Journal")] public GameObject journalCanvas_Journal;
-    [Group("Journal")] public TextMeshProUGUI dayLabel_Journal;
+    [Group("Journal")] public LocalizeStringEvent dayLabel_Journal;
     [Group("Journal")] public GameObject smallNewsDivider_Journal;
     [Group("Journal")] public UnityEngine.UI.ScrollRect scrollRect_Journal;
     [Group("Journal")] public GameObject singleNewContainer_Journal;
@@ -141,6 +151,7 @@ public class VisualReferencer : MonoBehaviour
     [Group("Journal")] public LocalizeStringEvent tabText_Journal;
     [Group("Journal")] public GameObject rewardsNew_Journal;
     [Group("Journal")] public GameObject characterXpElement_Journal;
+
     [Group("Journal")]
     [ListDrawerSettings(ShowElementLabels = true)]
     public RewardComponenet[] rewardsNewComponents_Journal;

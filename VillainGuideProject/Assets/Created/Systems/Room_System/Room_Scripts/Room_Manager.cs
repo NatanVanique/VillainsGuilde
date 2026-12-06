@@ -14,6 +14,7 @@ public sealed class RoomManager : MonoBehaviour
     private int currentScreen;
     private Transform navigationContent;
     private bool navigationHidden;
+    private bool tutorialNavigationLocked;
 
     internal int CurrentScreen => currentScreen;
     internal bool NavigationHidden => navigationHidden;
@@ -49,12 +50,21 @@ public sealed class RoomManager : MonoBehaviour
 
     public void PreviousScreen()
     {
-        GoToScreen(PreviousScreenPosition(), false);
+        if (!tutorialNavigationLocked)
+            GoToScreen(PreviousScreenPosition(), false);
     }
 
     public void NextScreen()
     {
-        GoToScreen(NextScreenPosition(), false);
+        if (!tutorialNavigationLocked)
+            GoToScreen(NextScreenPosition(), false);
+    }
+
+    internal void SetTutorialNavigationLocked(bool locked)
+    {
+        tutorialNavigationLocked = locked;
+        if (visual != null)
+            UpdateNavigationButtons();
     }
 
     public void GoToScreen(int position)
@@ -159,7 +169,8 @@ public sealed class RoomManager : MonoBehaviour
 
     private void UpdateNavigationButtons()
     {
-        visual.previousScreenButton_Room.gameObject.SetActive(!navigationHidden && PreviousScreenPosition() != int.MinValue);
-        visual.nextScreenButton_Room.gameObject.SetActive(!navigationHidden && NextScreenPosition() != int.MaxValue);
+        bool showNavigation = !navigationHidden && !tutorialNavigationLocked;
+        visual.previousScreenButton_Room.gameObject.SetActive(showNavigation && PreviousScreenPosition() != int.MinValue);
+        visual.nextScreenButton_Room.gameObject.SetActive(showNavigation && NextScreenPosition() != int.MaxValue);
     }
 }
