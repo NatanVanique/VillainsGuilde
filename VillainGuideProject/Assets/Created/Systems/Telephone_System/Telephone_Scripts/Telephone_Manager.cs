@@ -39,16 +39,15 @@ public sealed class TelephoneManager : MonoBehaviour, IPointerEnterHandler, IPoi
     internal void RestoreState(GameplaySaveData data)
     {
         if (tickRoutine != null) StopCoroutine(tickRoutine);
-        if (ringRoutine != null) StopCoroutine(ringRoutine);
+        StopRinging();
 
         lastRouteQuestDay = data.lastRouteQuestDay;
         tickRoutine = StartCoroutine(TickTelephone(data.secondsToPhoneTick));
         SetPhoneState(data.phoneOpen);
-        Main_Referencer.Instance.value.telephoneRinging = data.phoneRinging;
         callCountDay = data.callCountDay;
         callsToday = data.callsToday;
-        Main_Referencer.Instance.visual.telephoneAnimator_Telephone.SetBool("Ringing", data.phoneRinging);
-        ringRoutine = data.phoneRinging ? StartCoroutine(StopRingingAfter(data.ringSecondsRemaining)) : null;
+        if (data.phoneRinging)
+            StartRinging(data.ringSecondsRemaining);
     }
 
     private static float SecondsRemaining(double deadline)
@@ -136,16 +135,29 @@ public sealed class TelephoneManager : MonoBehaviour, IPointerEnterHandler, IPoi
         if (type == CreateQuest_Data.QuestType.Route)
             lastRouteQuestDay = references.value.currentDay_HourValues;
 
-        var animator = references.visual.telephoneAnimator_Telephone;
-
-        if (ringRoutine != null) StopCoroutine(ringRoutine);
-
-        animator.SetBool("Ringing", true);
-
-        references.value.telephoneRinging = true;
-
-        ringRoutine = StartCoroutine(StopRingingAfter(-1f));
+        StartRinging(-1f);
         GameSaveSystem.RequestAutosave();
+    }
+
+    private void StartRinging(float delay)
+    {
+        Main_Referencer.Instance.visual.telephoneAnimator_Telephone.SetBool("Ringing", true);
+        Main_Referencer.Instance.value.telephoneRinging = true;
+        FmodB8.Play("Phone_Ring");
+        ringRoutine = StartCoroutine(StopRingingAfter(delay));
+    }
+
+    internal void StopRinging()
+    {
+        if (ringRoutine != null)
+        {
+            StopCoroutine(ringRoutine);
+            ringRoutine = null;
+        }
+
+        Main_Referencer.Instance.visual.telephoneAnimator_Telephone.SetBool("Ringing", false);
+        Main_Referencer.Instance.value.telephoneRinging = false;
+        FmodB8.Stop("Phone_Ring");
     }
 
     private bool RouteDayVerify()
@@ -181,9 +193,8 @@ public sealed class TelephoneManager : MonoBehaviour, IPointerEnterHandler, IPoi
         yield return new WaitUntil(() => !GameplayPause.IsPaused &&
             GameplayPause.TimeAsDouble >= ringEndsAt);
 
-        animator.SetBool("Ringing", false);
-        Main_Referencer.Instance.value.telephoneRinging = false;
         ringRoutine = null;
+        StopRinging();
     }
     
     private void UpdatePhoneOutline()
@@ -197,10 +208,12 @@ public sealed class TelephoneManager : MonoBehaviour, IPointerEnterHandler, IPoi
         }
     }
     
-    public void SetPhoneState(bool isOpen)
+    public void SetPhoneState(bool isOpen, bool playSound = false)
     {
-        var buttonTelephone = Main_Referencer.Instance.visual.phoneButton;
+        var visual = Main_Referencer.Instance.visual;
+        var buttonTelephone = visual.phoneButton;
         var questManager = Main_Referencer.Instance.manager.questManager;
+        bool stateChanged = visual.openPhone.activeSelf != isOpen;
 
         buttonTelephone.onClick.RemoveListener(questManager.OpenVoiceMail);
         buttonTelephone.onClick.RemoveListener(questManager.CloseVoiceMail);
@@ -210,9 +223,12 @@ public sealed class TelephoneManager : MonoBehaviour, IPointerEnterHandler, IPoi
         else
             buttonTelephone.onClick.AddListener(questManager.CloseVoiceMail);
 
-        Main_Referencer.Instance.visual.openPhone.SetActive(isOpen);
-        Main_Referencer.Instance.visual.closedPhone.SetActive(!isOpen);
+        visual.openPhone.SetActive(isOpen);
+        visual.closedPhone.SetActive(!isOpen);
 
         UpdatePhoneOutline();
+
+        if (playSound && stateChanged)
+            FmodB8.Play(isOpen ? "Open_Phone" : "Close_Phone");
     }
 }

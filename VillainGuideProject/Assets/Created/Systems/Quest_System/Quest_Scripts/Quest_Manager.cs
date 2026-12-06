@@ -224,9 +224,9 @@ public sealed class QuestManager : MonoBehaviour
         initialVisionGroup.alpha = 0f;
         visual.firstVision.SetActive(true);
         AnimateVoiceMailBackground(isOpening: true, initialVisionGroup: initialVisionGroup);
-        Main_Referencer.Instance.manager.telephoneManager.SetPhoneState(isOpen: true);
-        Main_Referencer.Instance.visual.telephoneAnimator_Telephone.SetBool("Ringing", false);
-        Main_Referencer.Instance.value.telephoneRinging = false;
+        var telephone = Main_Referencer.Instance.manager.telephoneManager;
+        telephone.StopRinging();
+        telephone.SetPhoneState(isOpen: true, playSound: true);
     }
     
     internal bool TutorialPhoneLocked { get; set; }
@@ -262,7 +262,7 @@ public sealed class QuestManager : MonoBehaviour
                 visual.firstVision.SetActive(false);
                 AnimateVoiceMailBackground(isOpening: false, deactivateCanvasOnComplete: true);
             });
-        Main_Referencer.Instance.manager.telephoneManager.SetPhoneState(false);
+        Main_Referencer.Instance.manager.telephoneManager.SetPhoneState(isOpen: false, playSound: true);
     }
 
     private void AnimateVoiceMailBackground(
