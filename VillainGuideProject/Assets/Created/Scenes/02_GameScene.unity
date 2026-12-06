@@ -660,6 +660,22 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 11400000, guid: 0000000000000000000000000000000c, type: 3}
+      propertyPath: dayHour
+      value: 7
+      objectReference: {fileID: 0}
+    - target: {fileID: 11400000, guid: 0000000000000000000000000000000c, type: 3}
+      propertyPath: nightHour
+      value: 21
+      objectReference: {fileID: 0}
+    - target: {fileID: 11400000, guid: 0000000000000000000000000000000c, type: 3}
+      propertyPath: sunsetHour
+      value: 18
+      objectReference: {fileID: 0}
+    - target: {fileID: 11400000, guid: 0000000000000000000000000000000c, type: 3}
+      propertyPath: sunshineHour
+      value: 4
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -4569,13 +4585,13 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 2027650575}
     - target: {fileID: 4726212440438625469, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
-      propertyPath: sunsetSky_Daycicle
-      value: 
-      objectReference: {fileID: 4051399528836589293, guid: c089d85bd56f419cbc126ff6424988bc, type: 3}
-    - target: {fileID: 4726212440438625469, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
       propertyPath: skipTutorialButton
       value: 
       objectReference: {fileID: 910050001}
+    - target: {fileID: 4726212440438625469, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
+      propertyPath: sunsetSky_Daycicle
+      value: 
+      objectReference: {fileID: 4051399528836589293, guid: c089d85bd56f419cbc126ff6424988bc, type: 3}
     - target: {fileID: 4726212440438625469, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
       propertyPath: defeatNewGameButton
       value: 

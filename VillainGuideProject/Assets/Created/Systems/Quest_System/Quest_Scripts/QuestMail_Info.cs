@@ -383,10 +383,32 @@ public class QuestMail_Info : MonoBehaviour
     public void RefreshDiscoveredResults()
     {
         Main_Referencer references = Main_Referencer.Instance;
+        if (references == null)
+            return;
 
-        JournalManager journal = references.manager.journalManager;
+        JournalManager journal = references.manager != null
+            ? references.manager.journalManager
+            : null;
 
-        bool? result = AssignedMonster == null
+        if (successChanceText == null)
+        {
+            foreach (LocalizeStringEvent localizedText in GetComponentsInChildren<LocalizeStringEvent>(true))
+            {
+                if (localizedText.gameObject.name == "SuccessChange_Text")
+                {
+                    successChanceText = localizedText;
+                    break;
+                }
+            }
+        }
+
+        if (successChanceText == null)
+        {
+            Debug.LogError("Quest mail is missing its SuccessChange_Text LocalizeStringEvent reference.", this);
+            return;
+        }
+
+        bool? result = AssignedMonster == null || journal == null
             ? null
             : journal.GetLatestDiscoveredResult(questData, AssignedMonster);
 
@@ -401,7 +423,7 @@ public class QuestMail_Info : MonoBehaviour
 
         successChanceText.RefreshString();
 
-        if (viewingInfo)
+        if (viewingInfo && journal != null)
         {
             journal.GetDiscoveredMonsters(
                 questData,
