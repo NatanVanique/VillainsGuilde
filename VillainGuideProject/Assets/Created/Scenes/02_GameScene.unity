@@ -461,10 +461,53 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 1478235228928824864, guid: 00000000000000000000000000000036, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: -1918.9946
+      objectReference: {fileID: 0}
+    - target: {fileID: 1478235228928824864, guid: 00000000000000000000000000000036, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: -8
+      objectReference: {fileID: 0}
+    - target: {fileID: 5095610060817843897, guid: 00000000000000000000000000000036, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: -0.005126953
+      objectReference: {fileID: 0}
+    - target: {fileID: 5095610060817843897, guid: 00000000000000000000000000000036, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: -8
+      objectReference: {fileID: 0}
+    - target: {fileID: 6343516297439053305, guid: 00000000000000000000000000000036, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: -8
+      objectReference: {fileID: 0}
+    - target: {fileID: 6898611332106174170, guid: 00000000000000000000000000000036, type: 3}
+      propertyPath: m_SortingOrder
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 6898611332106174170, guid: 00000000000000000000000000000036, type: 3}
+      propertyPath: m_OverrideSorting
+      value: 1
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 8678775640949590829, guid: 00000000000000000000000000000036, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1598592966}
+    - targetCorrespondingSourceObject: {fileID: 2729899129511171846, guid: 00000000000000000000000000000036, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 572585411}
+    - targetCorrespondingSourceObject: {fileID: 2729899129511171846, guid: 00000000000000000000000000000036, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 572585410}
+    - targetCorrespondingSourceObject: {fileID: 2129123685148598750, guid: 00000000000000000000000000000036, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1323799393}
+    - targetCorrespondingSourceObject: {fileID: 2129123685148598750, guid: 00000000000000000000000000000036, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1323799392}
   m_SourcePrefab: {fileID: 100100000, guid: 00000000000000000000000000000036, type: 3}
 --- !u!4 &483798439 stripped
 Transform:
@@ -916,6 +959,46 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
+--- !u!114 &572585410
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 572585404}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dc42784cf147c0c48a680349fa168899, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.GraphicRaycaster
+  m_IgnoreReversedGraphics: 1
+  m_BlockingObjects: 0
+  m_BlockingMask:
+    serializedVersion: 2
+    m_Bits: 4294967295
+--- !u!223 &572585411
+Canvas:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 572585404}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_RenderMode: 2
+  m_Camera: {fileID: 0}
+  m_PlaneDistance: 100
+  m_PixelPerfect: 0
+  m_ReceivesEvents: 1
+  m_OverrideSorting: 1
+  m_OverridePixelPerfect: 0
+  m_SortingBucketNormalizedSize: 0
+  m_VertexColorAlwaysGammaSpace: 0
+  m_AdditionalShaderChannelsFlag: 0
+  m_UpdateRectTransformForStandalone: 0
+  m_SortingLayerID: 0
+  m_SortingOrder: 3
+  m_TargetDisplay: 0
 --- !u!114 &597692720 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 11400000, guid: 00000000000000000000000000000006, type: 3}
@@ -1673,6 +1756,46 @@ GameObject:
   m_CorrespondingSourceObject: {fileID: 2129123685148598750, guid: 00000000000000000000000000000036, type: 3}
   m_PrefabInstance: {fileID: 483798438}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &1323799392
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1323799389}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dc42784cf147c0c48a680349fa168899, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.GraphicRaycaster
+  m_IgnoreReversedGraphics: 1
+  m_BlockingObjects: 0
+  m_BlockingMask:
+    serializedVersion: 2
+    m_Bits: 4294967295
+--- !u!223 &1323799393
+Canvas:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1323799389}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_RenderMode: 2
+  m_Camera: {fileID: 0}
+  m_PlaneDistance: 100
+  m_PixelPerfect: 0
+  m_ReceivesEvents: 1
+  m_OverrideSorting: 1
+  m_OverridePixelPerfect: 0
+  m_SortingBucketNormalizedSize: 0
+  m_VertexColorAlwaysGammaSpace: 0
+  m_AdditionalShaderChannelsFlag: 0
+  m_UpdateRectTransformForStandalone: 0
+  m_SortingLayerID: 0
+  m_SortingOrder: 3
+  m_TargetDisplay: 0
 --- !u!224 &1414197382 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 7013968449468697226, guid: 00000000000000000000000000000012, type: 3}
@@ -1693,6 +1816,34 @@ GameObject:
   m_CorrespondingSourceObject: {fileID: 4419563510368660247, guid: 00000000000000000000000000000012, type: 3}
   m_PrefabInstance: {fileID: 898469209}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1598592962 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 8678775640949590829, guid: 00000000000000000000000000000036, type: 3}
+  m_PrefabInstance: {fileID: 483798438}
+  m_PrefabAsset: {fileID: 0}
+--- !u!223 &1598592966
+Canvas:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1598592962}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_RenderMode: 2
+  m_Camera: {fileID: 0}
+  m_PlaneDistance: 100
+  m_PixelPerfect: 0
+  m_ReceivesEvents: 1
+  m_OverrideSorting: 1
+  m_OverridePixelPerfect: 0
+  m_SortingBucketNormalizedSize: 0
+  m_VertexColorAlwaysGammaSpace: 0
+  m_AdditionalShaderChannelsFlag: 0
+  m_UpdateRectTransformForStandalone: 0
+  m_SortingLayerID: 0
+  m_SortingOrder: 3
+  m_TargetDisplay: 0
 --- !u!1 &1601218564
 GameObject:
   m_ObjectHideFlags: 0
@@ -4243,6 +4394,10 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 236916861}
     - target: {fileID: 4726212440438625469, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
+      propertyPath: daySky_Daycicle
+      value: 
+      objectReference: {fileID: 21300000, guid: 17b1a0c63d9549f690315f2b5fd0d8e3, type: 3}
+    - target: {fileID: 4726212440438625469, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
       propertyPath: defeatContainer
       value: 
       objectReference: {fileID: 1321930401}
@@ -4291,6 +4446,10 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 700140823}
     - target: {fileID: 4726212440438625469, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
+      propertyPath: nightSky_Daycicle
+      value: 
+      objectReference: {fileID: 21300000, guid: 43fb245349424e8d9b9d33ec45be6fb6, type: 3}
+    - target: {fileID: 4726212440438625469, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
       propertyPath: tabButton_Journal
       value: 
       objectReference: {fileID: 2027650568}
@@ -4306,6 +4465,10 @@ PrefabInstance:
       propertyPath: scrollRect_Journal
       value: 
       objectReference: {fileID: 2027650575}
+    - target: {fileID: 4726212440438625469, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
+      propertyPath: sunsetSky_Daycicle
+      value: 
+      objectReference: {fileID: 21300000, guid: c089d85bd56f419cbc126ff6424988bc, type: 3}
     - target: {fileID: 4726212440438625469, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
       propertyPath: defeatNewGameButton
       value: 
@@ -4334,6 +4497,10 @@ PrefabInstance:
       propertyPath: hourClockBg_Daycicle
       value: 
       objectReference: {fileID: 509405311}
+    - target: {fileID: 4726212440438625469, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
+      propertyPath: sunshineSky_Daycicle
+      value: 
+      objectReference: {fileID: 21300000, guid: ec66214e2e9d47a285e1d5b3ed0aa9ff, type: 3}
     - target: {fileID: 4726212440438625469, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
       propertyPath: badDiscoveriesContent
       value: 

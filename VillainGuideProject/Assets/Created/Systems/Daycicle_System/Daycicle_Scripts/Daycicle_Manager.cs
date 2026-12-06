@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -7,8 +8,20 @@ public sealed class DaycicleManager : MonoBehaviour
 {
     private const int DefaultMorningHour = 6;
 
+    [Header("Sky Cycle")]
+    [SerializeField, Range(0, 20)] private int sunshineHour = 5;
+    [SerializeField, Range(1, 21)] private int dayHour = 8;
+    [SerializeField, Range(2, 22)] private int sunsetHour = 17;
+    [SerializeField, Range(3, 23)] private int nightHour = 20;
+    [SerializeField, Min(0.01f)] private float skyTransitionHours = 1f;
+
     [Header("System Variables")]
     private float curtime;
+    private Image[] skyBaseImages;
+    private Image[] skyTransitionImages;
+    private Sprite[] skySprites;
+    private int[] skyHours;
+    private bool skyReferencesWarningShown;
 
     internal float SecondsIntoHour
     {
@@ -37,6 +50,7 @@ public sealed class DaycicleManager : MonoBehaviour
     private void Start()
     {
         CacheClockReferences();
+        InitializeSky();
         RefreshDayText(Main_Referencer.Instance.value.currentDay_HourValues);
         RefreshClock();
         RefreshClockText();
@@ -72,6 +86,166 @@ public sealed class DaycicleManager : MonoBehaviour
             if (formatText != null)
                 visual.formatText_Daycicle = formatText.GetComponent<TMP_Text>();
         }
+
+        if (visual.colorImage_Room == null)
+        {
+            GameObject skyImage = GameObject.Find("DayColor_Image");
+            if (skyImage != null)
+                visual.colorImage_Room = skyImage.GetComponent<Image>();
+        }
+
+        CacheSkyImages(visual);
+    }
+
+    private static void CacheSkyImages(VisualReferencer visual)
+    {
+        List<Image> images = new();
+        if (visual.colorImages_Room != null)
+        {
+            foreach (Image image in visual.colorImages_Room)
+                AddSkyImage(images, image);
+        }
+
+        AddSkyImage(images, visual.colorImage_Room);
+
+        foreach (Image image in FindObjectsOfType<Image>(true))
+        {
+            string imageName = image.gameObject.name;
+            if (imageName == "DayColor_Image" || imageName.StartsWith("DayColor_Image", StringComparison.Ordinal))
+                AddSkyImage(images, image);
+        }
+
+        visual.colorImages_Room = images.ToArray();
+    }
+
+    private static void AddSkyImage(List<Image> images, Image image)
+    {
+        if (image != null && !images.Contains(image))
+            images.Add(image);
+    }
+
+    private void InitializeSky()
+    {
+        VisualReferencer visual = Main_Referencer.Instance.visual;
+        skySprites = new[]
+        {
+            visual.sunshineSky_Daycicle,
+            visual.daySky_Daycicle,
+            visual.sunsetSky_Daycicle,
+            visual.nightSky_Daycicle
+        };
+        skyHours = new[] { sunshineHour, dayHour, sunsetHour, nightHour };
+
+        skyBaseImages = visual.colorImages_Room;
+        if (skyBaseImages == null || skyBaseImages.Length == 0)
+            return;
+
+        skyTransitionImages = new Image[skyBaseImages.Length];
+        for (int i = 0; i < skyBaseImages.Length; i++)
+        {
+            Image baseImage = skyBaseImages[i];
+            if (baseImage == null)
+                continue;
+
+            baseImage.color = Color.white;
+            baseImage.raycastTarget = false;
+            baseImage.preserveAspect = true;
+
+            GameObject overlayObject = new GameObject(
+                "Sky Transition Overlay",
+                typeof(RectTransform),
+                typeof(CanvasRenderer),
+                typeof(Image));
+            RectTransform overlayRect = overlayObject.GetComponent<RectTransform>();
+            overlayRect.SetParent(baseImage.rectTransform, false);
+            overlayRect.anchorMin = Vector2.zero;
+            overlayRect.anchorMax = Vector2.one;
+            overlayRect.offsetMin = Vector2.zero;
+            overlayRect.offsetMax = Vector2.zero;
+            overlayRect.localRotation = Quaternion.identity;
+            overlayRect.localScale = Vector3.one;
+
+            Image overlayImage = overlayObject.GetComponent<Image>();
+            overlayImage.raycastTarget = false;
+            overlayImage.preserveAspect = true;
+            overlayImage.color = new Color(1f, 1f, 1f, 0f);
+            skyTransitionImages[i] = overlayImage;
+        }
+
+        RefreshSky();
+    }
+
+    private void RefreshSky()
+    {
+        if (skyBaseImages == null || skyTransitionImages == null || skySprites == null || skyHours == null)
+            return;
+
+        for (int i = 0; i < skySprites.Length; i++)
+        {
+            if (skySprites[i] != null)
+                continue;
+
+            if (!skyReferencesWarningShown)
+            {
+                Debug.LogWarning("Assign all four sky sprites in the Visual Referencer.", this);
+                skyReferencesWarningShown = true;
+            }
+            return;
+        }
+
+        float currentTime = NormalizedDayProgress * 24f;
+        int phaseIndex = -1;
+        for (int i = 0; i < skyHours.Length; i++)
+        {
+            if (currentTime >= skyHours[i])
+                phaseIndex = i;
+        }
+
+        bool beforeSunshine = phaseIndex < 0;
+        if (beforeSunshine)
+            phaseIndex = skyHours.Length - 1;
+
+        int nextPhaseIndex = (phaseIndex + 1) % skyHours.Length;
+        float timelineTime = beforeSunshine ? currentTime + 24f : currentTime;
+        float nextPhaseHour = skyHours[nextPhaseIndex];
+        if (nextPhaseIndex <= phaseIndex)
+            nextPhaseHour += 24f;
+
+        float phaseLength = nextPhaseHour - skyHours[phaseIndex];
+
+        float transitionDuration = Mathf.Clamp(skyTransitionHours, 0.01f, phaseLength);
+        float transitionStart = nextPhaseHour - transitionDuration;
+        float blend = Mathf.SmoothStep(
+            0f,
+            1f,
+            Mathf.InverseLerp(transitionStart, nextPhaseHour, timelineTime));
+
+        for (int i = 0; i < skyBaseImages.Length; i++)
+        {
+            Image baseImage = skyBaseImages[i];
+            Image transitionImage = skyTransitionImages[i];
+            if (baseImage == null || transitionImage == null)
+                continue;
+
+            if (baseImage.sprite != skySprites[phaseIndex])
+                baseImage.sprite = skySprites[phaseIndex];
+
+            if (transitionImage.sprite != skySprites[nextPhaseIndex])
+                transitionImage.sprite = skySprites[nextPhaseIndex];
+
+            Color overlayColor = transitionImage.color;
+            overlayColor.a = blend;
+            transitionImage.color = overlayColor;
+        }
+    }
+
+    private void OnValidate()
+    {
+        sunshineHour = Mathf.Clamp(sunshineHour, 0, 20);
+        dayHour = Mathf.Clamp(dayHour, sunshineHour + 1, 21);
+        sunsetHour = Mathf.Clamp(sunsetHour, dayHour + 1, 22);
+        nightHour = Mathf.Clamp(nightHour, sunsetHour + 1, 23);
+        skyTransitionHours = Mathf.Max(0.01f, skyTransitionHours);
     }
 
     private void RefreshClock()
@@ -118,6 +292,7 @@ public sealed class DaycicleManager : MonoBehaviour
         HourUpdate();
         RefreshClock();
         RefreshClockText();
+        RefreshSky();
     }
 
     private void HourUpdate()

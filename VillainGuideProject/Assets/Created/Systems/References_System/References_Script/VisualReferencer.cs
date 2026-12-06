@@ -33,6 +33,10 @@ public class VisualReferencer : MonoBehaviour
     [Group("Day Cycle")] public TMP_Text formatText_Daycicle;
     [Group("Day Cycle")] public Image hourClockBg_Daycicle;
     [Group("Day Cycle")] public RectTransform hourClockPointer_Daycicle;
+    [Group("Day Cycle")] public Sprite sunshineSky_Daycicle;
+    [Group("Day Cycle")] public Sprite daySky_Daycicle;
+    [Group("Day Cycle")] public Sprite sunsetSky_Daycicle;
+    [Group("Day Cycle")] public Sprite nightSky_Daycicle;
     
     [Group("Life")] public GameObject healthContainer;
     [Group("Life")] public GameObject failedContainer;
@@ -54,6 +58,7 @@ public class VisualReferencer : MonoBehaviour
     [Group("Duck")] public Button duckButton;
     
     [Group("Room")] public Image colorImage_Room;
+    [Group("Room")] public Image[] colorImages_Room = new Image[0];
     [Group("Room")] public Button previousScreenButton_Room;
     [Group("Room")] public Button nextScreenButton_Room;
     [Group("Room")] public List<RoomScreenReference> screensRoom = new List<RoomScreenReference>();

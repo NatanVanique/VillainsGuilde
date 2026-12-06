@@ -47,13 +47,6 @@ public sealed class RoomManager : MonoBehaviour
         UpdateNavigationButtons();
     }
 
-    private void Update()
-    {
-        visual.colorImage_Room.color =
-            Main_Referencer.Instance.value.dayGradient_HourValues.Evaluate(
-                Main_Referencer.Instance.manager.dayCicleManager.NormalizedDayProgress);
-    }
-
     public void PreviousScreen()
     {
         GoToScreen(PreviousScreenPosition(), false);
