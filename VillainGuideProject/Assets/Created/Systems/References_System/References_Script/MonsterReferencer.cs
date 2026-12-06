@@ -51,6 +51,12 @@ public class MonsterReferencer : MonoBehaviour
         [Group("Progression")]
         public statusUpgradeValues[] statusUpgrade = Array.Empty<statusUpgradeValues>();
 
+        public int GetBillCost()
+        {
+            int levelsAboveOne = Mathf.Max(0, monsterLevel - 1);
+            return Mathf.Max(0, monstersProfile.salaryPerBill + monstersProfile.salaryIncreasePerLevel * levelsAboveOne);
+        }
+
         public void GainExperience(int amount)
         {
             if (amount <= 0 || monsterLevel >= MaxMonsterLevel)

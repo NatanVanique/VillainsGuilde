@@ -97,8 +97,7 @@ public sealed class BillManager : MonoBehaviour
                 continue;
 
             CreateMonster_Data profile = monster.monstersProfile;
-            int levelsAboveOne = Mathf.Max(0, monster.monsterLevel - 1);
-            int cost = Mathf.Max(0, profile.salaryPerBill + profile.salaryIncreasePerLevel * levelsAboveOne);
+            int cost = monster.GetBillCost();
             string name = profile.name.EndsWith("Data", StringComparison.Ordinal) ? profile.name[..^4] : profile.name;
             view.AddEmployee(name, profile.monsterName, cost);
             employeeCharge += cost;

@@ -2,10 +2,13 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Localization;
+using UnityEngine.Localization.Components;
 using UnityEngine.UI;
 
 public sealed class MonsterManager : MonoBehaviour
 {
+    [SerializeField] private LocalizeStringEvent costText;
+
     private readonly List<MonsterReferencer.Monsters> availableMonsters = new();
     private RoomMonsterInteraction[] roomMonsters;
     private MonsterReferencer.Monsters roomProfile;
@@ -324,11 +327,16 @@ public sealed class MonsterManager : MonoBehaviour
         visual.monsterImage_MonsterSelection.sprite = profile.bigImage;
         UpdateDisplayedHistory(profile.monsterDescription);
         visual.specialAbilityText_MonsterSelection.StringReference =
-            new LocalizedString("Ui", $"MonsterPower{profile.mainPower}_Ui");
+            new LocalizedString("Stats", $"{profile.mainPower}_Stats");
         visual.specialAbilityText_MonsterSelection.RefreshString();
         visual.levelText_MonsterSelection.StringReference.Arguments =
             new object[] { monster.monsterLevel };
         visual.levelText_MonsterSelection.RefreshString();
+        if (costText != null)
+        {
+            costText.StringReference.Arguments = new object[] { monster.GetBillCost() };
+            costText.RefreshString();
+        }
         visual.levelSlider_MonsterSelection.SetValueWithoutNotify((float)monster.monsterLevel / MonsterReferencer.MaxMonsterLevel);
         visual.happinessSlider_MonsterSelection.SetValueWithoutNotify(monster.happiness);
 
