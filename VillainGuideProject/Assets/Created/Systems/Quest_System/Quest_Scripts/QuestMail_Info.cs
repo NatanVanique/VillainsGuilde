@@ -26,7 +26,7 @@ public class QuestMail_Info : MonoBehaviour
     [SerializeField] private Button declineButton;
     [SerializeField] private Image timerBar;
     [SerializeField] private Gradient timerBarGradient;
-    [SerializeField] private LocalizeStringEvent successChanceText;
+    [SerializeField] private LocalizeStringEvent successChanceResultText;
     [SerializeField] private RewardIcon_Element rewardPrefab;
     [SerializeField] private Requirement_Element requirementPrefab;
 
@@ -390,21 +390,9 @@ public class QuestMail_Info : MonoBehaviour
             ? references.manager.journalManager
             : null;
 
-        if (successChanceText == null)
+        if (successChanceResultText == null)
         {
-            foreach (LocalizeStringEvent localizedText in GetComponentsInChildren<LocalizeStringEvent>(true))
-            {
-                if (localizedText.gameObject.name == "SuccessChange_Text")
-                {
-                    successChanceText = localizedText;
-                    break;
-                }
-            }
-        }
-
-        if (successChanceText == null)
-        {
-            Debug.LogError("Quest mail is missing its SuccessChange_Text LocalizeStringEvent reference.", this);
+            Debug.LogError("Quest mail is missing its SuccessChanceResult_Text LocalizeStringEvent reference.", this);
             return;
         }
 
@@ -412,16 +400,16 @@ public class QuestMail_Info : MonoBehaviour
             ? null
             : journal.GetLatestDiscoveredResult(questData, AssignedMonster);
 
-        successChanceText.StringReference = new LocalizedString(
-            "Ui",
+        successChanceResultText.StringReference = new LocalizedString(
+            "Voicemail",
             result switch
             {
-                true => "VoicemailChanceGood_Ui",
-                false => "VoicemailChanceBad_Ui",
-                null => "VoicemailChanceUnknown_Ui"
+                true => "ChanceGood_Voicemail",
+                false => "ChanceBad_Voicemail",
+                null => "ChanceUnknown_Voicemail"
             });
 
-        successChanceText.RefreshString();
+        successChanceResultText.RefreshString();
 
         if (viewingInfo && journal != null)
         {
