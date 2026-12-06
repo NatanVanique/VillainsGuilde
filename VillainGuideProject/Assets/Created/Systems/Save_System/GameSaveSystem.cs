@@ -249,27 +249,6 @@ internal sealed class GameProgress
             return;
 
         if (gameplay.gameState == ValuesReferencer.GameStates.History)
-        {
             gameplay.gameState = ValuesReferencer.GameStates.Normal;
-            return;
-        }
-
-        if (gameplay.gameState != ValuesReferencer.GameStates.Tutorial)
-            return;
-
-        gameplay.gameState = ValuesReferencer.GameStates.Normal;
-        gameplay.hasPopUp = false;
-        if (gameplay.phoneOpen)
-        {
-            gameplay.roomScreen = 0;
-            gameplay.roomNavigationHidden = false;
-        }
-        gameplay.phoneOpen = false;
-        quests.voiceMailOpen = false;
-        foreach (QuestSaveData.Mail mail in quests.mails)
-        {
-            mail.infoOpen = false;
-            mail.selectedMonsterId = null;
-        }
     }
 }

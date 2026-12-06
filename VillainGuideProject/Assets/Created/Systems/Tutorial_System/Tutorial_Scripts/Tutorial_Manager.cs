@@ -216,9 +216,18 @@ public sealed class TutorialManager : MonoBehaviour
         managers.questManager.TutorialPhoneLocked = true;
 
         tutorialIntroRunning = true;
-        tutorial.curStage_StageTutorial = 1;
+        tutorialQuestMail = null;
+        foreach (QuestMail_Info mail in visual.questMailContainer_VoiceMail.GetComponentsInChildren<QuestMail_Info>(true))
+        {
+            if (mail.QuestData == Main_Referencer.Instance.quest.tutorialQuest)
+            {
+                tutorialQuestMail = mail;
+                break;
+            }
+        }
+
         UpdateStage();
-        PlayTutorialIntro(tutorial.tutorialStages_StageTutorial[0]);
+        PlayTutorialIntro(tutorial.tutorialStages_StageTutorial[tutorial.curStage_StageTutorial - 1]);
     }
 
     private void SkipTutorial()
@@ -345,6 +354,7 @@ public sealed class TutorialManager : MonoBehaviour
         UpdateFocusObject(stage.FocusObject);
         UpdateCharacters();
         UpdateDialogue();
+        GameSaveSystem.RequestAutosave();
     }
 
     private void UpdateSpaceTexts(bool visible)

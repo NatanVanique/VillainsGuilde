@@ -41,6 +41,7 @@ public sealed class GameplaySaveData
     public int callsToday;
     public bool hasSavedGameState;
     public ValuesReferencer.GameStates gameState;
+    public int tutorialStage = 1;
 
     public static GameplaySaveData Capture(Main_Referencer references)
     {
@@ -57,6 +58,9 @@ public sealed class GameplaySaveData
             popularityXp = values.popularityXp_Popularity,
             hasSavedGameState = true,
             gameState = values.curState_GameValues,
+            tutorialStage = references.tutorial != null
+                ? references.tutorial.curStage_StageTutorial
+                : 1,
             roomScreen = managers.roomManager.CurrentScreen,
             roomNavigationHidden = managers.roomManager.NavigationHidden,
             hasPopUp = values.hasPopUp_GameValues,
@@ -87,6 +91,13 @@ public sealed class GameplaySaveData
         values.curState_GameValues = hasSavedGameState
             ? gameState
             : ValuesReferencer.GameStates.Normal;
+        if (references.tutorial != null)
+        {
+            int stageCount = references.tutorial.tutorialStages_StageTutorial?.Length ?? 0;
+            references.tutorial.curStage_StageTutorial = stageCount > 0
+                ? Mathf.Clamp(tutorialStage, 1, stageCount)
+                : 1;
+        }
         visual.lookingForJobCanvas_LookingForJob.enabled = jobBoardEnabled;
         visual.contractTooltipCanvas_ContractTolltip.enabled = contractTooltipEnabled;
         visual.lookingForJobCanvas_LookingForJob.gameObject.SetActive(jobBoardActive);

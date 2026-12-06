@@ -176,6 +176,8 @@ public sealed class QuestSaveData
         {
             foreach (var reference in GetQuestReferences(refs.quest))
                 quests[reference.quest.SaveId] = reference.quest;
+            if (refs.quest.tutorialQuest != null)
+                quests[refs.quest.tutorialQuest.SaveId] = refs.quest.tutorialQuest;
             foreach (var monster in refs.monster.monsters)
                 if (monster?.monstersProfile != null)
                     monsters.Add(monster.monstersProfile.SaveId, monster);
