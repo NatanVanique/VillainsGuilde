@@ -622,6 +622,18 @@ PrefabInstance:
       propertyPath: sunshineHour
       value: 4
       objectReference: {fileID: 0}
+    - target: {fileID: 1368513126143931772, guid: 0000000000000000000000000000000c, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1368513126143931772, guid: 0000000000000000000000000000000c, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1368513126143931772, guid: 0000000000000000000000000000000c, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -633,7 +645,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 509405309}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 0}
-  m_Enabled: 0
+  m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 56eb0353ae6e5124bb35b17aff880f16, type: 3}
   m_Name: 
@@ -1391,7 +1403,19 @@ PrefabInstance:
   m_Modification:
     serializedVersion: 3
     m_TransformParent: {fileID: 2037442802}
-    m_Modifications: []
+    m_Modifications:
+    - target: {fileID: 200001, guid: f30a083fb2d34968b44198aac0f542d6, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 200001, guid: f30a083fb2d34968b44198aac0f542d6, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 200001, guid: f30a083fb2d34968b44198aac0f542d6, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -1532,7 +1556,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 2027650565}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 0}
-  m_Enabled: 0
+  m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 56eb0353ae6e5124bb35b17aff880f16, type: 3}
   m_Name: 
@@ -2448,6 +2472,18 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6865284694130781906, guid: 00000000000000000000000000000042, type: 3}
       propertyPath: m_AnchoredPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8317849142912948100, guid: 00000000000000000000000000000042, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8317849142912948100, guid: 00000000000000000000000000000042, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8317849142912948100, guid: 00000000000000000000000000000042, type: 3}
+      propertyPath: m_LocalScale.z
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 8448883142602474950, guid: 00000000000000000000000000000042, type: 3}
@@ -4837,6 +4873,18 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 59599846}
     - target: {fileID: 6005682300399170369, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
+      propertyPath: StageEvents.Array.size
+      value: 10
+      objectReference: {fileID: 0}
+    - target: {fileID: 6005682300399170369, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
+      propertyPath: StageEvents.Array.data[9].Id
+      value: WaitHalfDay
+      objectReference: {fileID: 0}
+    - target: {fileID: 6005682300399170369, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
+      propertyPath: StageEvents.Array.data[10].Id
+      value: WaitJournal
+      objectReference: {fileID: 0}
+    - target: {fileID: 6005682300399170369, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
       propertyPath: Talkers.Array.data[0].Chat_PopUp
       value: 
       objectReference: {fileID: 874154259}
@@ -4884,6 +4932,10 @@ PrefabInstance:
       propertyPath: missionDescriptionOutline_StageTutorial
       value: 
       objectReference: {fileID: 56176640}
+    - target: {fileID: 6005682300399170369, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
+      propertyPath: tutorialStages_StageTutorial.Array.size
+      value: 55
+      objectReference: {fileID: 0}
     - target: {fileID: 6005682300399170369, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
       propertyPath: StageEvents.Array.data[1].waitToInstance
       value: 5
@@ -4933,6 +4985,118 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 0}
     - target: {fileID: 6005682300399170369, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
+      propertyPath: tutorialStages_StageTutorial.Array.data[30].Event
+      value: WaitHalfDay
+      objectReference: {fileID: 0}
+    - target: {fileID: 6005682300399170369, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
+      propertyPath: tutorialStages_StageTutorial.Array.data[31].Event
+      value: 
+      objectReference: {fileID: 0}
+    - target: {fileID: 6005682300399170369, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
+      propertyPath: tutorialStages_StageTutorial.Array.data[33].Event
+      value: 
+      objectReference: {fileID: 0}
+    - target: {fileID: 6005682300399170369, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
+      propertyPath: tutorialStages_StageTutorial.Array.data[30].Talker
+      value: 
+      objectReference: {fileID: 0}
+    - target: {fileID: 6005682300399170369, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
+      propertyPath: tutorialStages_StageTutorial.Array.data[31].Talker
+      value: Atlas
+      objectReference: {fileID: 0}
+    - target: {fileID: 6005682300399170369, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
+      propertyPath: tutorialStages_StageTutorial.Array.data[32].Talker
+      value: 
+      objectReference: {fileID: 0}
+    - target: {fileID: 6005682300399170369, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
+      propertyPath: tutorialStages_StageTutorial.Array.data[33].Talker
+      value: 
+      objectReference: {fileID: 0}
+    - target: {fileID: 6005682300399170369, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
+      propertyPath: tutorialStages_StageTutorial.Array.data[34].Talker
+      value: 
+      objectReference: {fileID: 0}
+    - target: {fileID: 6005682300399170369, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
+      propertyPath: tutorialStages_StageTutorial.Array.data[35].Talker
+      value: 
+      objectReference: {fileID: 0}
+    - target: {fileID: 6005682300399170369, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
+      propertyPath: tutorialStages_StageTutorial.Array.data[36].Talker
+      value: Atlas
+      objectReference: {fileID: 0}
+    - target: {fileID: 6005682300399170369, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
+      propertyPath: tutorialStages_StageTutorial.Array.data[37].Talker
+      value: Atlas
+      objectReference: {fileID: 0}
+    - target: {fileID: 6005682300399170369, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
+      propertyPath: tutorialStages_StageTutorial.Array.data[38].Talker
+      value: Noxus
+      objectReference: {fileID: 0}
+    - target: {fileID: 6005682300399170369, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
+      propertyPath: tutorialStages_StageTutorial.Array.data[39].Talker
+      value: Atlas
+      objectReference: {fileID: 0}
+    - target: {fileID: 6005682300399170369, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
+      propertyPath: tutorialStages_StageTutorial.Array.data[40].Talker
+      value: Atlas
+      objectReference: {fileID: 0}
+    - target: {fileID: 6005682300399170369, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
+      propertyPath: tutorialStages_StageTutorial.Array.data[41].Talker
+      value: Atlas
+      objectReference: {fileID: 0}
+    - target: {fileID: 6005682300399170369, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
+      propertyPath: tutorialStages_StageTutorial.Array.data[42].Talker
+      value: Atlas
+      objectReference: {fileID: 0}
+    - target: {fileID: 6005682300399170369, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
+      propertyPath: tutorialStages_StageTutorial.Array.data[43].Talker
+      value: Atlas
+      objectReference: {fileID: 0}
+    - target: {fileID: 6005682300399170369, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
+      propertyPath: tutorialStages_StageTutorial.Array.data[44].Talker
+      value: Atlas
+      objectReference: {fileID: 0}
+    - target: {fileID: 6005682300399170369, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
+      propertyPath: tutorialStages_StageTutorial.Array.data[45].Talker
+      value: Atlas
+      objectReference: {fileID: 0}
+    - target: {fileID: 6005682300399170369, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
+      propertyPath: tutorialStages_StageTutorial.Array.data[46].Talker
+      value: Atlas
+      objectReference: {fileID: 0}
+    - target: {fileID: 6005682300399170369, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
+      propertyPath: tutorialStages_StageTutorial.Array.data[47].Talker
+      value: Atlas
+      objectReference: {fileID: 0}
+    - target: {fileID: 6005682300399170369, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
+      propertyPath: tutorialStages_StageTutorial.Array.data[48].Talker
+      value: Atlas
+      objectReference: {fileID: 0}
+    - target: {fileID: 6005682300399170369, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
+      propertyPath: tutorialStages_StageTutorial.Array.data[49].Talker
+      value: Atlas
+      objectReference: {fileID: 0}
+    - target: {fileID: 6005682300399170369, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
+      propertyPath: tutorialStages_StageTutorial.Array.data[50].Talker
+      value: Atlas
+      objectReference: {fileID: 0}
+    - target: {fileID: 6005682300399170369, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
+      propertyPath: tutorialStages_StageTutorial.Array.data[51].Talker
+      value: Atlas
+      objectReference: {fileID: 0}
+    - target: {fileID: 6005682300399170369, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
+      propertyPath: tutorialStages_StageTutorial.Array.data[52].Talker
+      value: Atlas
+      objectReference: {fileID: 0}
+    - target: {fileID: 6005682300399170369, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
+      propertyPath: tutorialStages_StageTutorial.Array.data[53].Talker
+      value: Atlas
+      objectReference: {fileID: 0}
+    - target: {fileID: 6005682300399170369, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
+      propertyPath: tutorialStages_StageTutorial.Array.data[54].Talker
+      value: Atlas
+      objectReference: {fileID: 0}
+    - target: {fileID: 6005682300399170369, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
       propertyPath: tutorialStages_StageTutorial.Array.data[17].NotSkip
       value: 1
       objectReference: {fileID: 0}
@@ -4951,6 +5115,126 @@ PrefabInstance:
     - target: {fileID: 6005682300399170369, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
       propertyPath: tutorialStages_StageTutorial.Array.data[27].NotSkip
       value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6005682300399170369, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
+      propertyPath: tutorialStages_StageTutorial.Array.data[30].IsPopUp
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6005682300399170369, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
+      propertyPath: tutorialStages_StageTutorial.Array.data[30].NotSkip
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6005682300399170369, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
+      propertyPath: tutorialStages_StageTutorial.Array.data[31].IsPopUp
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6005682300399170369, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
+      propertyPath: tutorialStages_StageTutorial.Array.data[32].IsPopUp
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6005682300399170369, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
+      propertyPath: tutorialStages_StageTutorial.Array.data[32].NotSkip
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6005682300399170369, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
+      propertyPath: tutorialStages_StageTutorial.Array.data[33].IsPopUp
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6005682300399170369, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
+      propertyPath: tutorialStages_StageTutorial.Array.data[33].NotSkip
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6005682300399170369, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
+      propertyPath: tutorialStages_StageTutorial.Array.data[34].IsPopUp
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6005682300399170369, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
+      propertyPath: tutorialStages_StageTutorial.Array.data[34].NotSkip
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6005682300399170369, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
+      propertyPath: tutorialStages_StageTutorial.Array.data[35].NotSkip
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6005682300399170369, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
+      propertyPath: tutorialStages_StageTutorial.Array.data[36].IsPopUp
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6005682300399170369, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
+      propertyPath: tutorialStages_StageTutorial.Array.data[36].NotSkip
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6005682300399170369, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
+      propertyPath: tutorialStages_StageTutorial.Array.data[37].IsPopUp
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6005682300399170369, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
+      propertyPath: tutorialStages_StageTutorial.Array.data[37].NotSkip
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6005682300399170369, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
+      propertyPath: tutorialStages_StageTutorial.Array.data[38].IsPopUp
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6005682300399170369, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
+      propertyPath: tutorialStages_StageTutorial.Array.data[38].NotSkip
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6005682300399170369, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
+      propertyPath: tutorialStages_StageTutorial.Array.data[39].IsPopUp
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6005682300399170369, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
+      propertyPath: tutorialStages_StageTutorial.Array.data[40].IsPopUp
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6005682300399170369, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
+      propertyPath: tutorialStages_StageTutorial.Array.data[40].NotSkip
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6005682300399170369, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
+      propertyPath: tutorialStages_StageTutorial.Array.data[41].NotSkip
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6005682300399170369, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
+      propertyPath: tutorialStages_StageTutorial.Array.data[42].NotSkip
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6005682300399170369, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
+      propertyPath: tutorialStages_StageTutorial.Array.data[43].NotSkip
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6005682300399170369, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
+      propertyPath: tutorialStages_StageTutorial.Array.data[44].NotSkip
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6005682300399170369, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
+      propertyPath: tutorialStages_StageTutorial.Array.data[45].NotSkip
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6005682300399170369, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
+      propertyPath: tutorialStages_StageTutorial.Array.data[46].NotSkip
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6005682300399170369, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
+      propertyPath: tutorialStages_StageTutorial.Array.data[47].NotSkip
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6005682300399170369, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
+      propertyPath: tutorialStages_StageTutorial.Array.data[48].NotSkip
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6005682300399170369, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
+      propertyPath: tutorialStages_StageTutorial.Array.data[49].NotSkip
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6005682300399170369, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
+      propertyPath: tutorialStages_StageTutorial.Array.data[52].NotSkip
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6005682300399170369, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
+      propertyPath: tutorialStages_StageTutorial.Array.data[53].NotSkip
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 6005682300399170369, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
       propertyPath: tutorialStages_StageTutorial.Array.data[16].ChatLayer
@@ -5006,6 +5290,30 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6005682300399170369, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
       propertyPath: tutorialStages_StageTutorial.Array.data[29].ChatLayer
+      value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: 6005682300399170369, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
+      propertyPath: tutorialStages_StageTutorial.Array.data[30].ChatLayer
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6005682300399170369, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
+      propertyPath: tutorialStages_StageTutorial.Array.data[31].ChatLayer
+      value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: 6005682300399170369, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
+      propertyPath: tutorialStages_StageTutorial.Array.data[32].ChatLayer
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6005682300399170369, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
+      propertyPath: tutorialStages_StageTutorial.Array.data[33].ChatLayer
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6005682300399170369, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
+      propertyPath: tutorialStages_StageTutorial.Array.data[34].ChatLayer
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6005682300399170369, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
+      propertyPath: tutorialStages_StageTutorial.Array.data[36].ChatLayer
       value: 3
       objectReference: {fileID: 0}
     - target: {fileID: 6005682300399170369, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
@@ -5117,12 +5425,320 @@ PrefabInstance:
       value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 6005682300399170369, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
+      propertyPath: tutorialStages_StageTutorial.Array.data[32].IsInteractable
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6005682300399170369, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
+      propertyPath: tutorialStages_StageTutorial.Array.data[33].IsInteractable
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6005682300399170369, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
+      propertyPath: tutorialStages_StageTutorial.Array.data[34].IsInteractable
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6005682300399170369, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
+      propertyPath: tutorialStages_StageTutorial.Array.data[35].IsInteractable
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6005682300399170369, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
+      propertyPath: tutorialStages_StageTutorial.Array.data[36].IsInteractable
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6005682300399170369, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
+      propertyPath: tutorialStages_StageTutorial.Array.data[37].IsInteractable
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6005682300399170369, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
+      propertyPath: tutorialStages_StageTutorial.Array.data[40].IsInteractable
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6005682300399170369, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
+      propertyPath: tutorialStages_StageTutorial.Array.data[41].IsInteractable
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6005682300399170369, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
+      propertyPath: tutorialStages_StageTutorial.Array.data[42].IsInteractable
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6005682300399170369, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
+      propertyPath: tutorialStages_StageTutorial.Array.data[43].IsInteractable
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6005682300399170369, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
+      propertyPath: tutorialStages_StageTutorial.Array.data[44].IsInteractable
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6005682300399170369, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
+      propertyPath: tutorialStages_StageTutorial.Array.data[45].IsInteractable
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6005682300399170369, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
+      propertyPath: tutorialStages_StageTutorial.Array.data[46].IsInteractable
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6005682300399170369, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
+      propertyPath: tutorialStages_StageTutorial.Array.data[47].IsInteractable
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6005682300399170369, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
+      propertyPath: tutorialStages_StageTutorial.Array.data[48].IsInteractable
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6005682300399170369, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
+      propertyPath: tutorialStages_StageTutorial.Array.data[49].IsInteractable
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6005682300399170369, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
+      propertyPath: tutorialStages_StageTutorial.Array.data[52].IsInteractable
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6005682300399170369, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
+      propertyPath: tutorialStages_StageTutorial.Array.data[53].IsInteractable
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6005682300399170369, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
+      propertyPath: tutorialStages_StageTutorial.Array.data[30].HideSkipTutorialButton
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6005682300399170369, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
+      propertyPath: tutorialStages_StageTutorial.Array.data[31].HideSkipTutorialButton
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6005682300399170369, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
+      propertyPath: tutorialStages_StageTutorial.Array.data[32].HideSkipTutorialButton
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6005682300399170369, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
+      propertyPath: tutorialStages_StageTutorial.Array.data[33].HideSkipTutorialButton
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6005682300399170369, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
+      propertyPath: tutorialStages_StageTutorial.Array.data[34].HideSkipTutorialButton
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6005682300399170369, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
+      propertyPath: tutorialStages_StageTutorial.Array.data[35].HideSkipTutorialButton
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6005682300399170369, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
+      propertyPath: tutorialStages_StageTutorial.Array.data[36].HideSkipTutorialButton
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6005682300399170369, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
+      propertyPath: tutorialStages_StageTutorial.Array.data[37].HideSkipTutorialButton
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6005682300399170369, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
+      propertyPath: tutorialStages_StageTutorial.Array.data[38].HideSkipTutorialButton
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6005682300399170369, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
       propertyPath: tutorialStages_StageTutorial.Array.data[28].dialogue.m_TableEntryReference.m_KeyId
       value: 4693803556868
       objectReference: {fileID: 0}
     - target: {fileID: 6005682300399170369, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
       propertyPath: tutorialStages_StageTutorial.Array.data[29].dialogue.m_TableEntryReference.m_KeyId
       value: 4693803556867
+      objectReference: {fileID: 0}
+    - target: {fileID: 6005682300399170369, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
+      propertyPath: tutorialStages_StageTutorial.Array.data[30].dialogue.m_TableEntryReference.m_KeyId
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6005682300399170369, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
+      propertyPath: tutorialStages_StageTutorial.Array.data[31].dialogue.m_TableEntryReference.m_KeyId
+      value: 944742497935360
+      objectReference: {fileID: 0}
+    - target: {fileID: 6005682300399170369, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
+      propertyPath: tutorialStages_StageTutorial.Array.data[32].dialogue.m_TableEntryReference.m_KeyId
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6005682300399170369, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
+      propertyPath: tutorialStages_StageTutorial.Array.data[33].dialogue.m_TableEntryReference.m_KeyId
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6005682300399170369, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
+      propertyPath: tutorialStages_StageTutorial.Array.data[34].dialogue.m_TableEntryReference.m_KeyId
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6005682300399170369, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
+      propertyPath: tutorialStages_StageTutorial.Array.data[35].dialogue.m_TableEntryReference.m_KeyId
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6005682300399170369, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
+      propertyPath: tutorialStages_StageTutorial.Array.data[36].dialogue.m_TableEntryReference.m_KeyId
+      value: 944742497935361
+      objectReference: {fileID: 0}
+    - target: {fileID: 6005682300399170369, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
+      propertyPath: tutorialStages_StageTutorial.Array.data[37].dialogue.m_TableEntryReference.m_KeyId
+      value: 944742422437888
+      objectReference: {fileID: 0}
+    - target: {fileID: 6005682300399170369, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
+      propertyPath: tutorialStages_StageTutorial.Array.data[38].dialogue.m_TableEntryReference.m_KeyId
+      value: 944742493741056
+      objectReference: {fileID: 0}
+    - target: {fileID: 6005682300399170369, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
+      propertyPath: tutorialStages_StageTutorial.Array.data[39].dialogue.m_TableEntryReference.m_KeyId
+      value: 944742493741057
+      objectReference: {fileID: 0}
+    - target: {fileID: 6005682300399170369, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
+      propertyPath: tutorialStages_StageTutorial.Array.data[40].dialogue.m_TableEntryReference.m_KeyId
+      value: 944742497935362
+      objectReference: {fileID: 0}
+    - target: {fileID: 6005682300399170369, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
+      propertyPath: tutorialStages_StageTutorial.Array.data[41].dialogue.m_TableEntryReference.m_KeyId
+      value: 944742497935363
+      objectReference: {fileID: 0}
+    - target: {fileID: 6005682300399170369, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
+      propertyPath: tutorialStages_StageTutorial.Array.data[42].dialogue.m_TableEntryReference.m_KeyId
+      value: 944742497935364
+      objectReference: {fileID: 0}
+    - target: {fileID: 6005682300399170369, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
+      propertyPath: tutorialStages_StageTutorial.Array.data[43].dialogue.m_TableEntryReference.m_KeyId
+      value: 947097515745280
+      objectReference: {fileID: 0}
+    - target: {fileID: 6005682300399170369, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
+      propertyPath: tutorialStages_StageTutorial.Array.data[44].dialogue.m_TableEntryReference.m_KeyId
+      value: 947097515745281
+      objectReference: {fileID: 0}
+    - target: {fileID: 6005682300399170369, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
+      propertyPath: tutorialStages_StageTutorial.Array.data[45].dialogue.m_TableEntryReference.m_KeyId
+      value: 947097515745282
+      objectReference: {fileID: 0}
+    - target: {fileID: 6005682300399170369, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
+      propertyPath: tutorialStages_StageTutorial.Array.data[46].dialogue.m_TableEntryReference.m_KeyId
+      value: 947097515745283
+      objectReference: {fileID: 0}
+    - target: {fileID: 6005682300399170369, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
+      propertyPath: tutorialStages_StageTutorial.Array.data[47].dialogue.m_TableEntryReference.m_KeyId
+      value: 947097515745284
+      objectReference: {fileID: 0}
+    - target: {fileID: 6005682300399170369, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
+      propertyPath: tutorialStages_StageTutorial.Array.data[48].dialogue.m_TableEntryReference.m_KeyId
+      value: 947097515745285
+      objectReference: {fileID: 0}
+    - target: {fileID: 6005682300399170369, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
+      propertyPath: tutorialStages_StageTutorial.Array.data[49].dialogue.m_TableEntryReference.m_KeyId
+      value: 947325849460736
+      objectReference: {fileID: 0}
+    - target: {fileID: 6005682300399170369, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
+      propertyPath: tutorialStages_StageTutorial.Array.data[50].dialogue.m_TableEntryReference.m_KeyId
+      value: 947325853655040
+      objectReference: {fileID: 0}
+    - target: {fileID: 6005682300399170369, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
+      propertyPath: tutorialStages_StageTutorial.Array.data[51].dialogue.m_TableEntryReference.m_KeyId
+      value: 947325853655041
+      objectReference: {fileID: 0}
+    - target: {fileID: 6005682300399170369, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
+      propertyPath: tutorialStages_StageTutorial.Array.data[52].dialogue.m_TableEntryReference.m_KeyId
+      value: 947325853655042
+      objectReference: {fileID: 0}
+    - target: {fileID: 6005682300399170369, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
+      propertyPath: tutorialStages_StageTutorial.Array.data[53].dialogue.m_TableEntryReference.m_KeyId
+      value: 947325853655043
+      objectReference: {fileID: 0}
+    - target: {fileID: 6005682300399170369, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
+      propertyPath: tutorialStages_StageTutorial.Array.data[54].dialogue.m_TableEntryReference.m_KeyId
+      value: 947325853655044
+      objectReference: {fileID: 0}
+    - target: {fileID: 6005682300399170369, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
+      propertyPath: tutorialStages_StageTutorial.Array.data[30].dialogue.m_TableReference.m_TableCollectionName
+      value: 
+      objectReference: {fileID: 0}
+    - target: {fileID: 6005682300399170369, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
+      propertyPath: tutorialStages_StageTutorial.Array.data[31].dialogue.m_TableReference.m_TableCollectionName
+      value: GUID:72f3a97ae477eb049a299386900bf312
+      objectReference: {fileID: 0}
+    - target: {fileID: 6005682300399170369, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
+      propertyPath: tutorialStages_StageTutorial.Array.data[32].dialogue.m_TableReference.m_TableCollectionName
+      value: 
+      objectReference: {fileID: 0}
+    - target: {fileID: 6005682300399170369, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
+      propertyPath: tutorialStages_StageTutorial.Array.data[33].dialogue.m_TableReference.m_TableCollectionName
+      value: 
+      objectReference: {fileID: 0}
+    - target: {fileID: 6005682300399170369, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
+      propertyPath: tutorialStages_StageTutorial.Array.data[34].dialogue.m_TableReference.m_TableCollectionName
+      value: 
+      objectReference: {fileID: 0}
+    - target: {fileID: 6005682300399170369, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
+      propertyPath: tutorialStages_StageTutorial.Array.data[35].dialogue.m_TableReference.m_TableCollectionName
+      value: 
+      objectReference: {fileID: 0}
+    - target: {fileID: 6005682300399170369, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
+      propertyPath: tutorialStages_StageTutorial.Array.data[36].dialogue.m_TableReference.m_TableCollectionName
+      value: GUID:72f3a97ae477eb049a299386900bf312
+      objectReference: {fileID: 0}
+    - target: {fileID: 6005682300399170369, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
+      propertyPath: tutorialStages_StageTutorial.Array.data[37].dialogue.m_TableReference.m_TableCollectionName
+      value: GUID:72f3a97ae477eb049a299386900bf312
+      objectReference: {fileID: 0}
+    - target: {fileID: 6005682300399170369, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
+      propertyPath: tutorialStages_StageTutorial.Array.data[38].dialogue.m_TableReference.m_TableCollectionName
+      value: GUID:72f3a97ae477eb049a299386900bf312
+      objectReference: {fileID: 0}
+    - target: {fileID: 6005682300399170369, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
+      propertyPath: tutorialStages_StageTutorial.Array.data[39].dialogue.m_TableReference.m_TableCollectionName
+      value: GUID:72f3a97ae477eb049a299386900bf312
+      objectReference: {fileID: 0}
+    - target: {fileID: 6005682300399170369, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
+      propertyPath: tutorialStages_StageTutorial.Array.data[40].dialogue.m_TableReference.m_TableCollectionName
+      value: GUID:72f3a97ae477eb049a299386900bf312
+      objectReference: {fileID: 0}
+    - target: {fileID: 6005682300399170369, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
+      propertyPath: tutorialStages_StageTutorial.Array.data[41].dialogue.m_TableReference.m_TableCollectionName
+      value: GUID:72f3a97ae477eb049a299386900bf312
+      objectReference: {fileID: 0}
+    - target: {fileID: 6005682300399170369, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
+      propertyPath: tutorialStages_StageTutorial.Array.data[42].dialogue.m_TableReference.m_TableCollectionName
+      value: GUID:72f3a97ae477eb049a299386900bf312
+      objectReference: {fileID: 0}
+    - target: {fileID: 6005682300399170369, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
+      propertyPath: tutorialStages_StageTutorial.Array.data[43].dialogue.m_TableReference.m_TableCollectionName
+      value: GUID:72f3a97ae477eb049a299386900bf312
+      objectReference: {fileID: 0}
+    - target: {fileID: 6005682300399170369, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
+      propertyPath: tutorialStages_StageTutorial.Array.data[44].dialogue.m_TableReference.m_TableCollectionName
+      value: GUID:72f3a97ae477eb049a299386900bf312
+      objectReference: {fileID: 0}
+    - target: {fileID: 6005682300399170369, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
+      propertyPath: tutorialStages_StageTutorial.Array.data[45].dialogue.m_TableReference.m_TableCollectionName
+      value: GUID:72f3a97ae477eb049a299386900bf312
+      objectReference: {fileID: 0}
+    - target: {fileID: 6005682300399170369, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
+      propertyPath: tutorialStages_StageTutorial.Array.data[46].dialogue.m_TableReference.m_TableCollectionName
+      value: GUID:72f3a97ae477eb049a299386900bf312
+      objectReference: {fileID: 0}
+    - target: {fileID: 6005682300399170369, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
+      propertyPath: tutorialStages_StageTutorial.Array.data[47].dialogue.m_TableReference.m_TableCollectionName
+      value: GUID:72f3a97ae477eb049a299386900bf312
+      objectReference: {fileID: 0}
+    - target: {fileID: 6005682300399170369, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
+      propertyPath: tutorialStages_StageTutorial.Array.data[48].dialogue.m_TableReference.m_TableCollectionName
+      value: GUID:72f3a97ae477eb049a299386900bf312
+      objectReference: {fileID: 0}
+    - target: {fileID: 6005682300399170369, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
+      propertyPath: tutorialStages_StageTutorial.Array.data[49].dialogue.m_TableReference.m_TableCollectionName
+      value: GUID:72f3a97ae477eb049a299386900bf312
+      objectReference: {fileID: 0}
+    - target: {fileID: 6005682300399170369, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
+      propertyPath: tutorialStages_StageTutorial.Array.data[50].dialogue.m_TableReference.m_TableCollectionName
+      value: GUID:72f3a97ae477eb049a299386900bf312
+      objectReference: {fileID: 0}
+    - target: {fileID: 6005682300399170369, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
+      propertyPath: tutorialStages_StageTutorial.Array.data[51].dialogue.m_TableReference.m_TableCollectionName
+      value: GUID:72f3a97ae477eb049a299386900bf312
+      objectReference: {fileID: 0}
+    - target: {fileID: 6005682300399170369, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
+      propertyPath: tutorialStages_StageTutorial.Array.data[52].dialogue.m_TableReference.m_TableCollectionName
+      value: GUID:72f3a97ae477eb049a299386900bf312
+      objectReference: {fileID: 0}
+    - target: {fileID: 6005682300399170369, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
+      propertyPath: tutorialStages_StageTutorial.Array.data[53].dialogue.m_TableReference.m_TableCollectionName
+      value: GUID:72f3a97ae477eb049a299386900bf312
+      objectReference: {fileID: 0}
+    - target: {fileID: 6005682300399170369, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
+      propertyPath: tutorialStages_StageTutorial.Array.data[54].dialogue.m_TableReference.m_TableCollectionName
+      value: GUID:72f3a97ae477eb049a299386900bf312
       objectReference: {fileID: 0}
     - target: {fileID: 7618967074502631834, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
       propertyPath: barsManager
