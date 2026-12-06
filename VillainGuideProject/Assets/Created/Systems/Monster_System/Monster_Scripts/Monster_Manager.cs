@@ -55,7 +55,12 @@ public sealed class MonsterManager : MonoBehaviour
 
         selectedQuest = quest;
         roomProfile = null;
-        selectedIndex = Mathf.Max(0, availableMonsters.IndexOf(quest.AssignedMonster));
+        selectedIndex = availableMonsters.IndexOf(quest.AssignedMonster);
+        if (selectedIndex < 0)
+        {
+            QuestManager quests = Main_Referencer.Instance.manager.questManager;
+            selectedIndex = Mathf.Max(0, availableMonsters.FindIndex(monster => !quests.IsMonsterOnMission(monster)));
+        }
         VisualReferencer visual = Main_Referencer.Instance.visual;
         visual.previousButton_MonsterSelection.gameObject.SetActive(true);
         visual.nextButton_MonsterSelection.gameObject.SetActive(true);
@@ -166,8 +171,7 @@ public sealed class MonsterManager : MonoBehaviour
         foreach (MonsterReferencer.Monsters monster in references.monster.monsters)
         {
             if (monster != null && monster.IsAvailable(references.value.currentDay_HourValues) &&
-                monster.monstersProfile.canBeSentOnMissions &&
-                !references.manager.questManager.IsMonsterInProgress(monster))
+                monster.monstersProfile.canBeSentOnMissions)
                 availableMonsters.Add(monster);
         }
     }
@@ -319,8 +323,12 @@ public sealed class MonsterManager : MonoBehaviour
         visual.nextButton_MonsterSelection.interactable = canNavigate;
         visual.monsterImage_MonsterSelection.sprite = profile.bigImage;
         UpdateDisplayedHistory(profile.monsterDescription);
-        visual.specialAbilityText_MonsterSelection.text = profile.mainPower.ToString();
-        visual.levelText_MonsterSelection.text = $"Level: {monster.monsterLevel}";
+        visual.specialAbilityText_MonsterSelection.StringReference =
+            new LocalizedString("Ui", $"MonsterPower{profile.mainPower}_Ui");
+        visual.specialAbilityText_MonsterSelection.RefreshString();
+        visual.levelText_MonsterSelection.StringReference.Arguments =
+            new object[] { monster.monsterLevel };
+        visual.levelText_MonsterSelection.RefreshString();
         visual.levelSlider_MonsterSelection.SetValueWithoutNotify((float)monster.monsterLevel / MonsterReferencer.MaxMonsterLevel);
         visual.happinessSlider_MonsterSelection.SetValueWithoutNotify(monster.happiness);
 

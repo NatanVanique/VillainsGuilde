@@ -28,6 +28,7 @@ public sealed class QuestManager : MonoBehaviour
         public MonsterReferencer.Monsters monster;
         public bool accepted;
         public float deadline;
+        public MissionProgressEntry progressEntry;
     }
 
     public void StartResponseTimer(QuestMail_Info mail)
@@ -114,9 +115,15 @@ public sealed class QuestManager : MonoBehaviour
         var mission = new TimedMission { quest = quest, monster = monster, accepted = accepted,
             deadline = GameplayPause.TimeSeconds + remaining };
         timedMissions.Add(mission);
-        if (accepted)
-            Main_Referencer.Instance.manager.monsterManager.RefreshRoster();
         StartCoroutine(CompleteMissionAfterDelay(mission));
+        if (accepted)
+        {
+            ManagerReferencer managers = Main_Referencer.Instance.manager;
+            if (managers.missionProgressManager != null)
+                mission.progressEntry = managers.missionProgressManager.TrackMission(quest, mission.deadline);
+
+            managers.monsterManager.RefreshRoster();
+        }
     }
 
     private IEnumerator CompleteMissionAfterDelay(TimedMission mission)
@@ -129,6 +136,8 @@ public sealed class QuestManager : MonoBehaviour
         bool succeeded = mission.accepted && MeetsQuestRequirements(mission.quest, mission.monster);
         if (mission.accepted)
         {
+            if (mission.progressEntry != null)
+                mission.progressEntry.Complete();
             monstersOnTimedMissions.Remove(mission.monster);
             managers.monsterManager.RefreshRoster();
             managers.monsterManager.RefreshMissionAvailability();

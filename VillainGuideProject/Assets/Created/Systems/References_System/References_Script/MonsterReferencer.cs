@@ -34,6 +34,7 @@ public class MonsterReferencer : MonoBehaviour
         [Group("Progression")]
         public bool contracted = false;
 
+        [Group("Progression")] public int contractedDay;
         [Group("Progression")] public int vacationReturnDay;
 
         public bool IsAvailable(int day) => contracted && monstersProfile != null && day >= vacationReturnDay;
