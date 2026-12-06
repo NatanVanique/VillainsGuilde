@@ -28,6 +28,9 @@ public sealed class ContractManager : MonoBehaviour
     private float lastContainerHeight = -1f;
     private int lastLaidOutCardCount = -1;
 
+    internal Button TutorialRewardInfoButton => cards.Count > 0 ? cards[0].InfoButton : null;
+    internal GameObject TutorialRewardCardBackground => cards.Count > 0 ? cards[0].Background : null;
+
     private void Start()
     {
         visual = Main_Referencer.Instance.visual;

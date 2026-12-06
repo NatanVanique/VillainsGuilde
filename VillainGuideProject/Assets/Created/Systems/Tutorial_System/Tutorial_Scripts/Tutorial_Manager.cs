@@ -11,6 +11,8 @@ public sealed class TutorialManager : MonoBehaviour
     private const long MissionDetailsTutorialEntryId = 1808344702993L;
     private const long SelectHeroTutorialEntryId = 1808344703000L;
     private const long AcceptMissionTutorialEntryId = 4693803556866L;
+    private const long AssistantRewardTutorialEntryId = 947097515745280L;
+    private const long AssistantDetailsTutorialEntryId = 947097515745281L;
 
     private readonly struct FocusOutlineRect
     {
@@ -164,8 +166,22 @@ public sealed class TutorialManager : MonoBehaviour
 
         JournalManager journalManager = Main_Referencer.Instance.manager.journalManager;
         bool journalOpen = journalManager != null && journalManager.IsOpen;
+        BillManager billManager = Main_Referencer.Instance.manager.billManager;
+        bool billOpen = billManager != null && billManager.IsOpen;
         TutorialReferer.TutorialStage currentStage =
             tutorial.tutorialStages_StageTutorial[tutorial.curStage_StageTutorial - 1];
+
+        if (IsWaitForBillEvent(currentStage.Event))
+        {
+            Time.timeScale = timeScaleBeforeTutorial > 0f ? timeScaleBeforeTutorial : 1f;
+            if (billOpen)
+            {
+                AdvanceStage();
+                Time.timeScale = 0f;
+            }
+            return;
+        }
+
         if (IsWaitJournalEvent(currentStage.Event))
         {
             Time.timeScale = timeScaleBeforeTutorial > 0f ? timeScaleBeforeTutorial : 1f;
@@ -390,6 +406,26 @@ public sealed class TutorialManager : MonoBehaviour
             stage.NotSkip = true;
             tutorial.tutorialStages_StageTutorial[tutorial.curStage_StageTutorial - 1] = stage;
         }
+        else if (IsWaitForBillEvent(stage.Event))
+        {
+            stage.FocusObject = null;
+            stage.IsInteractable = false;
+            stage.NotSkip = true;
+            tutorial.tutorialStages_StageTutorial[tutorial.curStage_StageTutorial - 1] = stage;
+        }
+        else if (stage.dialogue != null &&
+                 stage.dialogue.TableEntryReference.KeyId == AssistantRewardTutorialEntryId)
+        {
+            stage.FocusObject = Main_Referencer.Instance.manager.contractManager.TutorialRewardCardBackground;
+            tutorial.tutorialStages_StageTutorial[tutorial.curStage_StageTutorial - 1] = stage;
+        }
+        else if (stage.dialogue != null &&
+                 stage.dialogue.TableEntryReference.KeyId == AssistantDetailsTutorialEntryId)
+        {
+            Button rewardInfoButton = Main_Referencer.Instance.manager.contractManager.TutorialRewardInfoButton;
+            stage.FocusObject = rewardInfoButton != null ? rewardInfoButton.gameObject : null;
+            tutorial.tutorialStages_StageTutorial[tutorial.curStage_StageTutorial - 1] = stage;
+        }
 
         EndStageEvent();
         ExecuteStageEvent(stage.Event);
@@ -398,6 +434,8 @@ public sealed class TutorialManager : MonoBehaviour
         UpdateFocusObject(stage.FocusObject);
         UpdateCharacters();
         UpdateDialogue();
+        if (IsReturnHeroEvent(stage.Event))
+            ReturnTutorialHeroInScene();
         GameSaveSystem.RequestAutosave();
     }
 
@@ -415,7 +453,13 @@ public sealed class TutorialManager : MonoBehaviour
         if (string.IsNullOrEmpty(eventId))
             return;
 
-        if (IsWaitDoneEvent(eventId) || IsWaitJournalEvent(eventId))
+        if (IsWaitDoneEvent(eventId) || IsWaitJournalEvent(eventId) || IsWaitForBillEvent(eventId))
+        {
+            activeStageEventId = eventId;
+            return;
+        }
+
+        if (IsReturnHeroEvent(eventId))
         {
             activeStageEventId = eventId;
             return;
@@ -508,6 +552,26 @@ public sealed class TutorialManager : MonoBehaviour
 
     private static bool IsWaitJournalEvent(string eventId) =>
         string.Equals(eventId, "WaitJournal", System.StringComparison.OrdinalIgnoreCase);
+
+    private static bool IsWaitForBillEvent(string eventId) =>
+        string.Equals(eventId, "waitForBill", System.StringComparison.OrdinalIgnoreCase);
+
+    private static bool IsReturnHeroEvent(string eventId) =>
+        string.Equals(eventId?.Replace(" ", string.Empty), "returnhero", System.StringComparison.OrdinalIgnoreCase);
+
+    private void ReturnTutorialHeroInScene()
+    {
+        TutorialReferer.TutorialStage stage = tutorial.tutorialStages_StageTutorial[tutorial.curStage_StageTutorial - 1];
+        if (stage.IsPopUp)
+            return;
+
+        int speakingTalkerIndex = System.Array.FindIndex(
+            tutorial.Talkers,
+            talker => talker.Name == stage.Talker
+        );
+        if (speakingTalkerIndex >= 0 && tutorial.Talkers[speakingTalkerIndex].Person_Scene != null)
+            tutorial.Talkers[speakingTalkerIndex].Person_Scene.SetActive(true);
+    }
 
     private void EndStageEvent()
     {
@@ -640,12 +704,15 @@ public sealed class TutorialManager : MonoBehaviour
         bool isRecruitMissionWaitStage = IsWaitDoneEvent(stage.Event) &&
                                          tutorialRecruitQuestMail != null &&
                                          focusObject == tutorialRecruitQuestMail.FocusBackground;
+        bool isAssistantRewardCardBackground = stage.dialogue != null &&
+            stage.dialogue.TableEntryReference.KeyId == AssistantRewardTutorialEntryId;
         Graphic targetGraphic = focusObject.GetComponent<Graphic>();
-        bool rectangularFocus = focusObject.name == "Outline_Image" ||
+        bool rectangularFocus = isAssistantRewardCardBackground ||
+                                focusObject.name == "Outline_Image" ||
                                 targetGraphic is Image targetImage && targetImage.sprite == null;
         if (rectangularFocus)
             CreateFocusRectOutline(focusObject.transform as RectTransform, startColor, pulseColor, halfCycleDuration,
-                hideTargetGraphic: !isRecruitMissionWaitStage);
+                hideTargetGraphic: !isRecruitMissionWaitStage && !isAssistantRewardCardBackground);
         else
         {
         foreach (Image image in focusObject.GetComponentsInChildren<Image>(true))
@@ -1059,14 +1126,14 @@ public sealed class TutorialManager : MonoBehaviour
         if (stage.IsPopUp)
         {
             GameObject sceneCanvas = tutorial.scene_canvasTutorial;
-            sceneCanvas.SetActive(visual.skipTutorialButton.gameObject.activeSelf);
-            sceneTutorialCanvasGroup.blocksRaycasts = false;
-            skipTutorialButtonCanvasGroup.ignoreParentGroups = true;
             if (sceneCanvas.activeSelf)
             {
                 sceneCanvas.transform.DOKill();
                 sceneCanvas.transform.localScale = Vector3.one;
             }
+            sceneCanvas.SetActive(false);
+            sceneTutorialCanvasGroup.blocksRaycasts = false;
+            skipTutorialButtonCanvasGroup.ignoreParentGroups = true;
         }
         else
         {
@@ -1108,6 +1175,8 @@ public sealed class TutorialManager : MonoBehaviour
             bool isSpeaking = i == talkerIndex;
             if (talker.Person_Scene != null)
                 talker.Person_Scene.SetActive(!stage.IsPopUp);
+            if (isSpeaking && stage.IsPopUp && talker.Person_Popup != null)
+                talker.Person_Popup.SetActive(true);
             if (talker.Chat_Scene != null)
                 talker.Chat_Scene.SetActive(isSpeaking && !stage.IsPopUp && !tutorialIntroRunning);
             if (talker.Chat_PopUp != null)

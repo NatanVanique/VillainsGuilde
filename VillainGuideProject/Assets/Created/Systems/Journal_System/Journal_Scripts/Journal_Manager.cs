@@ -417,10 +417,12 @@ public sealed class JournalManager : MonoBehaviour
         Transform buttonTransform = visual.tabButton_Journal.transform;
         buttonTransform.DOKill();
 
-        DoTweenEffects_Commands.DoTweenSpin(buttonTransform, 0.3f, -180);
-
         ValuesReferencer values = Main_Referencer.Instance.value;
-        visual.tabText_Journal.StringReference = values.NewsTabText_JournalValues;
+        visual.tabText_Journal.StringReference = new UnityEngine.Localization.LocalizedString(
+            "Journal",
+            "ClickClose__Journal"
+        );
+        visual.tabText_Journal.RefreshString();
         visual.titleText_Journal.StringReference = values.RewardsText_JournalValues;
 
         visual.routeNewContainer_Journal.SetActive(false);

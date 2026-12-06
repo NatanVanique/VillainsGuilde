@@ -11,6 +11,7 @@ public sealed class ContractMonsterCard : MonoBehaviour, IPointerEnterHandler, I
 {
     [SerializeField] private TMP_Text monsterName;
     [SerializeField] private UnityEngine.UI.Image portrait;
+    [SerializeField] private UnityEngine.UI.Image background;
     [SerializeField] private UnityEngine.UI.Button infoButton;
 
     private LocalizedString localizedName;
@@ -20,6 +21,7 @@ public sealed class ContractMonsterCard : MonoBehaviour, IPointerEnterHandler, I
     private Action onSelected;
 
     internal UnityEngine.UI.Button InfoButton => infoButton;
+    internal GameObject Background => background != null ? background.gameObject : null;
 
     private void Awake()
     {
