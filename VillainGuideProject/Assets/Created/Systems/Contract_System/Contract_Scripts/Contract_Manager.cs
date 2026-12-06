@@ -317,6 +317,7 @@ public sealed class ContractManager : MonoBehaviour
             return;
         }
         monster.contracted = true;
+        monster.contractedDay = Main_Referencer.Instance.value.currentDay_HourValues;
         monster.happiness = 1f;
         pendingRewards.Dequeue();
         ManagerReferencer managers = Main_Referencer.Instance.manager;

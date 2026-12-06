@@ -108,8 +108,14 @@ public sealed class TutorialManager : MonoBehaviour
 
             foreach (GameObject chat in new[] { talker.Chat_Scene, talker.Chat_PopUp })
             {
-                if (chat != null && chat.transform is RectTransform rectTransform)
+                if (chat == null)
+                    continue;
+
+                if (chat.transform is RectTransform rectTransform)
                     originalChatPositions.TryAdd(rectTransform, rectTransform.anchoredPosition);
+
+                foreach (Graphic graphic in chat.GetComponentsInChildren<Graphic>(true))
+                    graphic.raycastTarget = false;
             }
         }
 

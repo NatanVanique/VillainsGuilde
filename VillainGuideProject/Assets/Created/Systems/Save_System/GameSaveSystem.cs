@@ -26,27 +26,32 @@ public sealed class GameSaveSystem : MonoBehaviour
     public static bool HasSave => LocalSaveFile.TryLoad(out _, out _);
     public static bool HasExistingSave => LocalSaveFile.Exists;
     internal static bool CanSkipTutorial { get; private set; }
+    internal static bool SkipTutorialAfterStory { get; private set; }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void ResetSession()
     {
         active = null;
         CanSkipTutorial = false;
+        SkipTutorialAfterStory = false;
         pendingLoad = null;
         newGame = false;
         recoveredBackup = false;
     }
 
-    public static void StartNewGame() => StartNewGame(false);
+    public static void StartNewGame() => StartNewGame(useTransition: false, skipTutorial: false);
+
+    internal static void StartNewGameAfterDefeat() => StartNewGame(useTransition: false, skipTutorial: true);
 
     internal static void StartNewGameFromMenu()
     {
         if (!TransitionManager.Instance.IsTransitioning)
-            StartNewGame(true);
+            StartNewGame(useTransition: true, skipTutorial: false);
     }
 
-    private static void StartNewGame(bool useTransition)
+    private static void StartNewGame(bool useTransition, bool skipTutorial)
     {
+        SkipTutorialAfterStory = skipTutorial;
         pendingLoad = null;
         newGame = true;
         recoveredBackup = false;
@@ -61,6 +66,7 @@ public sealed class GameSaveSystem : MonoBehaviour
         if (!LocalSaveFile.TryLoad(out pendingLoad, out recoveredBackup))
             return;
 
+        SkipTutorialAfterStory = false;
         newGame = false;
         OpenGameScene(true);
     }

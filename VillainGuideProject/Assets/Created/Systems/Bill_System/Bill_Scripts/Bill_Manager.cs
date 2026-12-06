@@ -93,7 +93,7 @@ public sealed class BillManager : MonoBehaviour
         long employeeCharge = 0;
         foreach (var monster in references.monster.monsters)
         {
-            if (monster?.monstersProfile == null || !monster.contracted)
+            if (monster?.monstersProfile == null || !monster.contracted || monster.contractedDay >= day)
                 continue;
 
             CreateMonster_Data profile = monster.monstersProfile;

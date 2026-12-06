@@ -43,7 +43,7 @@ public sealed class Life_Manager : MonoBehaviour
     private void Start()
     {
         Visual.defeatMenuButton.onClick.AddListener(ReturnToMenu);
-        Visual.defeatNewGameButton.onClick.AddListener(GameSaveSystem.StartNewGame);
+        Visual.defeatNewGameButton.onClick.AddListener(GameSaveSystem.StartNewGameAfterDefeat);
 
         failedPanel = (RectTransform)Visual.failedContainer.transform;
         failedPanelPosition = failedPanel.anchoredPosition;
