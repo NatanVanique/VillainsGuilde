@@ -1,9 +1,10 @@
+
 using System;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
-using UnityEngine.Localization.Components;
 using UnityEngine.Localization;
+using UnityEngine.Localization.Components;
 using UnityEngine.UI;
 using UnityEngine.ResourceManagement.AsyncOperations;
 using DG.Tweening;
@@ -19,13 +20,13 @@ public class QuestMail_Info : MonoBehaviour
     [SerializeField] private float mailInfoHeight = 1170f;
 
     [SerializeField] private LocalizeStringEvent mailName;
-    [SerializeField] Button infoButton;
-    [SerializeField] Button monstersButton;
+    [SerializeField] private Button infoButton;
+    [SerializeField] private Button monstersButton;
     [SerializeField] private Button acceptButton;
     [SerializeField] private Button declineButton;
     [SerializeField] private Image timerBar;
     [SerializeField] private Gradient timerBarGradient;
-    [SerializeField] private TMP_Text successChanceText;
+    [SerializeField] private LocalizeStringEvent successChanceText;
     [SerializeField] private RewardIcon_Element rewardPrefab;
     [SerializeField] private Requirement_Element requirementPrefab;
 
@@ -36,11 +37,14 @@ public class QuestMail_Info : MonoBehaviour
     private bool resolved;
     private bool viewingInfo;
     private float responseDeadline;
+
     private (Sprite sprite, Color color, bool preserveAspect) unassignedMonsterIcon;
+
     private readonly HashSet<MonsterReferencer.Monsters> goodDiscoveries = new();
     private readonly HashSet<MonsterReferencer.Monsters> badDiscoveries = new();
 
     public MonsterReferencer.Monsters AssignedMonster { get; private set; }
+
     internal Button InfoButton => infoButton;
     internal Button MonstersButton => monstersButton;
     internal Button AcceptButton => acceptButton;
@@ -51,6 +55,7 @@ public class QuestMail_Info : MonoBehaviour
     {
         if (resolved || questData == null)
             return null;
+
         return new QuestSaveData.Mail
         {
             questId = questData.SaveId,
@@ -68,9 +73,13 @@ public class QuestMail_Info : MonoBehaviour
         monstersButton.gameObject.SetActive(active);
     }
 
-    internal void RestoreProgress(CreateQuest_Data data, MonsterReferencer.Monsters assigned, QuestSaveData.Mail record)
+    internal void RestoreProgress(
+        CreateQuest_Data data,
+        MonsterReferencer.Monsters assigned,
+        QuestSaveData.Mail record)
     {
         Initialize(data, assigned, record.remaining);
+
         if (!resolved && record.infoOpen)
             OpenInfo(animate: false);
     }
@@ -80,24 +89,38 @@ public class QuestMail_Info : MonoBehaviour
         Initialize(data, null, data.timeToAcceptSeconds);
     }
 
-    private void Initialize(CreateQuest_Data data, MonsterReferencer.Monsters assigned, float remaining)
+    private void Initialize(
+        CreateQuest_Data data,
+        MonsterReferencer.Monsters assigned,
+        float remaining)
     {
         infoButton.onClick.AddListener(openInfo);
         monstersButton.onClick.AddListener(openMonsters);
         acceptButton.onClick.AddListener(AcceptQuest);
         declineButton.onClick.AddListener(DeclineQuest);
+
         acceptButton.interactable = false;
+
         Image icon = monstersButton.image;
-        unassignedMonsterIcon = (icon.sprite, icon.color, icon.preserveAspect);
-        
+
+        unassignedMonsterIcon = (
+            icon.sprite,
+            icon.color,
+            icon.preserveAspect);
+
         questData = data;
         questName = questData.questName;
         questDescription = questData.questDescription;
+
         ApplyMailPalette();
+
         mailName.StringReference = questData.questName;
         mailName.RefreshString();
+
         AssignMonster(assigned);
+
         responseDeadline = GameplayPause.TimeSeconds + remaining;
+
         Main_Referencer.Instance.manager.questManager.StartResponseTimer(this);
     }
 
@@ -107,8 +130,11 @@ public class QuestMail_Info : MonoBehaviour
             return;
 
         VisualReferencer visual = Main_Referencer.Instance.visual;
-        Image background = Array.Find(GetComponentsInChildren<Image>(true),
+
+        Image background = Array.Find(
+            GetComponentsInChildren<Image>(true),
             image => image.gameObject.name == "MensageBg_Image");
+
         if (background != null)
             background.color = visual.routeQuestMailBackgroundColor;
 
@@ -128,26 +154,33 @@ public class QuestMail_Info : MonoBehaviour
     private static bool ColorsMatch(Color left, Color right)
     {
         const float tolerance = 0.02f;
+
         return Mathf.Abs(left.r - right.r) <= tolerance &&
-            Mathf.Abs(left.g - right.g) <= tolerance &&
-            Mathf.Abs(left.b - right.b) <= tolerance &&
-            Mathf.Abs(left.a - right.a) <= tolerance;
+               Mathf.Abs(left.g - right.g) <= tolerance &&
+               Mathf.Abs(left.b - right.b) <= tolerance &&
+               Mathf.Abs(left.a - right.a) <= tolerance;
     }
 
     internal bool UpdateResponseTimer()
     {
         if (resolved)
-        {
             return false;
-        }
 
         if (GameplayPause.IsPaused)
             return true;
 
         float remaining = responseDeadline - GameplayPause.TimeSeconds;
-        float fraction = remaining > 0f ? Mathf.Clamp01(remaining / questData.timeToAcceptSeconds) : 0f;
+
+        float fraction = remaining > 0f
+            ? Mathf.Clamp01(remaining / questData.timeToAcceptSeconds)
+            : 0f;
+
         RectTransform barTransform = timerBar.rectTransform;
-        barTransform.anchorMax = new Vector2(fraction, barTransform.anchorMax.y);
+
+        barTransform.anchorMax = new Vector2(
+            fraction,
+            barTransform.anchorMax.y);
+
         timerBar.color = timerBarGradient.Evaluate(1f - fraction);
 
         if (remaining <= 0f)
@@ -164,56 +197,88 @@ public class QuestMail_Info : MonoBehaviour
     private void OpenInfo(bool animate)
     {
         viewingInfo = true;
+
         Main_Referencer references = Main_Referencer.Instance;
+
         references.manager.questManager.OpenQuestInfo = this;
         references.visual.returnInfoButton.onClick.AddListener(closeInfo);
+
         SetInfoState(isInfoOpen: true, animate);
+
         PopulateRequirementsAndRewards();
         RefreshMissionInfo();
         RefreshDiscoveredResults();
-        Main_Referencer.Instance.manager.questManager.SetInfoScreenPaused(this, paused: true);
+
+        Main_Referencer.Instance.manager.questManager.SetInfoScreenPaused(
+            this,
+            paused: true);
     }
 
     internal void PopulateRequirementsAndRewards()
     {
         VisualReferencer visual = Main_Referencer.Instance.visual;
+
         Transform requirementContent = visual.requirementsContent;
         Transform rewardContent = visual.rewardsIconsContent;
+
         ClearContent(requirementContent);
         ClearContent(rewardContent);
 
         if (questData.timeToDoneSeconds > 0f)
         {
             int totalSeconds = Mathf.CeilToInt(questData.timeToDoneSeconds);
+
             string time = $"{totalSeconds / 60:00}:{totalSeconds % 60:00}";
-            Requirement_Element requirement = Instantiate(requirementPrefab, requirementContent);
-            requirement.SetRequirement(Requirement_Element.RequirementType.TimeToDone, time);
+
+            Requirement_Element requirement = Instantiate(
+                requirementPrefab,
+                requirementContent);
+
+            requirement.SetRequirement(
+                Requirement_Element.RequirementType.TimeToDone,
+                time);
         }
 
         if (questData.haspopularityXpReward)
         {
-            AddReward(rewardContent, RewardIcon_Element.RewardType.ReputationXp, questData.popularityXpEarned.ToString());
+            AddReward(
+                rewardContent,
+                RewardIcon_Element.RewardType.ReputationXp,
+                questData.popularityXpEarned.ToString());
         }
 
         if (questData.hasCharacterXpReward)
         {
-            AddReward(rewardContent, RewardIcon_Element.RewardType.CharacterXp, questData.characterXpEarned.ToString());
+            AddReward(
+                rewardContent,
+                RewardIcon_Element.RewardType.CharacterXp,
+                questData.characterXpEarned.ToString());
         }
 
         if (questData.hasCoinsReward)
         {
-            AddReward(rewardContent, RewardIcon_Element.RewardType.Coins, questData.coinsEarned.ToString());
+            AddReward(
+                rewardContent,
+                RewardIcon_Element.RewardType.Coins,
+                questData.coinsEarned.ToString());
         }
 
         if (ContractManager.GetAvailableCandidates(questData).Count > 0)
         {
-            AddReward(rewardContent, RewardIcon_Element.RewardType.Character, "1");
+            AddReward(
+                rewardContent,
+                RewardIcon_Element.RewardType.Character,
+                "1");
         }
 
-        LayoutRebuilder.ForceRebuildLayoutImmediate((RectTransform)rewardContent);
+        LayoutRebuilder.ForceRebuildLayoutImmediate(
+            (RectTransform)rewardContent);
     }
 
-    private void AddReward(Transform content, RewardIcon_Element.RewardType type, string text)
+    private void AddReward(
+        Transform content,
+        RewardIcon_Element.RewardType type,
+        string text)
     {
         RewardIcon_Element reward = Instantiate(rewardPrefab, content);
         reward.SetReward(type, text);
@@ -224,6 +289,7 @@ public class QuestMail_Info : MonoBehaviour
         for (int i = content.childCount - 1; i >= 0; i--)
         {
             GameObject item = content.GetChild(i).gameObject;
+
             item.SetActive(false);
             Destroy(item);
         }
@@ -232,101 +298,171 @@ public class QuestMail_Info : MonoBehaviour
     private void RefreshMissionInfo()
     {
         VisualReferencer visual = Main_Referencer.Instance.visual;
+
         int requestId = ++infoRequestId;
-        AsyncOperationHandle<string> titleOperation = questName.GetLocalizedStringAsync();
-        AsyncOperationHandle<string> descriptionOperation = questDescription.GetLocalizedStringAsync();
+
+        AsyncOperationHandle<string> titleOperation =
+            questName.GetLocalizedStringAsync();
+
+        AsyncOperationHandle<string> descriptionOperation =
+            questDescription.GetLocalizedStringAsync();
 
         titleOperation.Completed += operation =>
         {
             if (requestId == infoRequestId)
-            {
                 visual.missionTitleText.text = operation.Result;
-            }
         };
 
         descriptionOperation.Completed += operation =>
         {
             if (requestId == infoRequestId)
-            {
                 visual.missionDescriptionText.text = operation.Result;
-            }
         };
     }
 
     public void closeInfo()
     {
         viewingInfo = false;
-        Main_Referencer.Instance.manager.questManager.SetInfoScreenPaused(this, paused: false);
-        Main_Referencer.Instance.visual.returnInfoButton.onClick.RemoveListener(closeInfo);
+
+        Main_Referencer.Instance.manager.questManager.SetInfoScreenPaused(
+            this,
+            paused: false);
+
+        Main_Referencer.Instance.visual.returnInfoButton.onClick.RemoveListener(
+            closeInfo);
+
         infoRequestId++;
+
         SetInfoState(isInfoOpen: false);
     }
 
     public void openMonsters()
     {
         ManagerReferencer managers = Main_Referencer.Instance.manager;
+
         if (managers.monsterManager.OpenSelection(this, deferDisplay: true))
         {
-            managers.roomManager.RestoreScreen(-1, hideNavigation: true);
+            managers.roomManager.RestoreScreen(
+                -1,
+                hideNavigation: true);
+
             managers.monsterManager.ShowSelectionAfterRoomTransition();
         }
     }
 
     public void AssignMonster(MonsterReferencer.Monsters monster)
     {
-        if (monster?.monstersProfile != null && !monster.monstersProfile.canBeSentOnMissions)
+        if (monster?.monstersProfile != null &&
+            !monster.monstersProfile.canBeSentOnMissions)
+        {
             monster = null;
+        }
 
         AssignedMonster = monster;
+
         bool hasMonster = monster != null;
+
         acceptButton.interactable = hasMonster;
+
         Image icon = monstersButton.image;
-        icon.sprite = hasMonster ? monster.monstersProfile.icon : unassignedMonsterIcon.sprite;
-        icon.color = hasMonster ? Color.white : unassignedMonsterIcon.color;
-        icon.preserveAspect = hasMonster || unassignedMonsterIcon.preserveAspect;
+
+        icon.sprite = hasMonster
+            ? monster.monstersProfile.icon
+            : unassignedMonsterIcon.sprite;
+
+        icon.color = hasMonster
+            ? Color.white
+            : unassignedMonsterIcon.color;
+
+        icon.preserveAspect = hasMonster ||
+                             unassignedMonsterIcon.preserveAspect;
+
         RefreshDiscoveredResults();
     }
 
     public void RefreshDiscoveredResults()
     {
         Main_Referencer references = Main_Referencer.Instance;
+
         JournalManager journal = references.manager.journalManager;
-        bool? result = AssignedMonster == null ? null : journal.GetLatestDiscoveredResult(questData, AssignedMonster);
-        string rating = result.HasValue ? (result.Value ? "Good" : "Bad") : "???";
-        successChanceText.text = $"Chance of success: {rating}";
+
+        bool? result = AssignedMonster == null
+            ? null
+            : journal.GetLatestDiscoveredResult(questData, AssignedMonster);
+
+        successChanceText.StringReference = new LocalizedString(
+            "Ui",
+            result switch
+            {
+                true => "VoicemailChanceGood_Ui",
+                false => "VoicemailChanceBad_Ui",
+                null => "VoicemailChanceUnknown_Ui"
+            });
+
+        successChanceText.RefreshString();
 
         if (viewingInfo)
         {
-            journal.GetDiscoveredMonsters(questData, goodDiscoveries, badDiscoveries);
-            ShowDiscoveryIcons(references.visual.goodDiscoveriesContent, goodDiscoveries);
-            ShowDiscoveryIcons(references.visual.badDiscoveriesContent, badDiscoveries);
+            journal.GetDiscoveredMonsters(
+                questData,
+                goodDiscoveries,
+                badDiscoveries);
+
+            ShowDiscoveryIcons(
+                references.visual.goodDiscoveriesContent,
+                goodDiscoveries);
+
+            ShowDiscoveryIcons(
+                references.visual.badDiscoveriesContent,
+                badDiscoveries);
         }
     }
 
-    private void ShowDiscoveryIcons(RectTransform content, HashSet<MonsterReferencer.Monsters> discoveries)
+    private void ShowDiscoveryIcons(
+        RectTransform content,
+        HashSet<MonsterReferencer.Monsters> discoveries)
     {
         ClearContent(content);
-        if (discoveries.Count == 0)
-        {
-            return;
-        }
 
-        float slotWidth = Mathf.Min(content.rect.width / discoveries.Count, content.rect.height);
+        if (discoveries.Count == 0)
+            return;
+
+        float slotWidth = Mathf.Min(
+            content.rect.width / discoveries.Count,
+            content.rect.height);
+
         float iconSize = slotWidth * 0.9f;
+
         int index = 0;
+
         foreach (MonsterReferencer.Monsters monster in discoveries)
         {
-            var iconObject = new GameObject(monster.monstersProfile.name, typeof(RectTransform), typeof(Image));
+            var iconObject = new GameObject(
+                monster.monstersProfile.name,
+                typeof(RectTransform),
+                typeof(Image));
+
             var iconTransform = (RectTransform)iconObject.transform;
+
             iconTransform.SetParent(content, false);
-            iconTransform.anchorMin = iconTransform.anchorMax = new Vector2(0f, 0.5f);
-            iconTransform.sizeDelta = new Vector2(iconSize, iconSize);
-            iconTransform.anchoredPosition = new Vector2(slotWidth * (index + 0.5f), 0f);
+
+            iconTransform.anchorMin = iconTransform.anchorMax =
+                new Vector2(0f, 0.5f);
+
+            iconTransform.sizeDelta = new Vector2(
+                iconSize,
+                iconSize);
+
+            iconTransform.anchoredPosition = new Vector2(
+                slotWidth * (index + 0.5f),
+                0f);
 
             var image = iconObject.GetComponent<Image>();
+
             image.sprite = monster.monstersProfile.icon;
             image.preserveAspect = true;
             image.raycastTarget = false;
+
             index++;
         }
     }
@@ -334,9 +470,7 @@ public class QuestMail_Info : MonoBehaviour
     private void AcceptQuest()
     {
         if (AssignedMonster != null)
-        {
             ResolveQuest(accepted: true);
-        }
     }
 
     private void DeclineQuest()
@@ -347,30 +481,39 @@ public class QuestMail_Info : MonoBehaviour
     private void ResolveQuest(bool accepted)
     {
         if (resolved)
-        {
             return;
-        }
 
         resolved = true;
+
         Main_Referencer references = Main_Referencer.Instance;
+
         if (viewingInfo)
-        {
             closeInfo();
-        }
+
         MonsterReferencer.Monsters monster = AssignedMonster;
+
         AssignedMonster = null;
+
         gameObject.SetActive(false);
         Destroy(gameObject);
-        references.manager.questManager.ResolveQuest(questData, monster, accepted && GameplayPause.TimeSeconds < responseDeadline);
+
+        references.manager.questManager.ResolveQuest(
+            questData,
+            monster,
+            accepted && GameplayPause.TimeSeconds < responseDeadline);
+
         references.manager.monsterManager.OnQuestMailResolved(this);
     }
-    
-    public void SetInfoState(bool isInfoOpen) => SetInfoState(isInfoOpen, animate: true);
+
+    public void SetInfoState(bool isInfoOpen) =>
+        SetInfoState(isInfoOpen, animate: true);
 
     private void SetInfoState(bool isInfoOpen, bool animate)
     {
         VisualReferencer visual = Main_Referencer.Instance.visual;
-        RectTransform background = visual.voiceMailBackground.rectTransform;
+
+        RectTransform background =
+            visual.voiceMailBackground.rectTransform;
 
         if (isInfoOpen)
         {
@@ -400,18 +543,31 @@ public class QuestMail_Info : MonoBehaviour
         if (animate)
         {
             DoTweenEffects_Commands.DoTweenAnchorPosYAndHeight(
-                background, targetY, targetHeight, infoTweenDuration, infoTweenEase);
+                background,
+                targetY,
+                targetHeight,
+                infoTweenDuration,
+                infoTweenEase);
         }
         else
         {
-            background.anchoredPosition = new Vector2(background.anchoredPosition.x, targetY);
-            background.sizeDelta = new Vector2(background.sizeDelta.x, targetHeight);
+            background.anchoredPosition = new Vector2(
+                background.anchoredPosition.x,
+                targetY);
+
+            background.sizeDelta = new Vector2(
+                background.sizeDelta.x,
+                targetHeight);
         }
     }
 
     private void OnDestroy()
     {
-        if (Main_Referencer.Instance != null && Main_Referencer.Instance.manager.questManager != null)
-            Main_Referencer.Instance.manager.questManager.ReleaseQuestUiPauses(this);
+        if (Main_Referencer.Instance != null &&
+            Main_Referencer.Instance.manager.questManager != null)
+        {
+            Main_Referencer.Instance.manager.questManager
+                .ReleaseQuestUiPauses(this);
+        }
     }
 }

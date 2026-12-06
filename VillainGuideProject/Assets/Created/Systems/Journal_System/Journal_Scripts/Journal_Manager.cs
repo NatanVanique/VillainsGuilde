@@ -253,7 +253,8 @@ public sealed class JournalManager : MonoBehaviour
             return;
         }
 
-        visual.dayLabel_Journal.text = $"Day {editionDay:000}";
+        visual.dayLabel_Journal.StringReference.Arguments = new object[] { editionDay };
+        visual.dayLabel_Journal.RefreshString();
         ClearRewardRows();
         ShowNewsPage(reports.Count > 0);
         RenderNews(reports, layouts);

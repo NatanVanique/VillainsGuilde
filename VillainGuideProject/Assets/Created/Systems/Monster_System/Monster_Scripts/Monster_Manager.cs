@@ -323,8 +323,12 @@ public sealed class MonsterManager : MonoBehaviour
         visual.nextButton_MonsterSelection.interactable = canNavigate;
         visual.monsterImage_MonsterSelection.sprite = profile.bigImage;
         UpdateDisplayedHistory(profile.monsterDescription);
-        visual.specialAbilityText_MonsterSelection.text = profile.mainPower.ToString();
-        visual.levelText_MonsterSelection.text = $"Level: {monster.monsterLevel}";
+        visual.specialAbilityText_MonsterSelection.StringReference =
+            new LocalizedString("Ui", $"MonsterPower{profile.mainPower}_Ui");
+        visual.specialAbilityText_MonsterSelection.RefreshString();
+        visual.levelText_MonsterSelection.StringReference.Arguments =
+            new object[] { monster.monsterLevel };
+        visual.levelText_MonsterSelection.RefreshString();
         visual.levelSlider_MonsterSelection.SetValueWithoutNotify((float)monster.monsterLevel / MonsterReferencer.MaxMonsterLevel);
         visual.happinessSlider_MonsterSelection.SetValueWithoutNotify(monster.happiness);
 

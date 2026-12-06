@@ -1,6 +1,8 @@
+
 using System;
 using TMPro;
 using UnityEngine;
+using UnityEngine.Localization.Components;
 using UnityEngine.UI;
 
 public sealed class DaycicleManager : MonoBehaviour
@@ -29,6 +31,7 @@ public sealed class DaycicleManager : MonoBehaviour
                 Main_Referencer.Instance.value.dayInMinutes_HourValues * 60f / 24f);
 
             float hourProgress = Mathf.Clamp01(curtime / secondsPerHour);
+
             return Mathf.Clamp01(
                 (Main_Referencer.Instance.value.currentHour_HourValues + hourProgress) / 24f);
         }
@@ -37,6 +40,7 @@ public sealed class DaycicleManager : MonoBehaviour
     private void Start()
     {
         CacheClockReferences();
+
         RefreshDayText(Main_Referencer.Instance.value.currentDay_HourValues);
         RefreshClock();
         RefreshClockText();
@@ -45,9 +49,11 @@ public sealed class DaycicleManager : MonoBehaviour
     private void CacheClockReferences()
     {
         VisualReferencer visual = Main_Referencer.Instance.visual;
+
         if (visual.hourClockBg_Daycicle == null)
         {
             GameObject clockBackground = GameObject.Find("HourClockBg_Image");
+
             if (clockBackground != null)
                 visual.hourClockBg_Daycicle = clockBackground.GetComponent<Image>();
         }
@@ -55,6 +61,7 @@ public sealed class DaycicleManager : MonoBehaviour
         if (visual.hourClockPointer_Daycicle == null)
         {
             GameObject clockPointer = GameObject.Find("Pointer_Image");
+
             if (clockPointer != null)
                 visual.hourClockPointer_Daycicle = clockPointer.GetComponent<RectTransform>();
         }
@@ -62,6 +69,7 @@ public sealed class DaycicleManager : MonoBehaviour
         if (visual.hourText_Daycicle == null)
         {
             GameObject hourText = GameObject.Find("Hour_Text");
+
             if (hourText != null)
                 visual.hourText_Daycicle = hourText.GetComponent<TMP_Text>();
         }
@@ -69,6 +77,7 @@ public sealed class DaycicleManager : MonoBehaviour
         if (visual.formatText_Daycicle == null)
         {
             GameObject formatText = GameObject.Find("Format_Text");
+
             if (formatText != null)
                 visual.formatText_Daycicle = formatText.GetComponent<TMP_Text>();
         }
@@ -83,7 +92,8 @@ public sealed class DaycicleManager : MonoBehaviour
             visual.hourClockBg_Daycicle.fillAmount = 1f - progress;
 
         if (visual.hourClockPointer_Daycicle != null)
-            visual.hourClockPointer_Daycicle.localRotation = Quaternion.Euler(0f, 0f, -360f * progress);
+            visual.hourClockPointer_Daycicle.localRotation =
+                Quaternion.Euler(0f, 0f, -360f * progress);
     }
 
     private void RefreshClockText()
@@ -92,10 +102,12 @@ public sealed class DaycicleManager : MonoBehaviour
         int hour = (totalMinutes / 60) % 24;
         int minute = totalMinutes % 60;
         int hour12 = hour % 12;
+
         if (hour12 == 0)
             hour12 = 12;
 
         VisualReferencer visual = Main_Referencer.Instance.visual;
+
         if (visual.hourText_Daycicle != null)
             visual.hourText_Daycicle.text = $"{hour12:00}:{minute:00}";
 
@@ -105,9 +117,10 @@ public sealed class DaycicleManager : MonoBehaviour
 
     internal void RefreshDayText(int day)
     {
-        TMP_Text dayText = Main_Referencer.Instance.visual.dayText_Daycicle;
-        if (dayText != null)
-            dayText.text = $"Day: {day}";
+        LocalizeStringEvent dayText = Main_Referencer.Instance.visual.dayText_Daycicle;
+
+        dayText.StringReference.Arguments = new object[] { day };
+        dayText.RefreshString();
     }
 
     private void Update()
@@ -131,7 +144,8 @@ public sealed class DaycicleManager : MonoBehaviour
 
         curtime += Time.deltaTime;
 
-        if (curtime >= secondsPerHour) HourAdd();
+        if (curtime >= secondsPerHour)
+            HourAdd();
     }
 
     private void HourAdd()
@@ -140,31 +154,38 @@ public sealed class DaycicleManager : MonoBehaviour
         {
             DayAdd();
         }
-        else Main_Referencer.Instance.value.currentHour_HourValues++;
+        else
+        {
+            Main_Referencer.Instance.value.currentHour_HourValues++;
+        }
+
         curtime = 0;
+
         ValuesReferencer values = Main_Referencer.Instance.value;
+
         int morningHour = values.beforeOfficeDayStartHour_TimeCalls;
+
         if (morningHour < 1 || morningHour > 23)
             morningHour = DefaultMorningHour;
 
         if (values.currentHour_HourValues == morningHour)
-        {
             BeforeOfficeDayStart?.Invoke();
-        }
 
         int billHour = Mathf.Clamp(values.billHour_TimeCalls, morningHour, 23);
+
         if (values.currentHour_HourValues == billHour)
-        {
             BillTime?.Invoke();
-        }
     }
-    
+
     private void DayAdd()
     {
         ValuesReferencer values = Main_Referencer.Instance.value;
+
         values.currentHour_HourValues = 0;
         values.currentDay_HourValues++;
+
         RefreshDayText(values.currentDay_HourValues);
+
         DayChanged?.Invoke();
         GameSaveSystem.RequestAutosave();
     }
