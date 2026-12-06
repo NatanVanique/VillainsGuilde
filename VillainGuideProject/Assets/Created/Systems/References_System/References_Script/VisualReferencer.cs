@@ -98,6 +98,11 @@ public class VisualReferencer : MonoBehaviour
     [Group("Monster Selection")] public Button sendButton_MonsterSelection;
     [Group("Monster Selection")] public TMP_Text sendButtonText_MonsterSelection;
     [Group("Monster Selection")] public Button backButton_MonsterSelection;
+    [Group("Monster Selection")] public Button infoButton_MonsterSelection;
+    [Group("Monster Selection")] public Button historyBackButton_MonsterSelection;
+    [Group("Monster Selection")] public GameObject statsContent_MonsterSelection;
+    [Group("Monster Selection")] public GameObject historyContent_MonsterSelection;
+    [Group("Monster Selection")] public TMP_Text historyText_MonsterSelection;
     
     [Group("Looking For Job")] public Canvas lookingForJobCanvas_LookingForJob;
     [Group("Looking For Job")] public GameObject contractCard_LookingForJob;
@@ -121,6 +126,8 @@ public class VisualReferencer : MonoBehaviour
     [Group("Telephone")] public GameObject openPhone;
     [Group("Telephone")] public GameObject[] closedPhoneOutlines;
     [Group("Telephone")] public GameObject openPhoneOutline;
+    [Group("Tutorial")] public Button skipTutorialButton;
+
     [Group("Telephone")] public Button phoneButton;
 
     [Group("Journal")] public GameObject journalCanvas_Journal;

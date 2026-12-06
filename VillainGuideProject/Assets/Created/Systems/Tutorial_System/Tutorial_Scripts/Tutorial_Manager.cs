@@ -1,6 +1,5 @@
 using System.Collections.Generic;
 using DG.Tweening;
-using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
@@ -72,7 +71,7 @@ public sealed class TutorialManager : MonoBehaviour
     private bool currentFocusInteractable;
     private int currentTalkerIndex = -1;
     private bool currentIsPopUp;
-    private GameObject skipTutorialCanvas;
+    private VisualReferencer visual;
     private bool tutorialActive;
     private bool tutorialIntroRunning;
     private float timeScaleBeforeTutorial;
@@ -82,6 +81,9 @@ public sealed class TutorialManager : MonoBehaviour
     private void Start()
     {
         tutorial = Main_Referencer.Instance.tutorial;
+        visual = Main_Referencer.Instance.visual;
+        visual.skipTutorialButton.onClick.AddListener(SkipTutorial);
+        visual.skipTutorialButton.gameObject.SetActive(false);
         Shader focusSilhouetteShader = Resources.Load<Shader>("TutorialFocusSilhouette");
         if (focusSilhouetteShader != null)
             focusSilhouetteMaterial = new Material(focusSilhouetteShader);
@@ -193,8 +195,6 @@ public sealed class TutorialManager : MonoBehaviour
         ManagerReferencer managers = Main_Referencer.Instance.manager;
         managers.roomManager.SetTutorialNavigationLocked(true);
         managers.questManager.TutorialPhoneLocked = true;
-        if (GameSaveSystem.CanSkipTutorial)
-            CreateSkipTutorialButton();
 
         tutorialIntroRunning = true;
         tutorial.curStage_StageTutorial = 1;
@@ -202,51 +202,9 @@ public sealed class TutorialManager : MonoBehaviour
         PlayTutorialIntro(tutorial.tutorialStages_StageTutorial[0]);
     }
 
-    private void CreateSkipTutorialButton()
-    {
-        skipTutorialCanvas = new GameObject("Skip Tutorial Canvas", typeof(RectTransform), typeof(Canvas),
-            typeof(CanvasScaler), typeof(GraphicRaycaster));
-        Canvas canvas = skipTutorialCanvas.GetComponent<Canvas>();
-        canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-        canvas.sortingOrder = 25;
-        CanvasScaler scaler = skipTutorialCanvas.GetComponent<CanvasScaler>();
-        scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-        scaler.referenceResolution = new Vector2(1920f, 1080f);
-        scaler.matchWidthOrHeight = 0.5f;
-
-        GameObject buttonObject = new("Skip Tutorial", typeof(RectTransform), typeof(Image), typeof(Button));
-        RectTransform buttonRect = buttonObject.GetComponent<RectTransform>();
-        buttonRect.SetParent(canvas.transform, false);
-        buttonRect.anchorMin = buttonRect.anchorMax = buttonRect.pivot = Vector2.one;
-        buttonRect.anchoredPosition = new Vector2(-24f, -24f);
-        buttonRect.sizeDelta = new Vector2(240f, 52f);
-        Image background = buttonObject.GetComponent<Image>();
-        background.color = new Color32(33, 27, 41, 255);
-        Button button = buttonObject.GetComponent<Button>();
-        button.targetGraphic = background;
-        button.onClick.AddListener(SkipTutorial);
-
-        GameObject labelObject = new("Label", typeof(RectTransform), typeof(TextMeshProUGUI), typeof(LocalizeStringEvent));
-        TextMeshProUGUI label = labelObject.GetComponent<TextMeshProUGUI>();
-        label.rectTransform.SetParent(buttonRect, false);
-        label.rectTransform.anchorMin = Vector2.zero;
-        label.rectTransform.anchorMax = Vector2.one;
-        label.rectTransform.offsetMin = Vector2.zero;
-        label.rectTransform.offsetMax = Vector2.zero;
-        label.fontSize = 24f;
-        label.alignment = TextAlignmentOptions.Center;
-        label.raycastTarget = false;
-        label.text = "Skip Tutorial";
-
-        LocalizeStringEvent localizedLabel = labelObject.GetComponent<LocalizeStringEvent>();
-        localizedLabel.OnUpdateString.AddListener(value => label.text = value);
-        localizedLabel.StringReference.SetReference("TutorialTalk_Table", "SkipTutorial");
-        localizedLabel.RefreshString();
-    }
-
     private void SkipTutorial()
     {
-        if (!tutorialActive || !GameSaveSystem.CanSkipTutorial || GameplayPause.IsPaused)
+        if (!tutorialActive || !visual.skipTutorialButton.gameObject.activeInHierarchy || GameplayPause.IsPaused)
             return;
 
         CompleteTutorial();
@@ -316,12 +274,7 @@ public sealed class TutorialManager : MonoBehaviour
         }
         tutorialIntroRunning = false;
         tutorialActive = false;
-        if (skipTutorialCanvas != null)
-        {
-            skipTutorialCanvas.SetActive(false);
-            Destroy(skipTutorialCanvas);
-            skipTutorialCanvas = null;
-        }
+        visual.skipTutorialButton.gameObject.SetActive(false);
 
         foreach (TutorialReferer.TalkerReference talker in tutorial.Talkers)
         {
@@ -359,6 +312,7 @@ public sealed class TutorialManager : MonoBehaviour
         TutorialReferer.TutorialStage stage = tutorial.tutorialStages_StageTutorial[tutorial.curStage_StageTutorial - 1];
         EndStageEvent();
         ExecuteStageEvent(stage.Event);
+        visual.skipTutorialButton.gameObject.SetActive(GameSaveSystem.CanSkipTutorial && !stage.HideSkipTutorialButton);
         UpdateSpaceTexts(!stage.NotSkip);
         UpdateFocusObject(stage.FocusObject);
         UpdateCharacters();
@@ -875,8 +829,8 @@ public sealed class TutorialManager : MonoBehaviour
     {
         EndWaitMailEvent();
         introSequence?.Kill();
-        if (skipTutorialCanvas != null)
-            Destroy(skipTutorialCanvas);
+        if (visual != null && visual.skipTutorialButton != null)
+            visual.skipTutorialButton.onClick.RemoveListener(SkipTutorial);
         ClearFocusObject();
         if (focusSilhouetteMaterial != null)
             Destroy(focusSilhouetteMaterial);
@@ -929,8 +883,20 @@ public sealed class TutorialManager : MonoBehaviour
     {
         TutorialReferer.TutorialStage stage = tutorial.tutorialStages_StageTutorial[tutorial.curStage_StageTutorial - 1];
         GameObject activeCanvas = stage.IsPopUp ? tutorial.popUp_CanvasTutorial : tutorial.scene_canvasTutorial;
-        GameObject inactiveCanvas = stage.IsPopUp ? tutorial.scene_canvasTutorial : tutorial.popUp_CanvasTutorial;
-        inactiveCanvas.SetActive(false);
+        if (stage.IsPopUp)
+        {
+            GameObject sceneCanvas = tutorial.scene_canvasTutorial;
+            sceneCanvas.SetActive(visual.skipTutorialButton.gameObject.activeSelf);
+            if (sceneCanvas.activeSelf)
+            {
+                sceneCanvas.transform.DOKill();
+                sceneCanvas.transform.localScale = Vector3.one;
+            }
+        }
+        else
+        {
+            tutorial.popUp_CanvasTutorial.SetActive(false);
+        }
         if (!activeCanvas.activeSelf)
         {
             activeCanvas.SetActive(true);
@@ -947,6 +913,8 @@ public sealed class TutorialManager : MonoBehaviour
         {
             TutorialReferer.TalkerReference talker = tutorial.Talkers[i];
             bool isSpeaking = i == talkerIndex;
+            if (talker.Person_Scene != null)
+                talker.Person_Scene.SetActive(!stage.IsPopUp);
             if (talker.Chat_Scene != null)
                 talker.Chat_Scene.SetActive(isSpeaking && !stage.IsPopUp && !tutorialIntroRunning);
             if (talker.Chat_PopUp != null)
@@ -1033,9 +1001,12 @@ public sealed class TutorialManager : MonoBehaviour
             }
         }
 
-        LocalizeStringEvent localizedDialogue = chat.GetComponentInChildren<LocalizeStringEvent>(true);
-        localizedDialogue.StringReference = stage.dialogue;
-        localizedDialogue.RefreshString();
+        Transform dialogueText = chat.transform.Find("Talk_Text");
+        if (dialogueText != null && dialogueText.TryGetComponent(out LocalizeStringEvent localizedDialogue))
+        {
+            localizedDialogue.StringReference = stage.dialogue;
+            localizedDialogue.RefreshString();
+        }
 
         Canvas chatCanvas = chat.GetComponentInChildren<Canvas>(true);
         if (chatCanvas != null)
