@@ -59,7 +59,7 @@ public class VisualReferencer : MonoBehaviour
     [Group("Duck")] public GameObject duckObject;
     [Group("Duck")] public Button duckButton;
 
-    [Group("Room")] public Image colorImage_Room;
+    //[Group("Room")] public Image colorImage_Room;
     [Group("Room")] public Image[] colorImages_Room = new Image[0];
     [Group("Room")] public Button previousScreenButton_Room;
     [Group("Room")] public Button nextScreenButton_Room;

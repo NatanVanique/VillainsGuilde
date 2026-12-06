@@ -1,6 +1,5 @@
 
 using System;
-using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.Localization.Components;
@@ -95,41 +94,12 @@ public sealed class DaycicleManager : MonoBehaviour
                 visual.formatText_Daycicle = formatText.GetComponent<TMP_Text>();
         }
 
-        if (visual.colorImage_Room == null)
-        {
-            GameObject skyImage = GameObject.Find("DayColor_Image");
-            if (skyImage != null)
-                visual.colorImage_Room = skyImage.GetComponent<Image>();
-        }
-
-        CacheSkyImages(visual);
-    }
-
-    private static void CacheSkyImages(VisualReferencer visual)
-    {
-        List<Image> images = new();
-        if (visual.colorImages_Room != null)
-        {
-            foreach (Image image in visual.colorImages_Room)
-                AddSkyImage(images, image);
-        }
-
-        AddSkyImage(images, visual.colorImage_Room);
-
-        foreach (Image image in FindObjectsOfType<Image>(true))
-        {
-            string imageName = image.gameObject.name;
-            if (imageName == "DayColor_Image" || imageName.StartsWith("DayColor_Image", StringComparison.Ordinal))
-                AddSkyImage(images, image);
-        }
-
-        visual.colorImages_Room = images.ToArray();
-    }
-
-    private static void AddSkyImage(List<Image> images, Image image)
-    {
-        if (image != null && !images.Contains(image))
-            images.Add(image);
+        // if (visual.colorImage_Room == null)
+        // {
+        //     GameObject skyImage = GameObject.Find("DayColor_Image");
+        //     if (skyImage != null)
+        //         visual.colorImage_Room = skyImage.GetComponent<Image>();
+        // }
     }
 
     private void InitializeSky()
