@@ -54,17 +54,16 @@ MonoBehaviour:
   winMargin: 0
   timeToDoneSeconds: 65
   timeToAcceptSeconds: 30
-  powersToWin: 
-  statsToWin: 3
+  powersToWin:
+  - 4
+  statsToWin: 2
   statusRequirements:
-  - requerimenttype: 1
-    requerimentValue: 0.50
-  - requerimenttype: 2
-    requerimentValue: 0.50
-  - requerimenttype: 5
-    requerimentValue: 0.50
-  - requerimenttype: 6
-    requerimentValue: 0.40
+  - requerimenttype: 0
+    requerimentValue: 0.65
+  - requerimenttype: 4
+    requerimentValue: 0.65
+  - requerimenttype: 3
+    requerimentValue: 0.30
   haspopularityXpReward: 1
   popularityXpEarned: 55
   hasCharacterXpReward: 1

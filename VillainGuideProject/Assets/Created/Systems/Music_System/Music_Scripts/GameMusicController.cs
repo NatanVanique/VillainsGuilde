@@ -17,6 +17,11 @@ public class GameMusicController : MonoBehaviour
         FmodB8.Play(musicEvent).Keep("GameMusic");
         lastState = null;
     }
+
+    private void OnDestroy()
+    {
+        FmodB8.Stop(musicEvent);
+    }
     
     public void Update()
     {

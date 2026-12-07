@@ -20,4 +20,5 @@ public sealed class Requirement_Element : MonoBehaviour
 
         requirementText.text = text;
     }
+
 }

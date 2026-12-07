@@ -19,6 +19,7 @@ public sealed class ContractMonsterCard : MonoBehaviour, IPointerEnterHandler, I
     private Vector3 normalScale;
     private Tween hoverTween;
     private Action onSelected;
+    private bool interactionEnabled = true;
 
     internal UnityEngine.UI.Button InfoButton => infoButton;
     internal GameObject Background => background != null ? background.gameObject : null;
@@ -47,7 +48,15 @@ public sealed class ContractMonsterCard : MonoBehaviour, IPointerEnterHandler, I
             localizedName.StringChanged += UpdateName;
 
         this.onSelected = onSelected;
+        infoButton.interactable = interactionEnabled;
         infoButton.onClick.AddListener(SelectCard);
+    }
+
+    internal void SetInteractionEnabled(bool enabled)
+    {
+        interactionEnabled = enabled;
+        if (infoButton != null)
+            infoButton.interactable = enabled;
     }
 
     public void OnPointerClick(PointerEventData eventData)
@@ -56,7 +65,11 @@ public sealed class ContractMonsterCard : MonoBehaviour, IPointerEnterHandler, I
             SelectCard();
     }
 
-    private void SelectCard() => onSelected?.Invoke();
+    private void SelectCard()
+    {
+        if (interactionEnabled)
+            onSelected?.Invoke();
+    }
 
     private void UpdateName(string value) => monsterName.text = value;
 

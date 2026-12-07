@@ -31,6 +31,7 @@ MonoBehaviour:
     m_FallbackState: 0
     m_WaitForCompletion: 0
     m_LocalVariables: []
+  type: 0
   goodResult:
     m_TableReference:
       m_TableCollectionName: GUID:f80b487d8ae49e7419af8aa439284030
@@ -51,24 +52,26 @@ MonoBehaviour:
     m_LocalVariables: []
   minPopularity: 1
   winMargin: 0
-  timeToDoneSeconds: 35
+  timeToDoneSeconds: 10
   timeToAcceptSeconds: 30
-  powersToWin: 
+  powersToWin: 0100000003000000
   statsToWin: 2
   statusRequirements:
   - requerimenttype: 0
-    requerimentValue: 0.70
+    requerimentValue: 0.7
   - requerimenttype: 1
     requerimentValue: 0.65
   - requerimenttype: 4
     requerimentValue: 0.65
   haspopularityXpReward: 1
-  popularityXpEarned: 28
+  popularityXpEarned: 7
   hasCharacterXpReward: 1
-  characterXpEarned: 36
+  characterXpEarned: 9
   hasCoinsReward: 1
-  coinsEarned: 34
-  characterEarned: []
+  coinsEarned: 8
+  hasCharacterReward: 1
+  monsterRewardOptions:
+  - {fileID: 11400000, guid: f6679f46fd5ad3f49a8ad24629454a08, type: 2}
   references:
     version: 2
     RefIds: []

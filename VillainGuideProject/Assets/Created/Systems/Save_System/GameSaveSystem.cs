@@ -26,32 +26,29 @@ public sealed class GameSaveSystem : MonoBehaviour
     public static bool HasSave => LocalSaveFile.TryLoad(out _, out _);
     public static bool HasExistingSave => LocalSaveFile.Exists;
     internal static bool CanSkipTutorial { get; private set; }
-    internal static bool SkipTutorialAfterStory { get; private set; }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void ResetSession()
     {
         active = null;
         CanSkipTutorial = false;
-        SkipTutorialAfterStory = false;
         pendingLoad = null;
         newGame = false;
         recoveredBackup = false;
     }
 
-    public static void StartNewGame() => StartNewGame(useTransition: false, skipTutorial: false);
+    public static void StartNewGame() => StartNewGame(useTransition: false);
 
-    internal static void StartNewGameAfterDefeat() => StartNewGame(useTransition: false, skipTutorial: true);
+    internal static void StartNewGameAfterDefeat() => StartNewGame(useTransition: false);
 
     internal static void StartNewGameFromMenu()
     {
         if (!TransitionManager.Instance.IsTransitioning)
-            StartNewGame(useTransition: true, skipTutorial: false);
+            StartNewGame(useTransition: true);
     }
 
-    private static void StartNewGame(bool useTransition, bool skipTutorial)
+    private static void StartNewGame(bool useTransition)
     {
-        SkipTutorialAfterStory = skipTutorial;
         pendingLoad = null;
         newGame = true;
         recoveredBackup = false;
@@ -66,7 +63,6 @@ public sealed class GameSaveSystem : MonoBehaviour
         if (!LocalSaveFile.TryLoad(out pendingLoad, out recoveredBackup))
             return;
 
-        SkipTutorialAfterStory = false;
         newGame = false;
         OpenGameScene(true);
     }
@@ -89,6 +85,13 @@ public sealed class GameSaveSystem : MonoBehaviour
     {
         // Keep the same skip eligibility for this entire playthrough.
         CanSkipTutorial = PlayerPrefs.GetInt(HasPlayedKey) == 1 || HasSave;
+
+        if (newGame)
+        {
+            Main_Referencer main = GetComponent<Main_Referencer>();
+            if (main != null && main.tutorial != null)
+                main.tutorial.curStage_StageTutorial = 1;
+        }
     }
 
     private static void RememberPlayed()

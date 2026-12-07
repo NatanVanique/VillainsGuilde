@@ -49,11 +49,11 @@ MonoBehaviour:
     m_FallbackState: 0
     m_WaitForCompletion: 0
     m_LocalVariables: []
-  minPopularity: 2
+  minPopularity: 1
   winMargin: 0
   timeToDoneSeconds: 30
   timeToAcceptSeconds: 30
-  powersToWin: 
+  powersToWin:
   statsToWin: 2
   statusRequirements:
   - requerimenttype: 2
@@ -62,15 +62,20 @@ MonoBehaviour:
     requerimentValue: 0.55
   - requerimenttype: 6
     requerimentValue: 0.45
+  - requerimenttype: 0
+    requerimentValue: 0.65
+  - requerimenttype: 4
+    requerimentValue: 0.65
   haspopularityXpReward: 1
-  popularityXpEarned: 30
+  popularityXpEarned: 8
   hasCharacterXpReward: 1
-  characterXpEarned: 38
+  characterXpEarned: 10
   hasCoinsReward: 1
-  coinsEarned: 36
+  coinsEarned: 8
   hasCharacterReward: 1
   monsterRewardOptions:
-  - {fileID: 11400000, guid: 20f33b025903b684d905602e1ec1a4c2, type: 2}
+  - {fileID: 11400000, guid: 5fa2f2d6679c9164196703ff688b2b89, type: 2}
+  - {fileID: 11400000, guid: f6679f46fd5ad3f49a8ad24629454a08, type: 2}
   references:
     version: 2
     RefIds: []

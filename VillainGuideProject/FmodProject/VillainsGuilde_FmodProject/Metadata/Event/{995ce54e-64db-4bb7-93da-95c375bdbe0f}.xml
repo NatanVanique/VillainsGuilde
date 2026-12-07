@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <objects serializationModel="Studio.02.03.00">
 	<object class="Event" id="{995ce54e-64db-4bb7-93da-95c375bdbe0f}">
+		<property name="color">
+			<value>Blue</value>
+		</property>
 		<property name="name">
 			<value>Phone_Ring</value>
 		</property>
@@ -46,6 +49,9 @@
 		</relationship>
 	</object>
 	<object class="MixerInput" id="{554f4024-c22f-4b62-9f5a-f79c4fa628a1}">
+		<property name="color">
+			<value>Blue</value>
+		</property>
 		<relationship name="effectChain">
 			<destination>{a1d35386-9f89-4d08-93cf-d680918aed1b}</destination>
 		</relationship>
@@ -53,7 +59,7 @@
 			<destination>{fa3d3b5a-4cd4-4257-af20-661b6d7bb6af}</destination>
 		</relationship>
 		<relationship name="output">
-			<destination>{fb84f0ba-2e29-4771-ad37-04692939e719}</destination>
+			<destination>{d7cdf768-feb5-4a0c-be2f-cec7ffa9911d}</destination>
 		</relationship>
 	</object>
 	<object class="EventAutomatableProperties" id="{0b066f37-4cc6-4cb2-982b-24b9db705c8f}" />
@@ -72,6 +78,9 @@
 		</relationship>
 	</object>
 	<object class="EventMixerMaster" id="{7023a867-760e-4a96-bd00-912e49707b83}">
+		<property name="volume">
+			<value>-24.5</value>
+		</property>
 		<relationship name="effectChain">
 			<destination>{b1df669f-394a-4814-a8b6-7ea637f243be}</destination>
 		</relationship>

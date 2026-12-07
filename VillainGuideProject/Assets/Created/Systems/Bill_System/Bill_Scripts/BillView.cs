@@ -33,6 +33,9 @@ public sealed class BillView : MonoBehaviour
     private Vector2 roomRest;
     private Sequence entrance;
 
+    internal UnityEngine.UI.Button PayButton => payButton;
+    internal UnityEngine.UI.Button NotPayButton => declineButton;
+
     internal bool IsReady => paper.interactable;
 
     internal void Initialize(RectTransform the, RectTransform bill, Action pay, Action decline)

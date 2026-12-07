@@ -39,6 +39,7 @@ public sealed class JournalManager : MonoBehaviour
         Main_Referencer references = Main_Referencer.Instance;
         visual = references.visual;
         daycicle = references.manager.dayCicleManager;
+        visual.tabButton_Journal.onClick.AddListener(ToggleRewards);
         daycicle.BeforeOfficeDayStart += PublishResults;
     }
 
@@ -106,7 +107,7 @@ public sealed class JournalManager : MonoBehaviour
 
         ValuesReferencer values = Main_Referencer.Instance.value;
         int day = values.currentDay_HourValues;
-        if (day <= 1 || day == publishedDay)
+        if (day < 1 || day == publishedDay || (day == 1 && pendingNews.Count == 0))
         {
             return;
         }
@@ -132,13 +133,13 @@ public sealed class JournalManager : MonoBehaviour
         if (livesLost > 0)
             life.LoseLife(livesLost);
 
-        if (life.HasUnshownLifeLoss)
+        if (reports.Count > 0 && life.HasUnshownLifeLoss)
         {
             WaitForFailedPanel(reports);
         }
-        else
+        else if (reports.Count > 0)
         {
-            ShowEdition(reports, publishedDay - 1);
+            ShowEdition(reports, Mathf.Max(1, publishedDay - 1));
         }
 
         Main_Referencer.Instance.manager.questManager.RefreshDiscoveredResults();
@@ -153,7 +154,7 @@ public sealed class JournalManager : MonoBehaviour
         {
             waitingForFailedPanel = false;
             if (survived && isActiveAndEnabled)
-                ShowEdition(reports, publishedDay - 1);
+                ShowEdition(reports, Mathf.Max(1, publishedDay - 1));
             else
                 HideEdition();
 
@@ -439,7 +440,10 @@ public sealed class JournalManager : MonoBehaviour
         visual.tabButton_Journal.transform.DOKill();
         ClearRewardRows();
         HideEdition();
-        Main_Referencer.Instance.manager.contractManager.ShowPendingChoices();
+        Main_Referencer references = Main_Referencer.Instance;
+        if (references.value.curState_GameValues == ValuesReferencer.GameStates.Tutorial)
+            references.manager.contractManager.QueueTutorialReward(references.quest.tutorialRecruitQuest);
+        references.manager.contractManager.ShowPendingChoices();
         GameSaveSystem.RequestAutosave();
     }
 

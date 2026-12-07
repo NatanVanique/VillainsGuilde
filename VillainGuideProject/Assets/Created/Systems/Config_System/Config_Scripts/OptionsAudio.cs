@@ -23,7 +23,7 @@ public sealed class OptionsAudio : MonoBehaviour
     internal void Initialize(MonoBehaviour coroutineHost)
     {
         for (int i = 0; i < volumes.Length; i++)
-            volumes[i] = Mathf.Clamp01(PlayerPrefs.GetFloat(VolumeKeys[i], 1f));
+            volumes[i] = Mathf.Clamp01(PlayerPrefs.GetFloat(VolumeKeys[i], 0.5f));
 
         RefreshSliders();
         testButton.interactable = false;

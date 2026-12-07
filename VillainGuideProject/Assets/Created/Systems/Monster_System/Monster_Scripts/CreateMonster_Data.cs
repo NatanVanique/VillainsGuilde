@@ -39,7 +39,8 @@ public class CreateMonster_Data : SavedGameDefinition
         Fly,
         Magic,
         Metamorf,
-        PhysicalProwess
+        PhysicalProwess,
+        Diplomacy
     }
     public enum StatsTypes
     {

@@ -13,6 +13,7 @@ using TMPro;
 [DeclareFoldoutGroup("Monster Selection", Expanded = true)]
 [DeclareFoldoutGroup("Looking For Job", Expanded = true)]
 [DeclareFoldoutGroup("Contract Tooltip", Expanded = true)]
+[DeclareFoldoutGroup("Bill", Expanded = true)]
 [DeclareFoldoutGroup("Telephone", Expanded = true)]
 [DeclareFoldoutGroup("Journal", Expanded = true)]
 [DeclareFoldoutGroup("Duck", Expanded = true)]
@@ -128,6 +129,9 @@ public class VisualReferencer : MonoBehaviour
     [Group("Contract Tooltip")] public LocalizeStringEvent nameText_ContractTolltip;
     [Group("Contract Tooltip")] public LocalizeStringEvent descriptionText_ContractTolltip;
 
+    [Group("Bill")] public Button payButton_Bill;
+    [Group("Bill")] public Button notPayButton_Bill;
+
     [Group("Telephone")] public Animator telephoneAnimator_Telephone;
     [Group("Telephone")] public GameObject closedPhone;
     [Group("Telephone")] public GameObject openPhone;
@@ -151,6 +155,12 @@ public class VisualReferencer : MonoBehaviour
     [Group("Journal")] public LocalizeStringEvent tabText_Journal;
     [Group("Journal")] public GameObject rewardsNew_Journal;
     [Group("Journal")] public GameObject characterXpElement_Journal;
+
+    internal void RegisterBillOptionButtons(Button payButton, Button notPayButton)
+    {
+        payButton_Bill = payButton;
+        notPayButton_Bill = notPayButton;
+    }
 
     [Group("Journal")]
     [ListDrawerSettings(ShowElementLabels = true)]
