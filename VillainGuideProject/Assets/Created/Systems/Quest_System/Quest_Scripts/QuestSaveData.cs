@@ -180,6 +180,8 @@ public sealed class QuestSaveData
         refs.manager.monsterManager.RefreshRoster();
         refs.manager.questManager.RestoreProgress(this, catalog);
         refs.manager.contractManager.RestoreProgress(this, catalog);
+        if (refs.manager.questManager.IsVoiceMailCoveredByPopup())
+            refs.manager.questManager.CloseVoiceMailForPopup();
     }
 
     private static IEnumerable<QuestReferencer.QuestReference> GetQuestReferences(QuestReferencer referencer)

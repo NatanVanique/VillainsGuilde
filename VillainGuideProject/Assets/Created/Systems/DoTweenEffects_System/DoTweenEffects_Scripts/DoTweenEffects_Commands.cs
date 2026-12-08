@@ -26,16 +26,19 @@ public static class DoTweenEffects_Commands
 
         Vector3 originalScale = target.localScale;
 
-        target.DOScale(originalScale * (1f + intensity), duration)
-            .SetEase(Ease.OutBack);
+        DoTweenScale(target, originalScale * (1f + intensity), duration, Ease.OutBack);
     }
 
     public static void DoTweenHoverExit(Transform target, float duration)
     {
         target.DOKill();
 
-        target.DOScale(Vector3.one, duration)
-            .SetEase(Ease.OutQuad);
+        DoTweenScale(target, Vector3.one, duration, Ease.OutQuad);
+    }
+
+    public static Tween DoTweenScale(Transform target, Vector3 scale, float duration, Ease ease)
+    {
+        return target.DOScale(scale, duration).SetEase(ease);
     }
 
     public static void DoTweenShowPanel(GameObject panel, float duration, float intensity)
@@ -59,6 +62,11 @@ public static class DoTweenEffects_Commands
         return target.DOAnchorPosX(positionX, duration).SetEase(ease);
     }
 
+    public static Tween DoTweenAnchorPosY(RectTransform target, float positionY, float duration, Ease ease)
+    {
+        return target.DOAnchorPosY(positionY, duration).SetEase(ease);
+    }
+
     public static void DoTweenAnchorPosYAndHeight(RectTransform target, float positionY, float height, float duration, Ease ease)
     {
         target.DOKill();
@@ -66,12 +74,12 @@ public static class DoTweenEffects_Commands
         target.DOSizeDelta(new Vector2(target.sizeDelta.x, height), duration).SetEase(ease).SetUpdate(true);
     }
 
-    public static void DoTweenPop(Transform target, float duration, float intensity)
+    public static Tween DoTweenPop(Transform target, float duration, float intensity, float startScale = 0f)
     {
         Vector3 originalScale = target.localScale;
-        target.localScale = Vector3.zero;
+        target.localScale = originalScale * startScale;
 
-        target.DOScale(originalScale, duration).SetEase(Ease.OutBack, intensity);
+        return target.DOScale(originalScale, duration).SetEase(Ease.OutBack, intensity);
     }
     
     public static void DoTweenSpin(Transform target, float duration, float angle)

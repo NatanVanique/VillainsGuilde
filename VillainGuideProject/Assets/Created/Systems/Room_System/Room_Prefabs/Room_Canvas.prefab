@@ -679,7 +679,7 @@ Canvas:
   m_AdditionalShaderChannelsFlag: 0
   m_UpdateRectTransformForStandalone: 0
   m_SortingLayerID: 0
-  m_SortingOrder: 2
+  m_SortingOrder: 3
   m_TargetDisplay: 0
 --- !u!1 &1371888185824179395
 GameObject:
@@ -1251,7 +1251,7 @@ Canvas:
   m_AdditionalShaderChannelsFlag: 0
   m_UpdateRectTransformForStandalone: 0
   m_SortingLayerID: 0
-  m_SortingOrder: 3
+  m_SortingOrder: 4
   m_TargetDisplay: 0
 --- !u!114 &2830502026515546988
 MonoBehaviour:
@@ -2021,7 +2021,7 @@ Canvas:
   m_AdditionalShaderChannelsFlag: 0
   m_UpdateRectTransformForStandalone: 0
   m_SortingLayerID: 0
-  m_SortingOrder: 3
+  m_SortingOrder: 4
   m_TargetDisplay: 0
 --- !u!114 &6121426749776274467
 MonoBehaviour:
@@ -2336,6 +2336,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8c552f2e5cc03924889b4f42ca2c5bc5, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ButtonHover
+  normalScale: 0.8
+  hoverScale: 0.9
+  pressedScale: 1
+  duration: 0.22
+  pressDuration: 0.08
 --- !u!1 &2470336566571842920
 GameObject:
   m_ObjectHideFlags: 0
@@ -3413,7 +3418,7 @@ Canvas:
   m_AdditionalShaderChannelsFlag: 0
   m_UpdateRectTransformForStandalone: 0
   m_SortingLayerID: 0
-  m_SortingOrder: 3
+  m_SortingOrder: 4
   m_TargetDisplay: 0
 --- !u!1 &5021332682181305827
 GameObject:
@@ -3624,6 +3629,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8c552f2e5cc03924889b4f42ca2c5bc5, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ButtonHover
+  normalScale: 0.8
+  hoverScale: 0.9
+  pressedScale: 1
+  duration: 0.22
+  pressDuration: 0.08
 --- !u!1 &5146315372168777850
 GameObject:
   m_ObjectHideFlags: 0

@@ -1137,11 +1137,6 @@ GameObject:
   m_CorrespondingSourceObject: {fileID: 8498058727670756138, guid: 0000000000000000000000000000001e, type: 3}
   m_PrefabInstance: {fileID: 1794494935}
   m_PrefabAsset: {fileID: 0}
---- !u!1 &764722701 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 8645492058696424115, guid: 00000000000000000000000000000024, type: 3}
-  m_PrefabInstance: {fileID: 4928466494860126690}
-  m_PrefabAsset: {fileID: 0}
 --- !u!1 &803326090 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 4116844013218045459, guid: 0000000000000000000000000000001e, type: 3}
@@ -5184,7 +5179,7 @@ PrefabInstance:
     - target: {fileID: 6005682300399170369, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
       propertyPath: tutorialStages_StageTutorial.Array.data[44].FocusObject
       value: 
-      objectReference: {fileID: 764722701}
+      objectReference: {fileID: 0}
     - target: {fileID: 6005682300399170369, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
       propertyPath: tutorialStages_StageTutorial.Array.data[45].FocusObject
       value: 
@@ -5295,58 +5290,6 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 2037442802}
     m_Modifications:
-    - target: {fileID: 2731112895889851514, guid: 00000000000000000000000000000024, type: 3}
-      propertyPath: m_AnchorMax.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2731112895889851514, guid: 00000000000000000000000000000024, type: 3}
-      propertyPath: m_AnchorMin.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2731112895889851514, guid: 00000000000000000000000000000024, type: 3}
-      propertyPath: m_SizeDelta.x
-      value: 231.11931
-      objectReference: {fileID: 0}
-    - target: {fileID: 2731112895889851514, guid: 00000000000000000000000000000024, type: 3}
-      propertyPath: m_SizeDelta.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2731112895889851514, guid: 00000000000000000000000000000024, type: 3}
-      propertyPath: m_AnchoredPosition.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2731112895889851514, guid: 00000000000000000000000000000024, type: 3}
-      propertyPath: m_AnchoredPosition.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2929055468230260121, guid: 00000000000000000000000000000024, type: 3}
-      propertyPath: m_AnchorMax.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2929055468230260121, guid: 00000000000000000000000000000024, type: 3}
-      propertyPath: m_AnchorMin.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2929055468230260121, guid: 00000000000000000000000000000024, type: 3}
-      propertyPath: m_SizeDelta.x
-      value: 231.11931
-      objectReference: {fileID: 0}
-    - target: {fileID: 2929055468230260121, guid: 00000000000000000000000000000024, type: 3}
-      propertyPath: m_SizeDelta.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2929055468230260121, guid: 00000000000000000000000000000024, type: 3}
-      propertyPath: m_AnchoredPosition.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2929055468230260121, guid: 00000000000000000000000000000024, type: 3}
-      propertyPath: m_AnchoredPosition.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 3231626665482850953, guid: 00000000000000000000000000000024, type: 3}
-      propertyPath: m_IsActive
-      value: 1
-      objectReference: {fileID: 0}
     - target: {fileID: 5082868865568430343, guid: 00000000000000000000000000000024, type: 3}
       propertyPath: m_LocalPosition.x
       value: 337.87433
@@ -5391,10 +5334,6 @@ PrefabInstance:
       propertyPath: m_IsActive
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 7646020363455941033, guid: 00000000000000000000000000000024, type: 3}
-      propertyPath: m_ChildControlWidth
-      value: 0
-      objectReference: {fileID: 0}
     - target: {fileID: 7890450858749646199, guid: 00000000000000000000000000000024, type: 3}
       propertyPath: m_Name
       value: Contract_Manager
@@ -5417,7 +5356,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
 --- !u!114 &4928466494860126692 stripped
 MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 4095863873152650180, guid: 00000000000000000000000000000024, type: 3}
+  m_CorrespondingSourceObject: {fileID: 3081529620258196373, guid: 00000000000000000000000000000024, type: 3}
   m_PrefabInstance: {fileID: 4928466494860126690}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 0}

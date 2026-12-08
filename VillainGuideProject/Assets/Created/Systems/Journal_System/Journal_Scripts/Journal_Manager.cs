@@ -5,6 +5,8 @@ using DG.Tweening;
 
 public sealed class JournalManager : MonoBehaviour
 {
+    internal const long OpenTutorialRewardsEntry = 944742497935363L;
+    internal const long CloseTutorialRewardsEntry = 944742497935364L;
     [SerializeField] private RectTransform journalPanel;
     [SerializeField, Min(0f)] private float entranceDuration = 0.5f;
 
@@ -99,7 +101,13 @@ public sealed class JournalManager : MonoBehaviour
 
     private void PublishResults()
     {
-        QuestManager questManager = Main_Referencer.Instance.manager.questManager;
+        Main_Referencer references = Main_Referencer.Instance;
+        QuestManager questManager = references.manager.questManager;
+        if (TutorialReferer.IsPlaying &&
+            (!TutorialManager.IsWaitJournalEvent(references.tutorial.CurrentStage.Event) ||
+             questManager.IsAcceptedMissionInProgress(references.quest.tutorialRecruitQuest)))
+            return;
+
         if (questManager != null && questManager.IsQuestUiPaused)
         {
             publishWhenQuestUiCloses = true;
@@ -259,6 +267,7 @@ public sealed class JournalManager : MonoBehaviour
 
     private void OpenJournalCanvas()
     {
+        Main_Referencer.Instance.manager.questManager.CloseVoiceMailForPopup();
         GameObject journalCanvas = visual.journalCanvas_Journal;
         entranceTween?.Kill();
 
@@ -409,6 +418,7 @@ public sealed class JournalManager : MonoBehaviour
 
         Transform buttonTransform = visual.tabButton_Journal.transform;
         buttonTransform.DOKill();
+        DoTweenEffects_Commands.DoTweenSpin(buttonTransform, 0.3f, -180f);
 
         ValuesReferencer values = Main_Referencer.Instance.value;
         visual.tabText_Journal.StringReference = new UnityEngine.Localization.LocalizedString(
@@ -423,6 +433,7 @@ public sealed class JournalManager : MonoBehaviour
         visual.rewardsNew_Journal.SetActive(true);
 
         rewardsOpen = true;
+        RefreshTutorialTab();
         UpdateRewards(publishedDay);
         ResetPageScroll();
     }
@@ -470,10 +481,29 @@ public sealed class JournalManager : MonoBehaviour
         visual.singleNewContainer_Journal.SetActive(true);
 
         rewardsOpen = false;
+        RefreshTutorialTab();
+    }
+
+    private bool CanToggleRewards()
+    {
+        if (!TutorialReferer.IsPlaying)
+            return true;
+
+        TutorialReferer tutorial = Main_Referencer.Instance.tutorial;
+        return tutorial.CurrentDialogueId == (rewardsOpen ? CloseTutorialRewardsEntry : OpenTutorialRewardsEntry);
+    }
+
+    internal void RefreshTutorialTab()
+    {
+        if (visual != null)
+            visual.tabButton_Journal.interactable = CanToggleRewards();
     }
 
     public void ToggleRewards()
     {
+        if (!CanToggleRewards())
+            return;
+
         if (rewardsOpen)
         {
             CloseRewards();

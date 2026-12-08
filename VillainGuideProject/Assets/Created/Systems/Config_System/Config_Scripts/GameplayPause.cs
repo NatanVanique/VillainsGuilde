@@ -6,6 +6,8 @@ using UnityEngine.SceneManagement;
 internal static class GameplayPause
 {
     private static readonly List<(Animator animator, float speed)> Animators = new();
+    private static readonly HashSet<object> ClockOwners = new();
+    private static readonly object ScenePauseOwner = new();
     private static List<Tween> playingTweens;
     private static double pausedAt;
     private static double realtimePausedAt;
@@ -13,7 +15,8 @@ internal static class GameplayPause
     private static double realtimePausedDuration;
     private static double advancedGameTime;
 
-    internal static bool IsPaused { get; private set; }
+    internal static bool IsPaused => ClockOwners.Count > 0;
+    internal static bool IsScenePaused => ClockOwners.Contains(ScenePauseOwner);
     internal static double TimeAsDouble => (IsPaused ? pausedAt : Time.timeAsDouble) - pausedDuration
         + advancedGameTime;
     internal static float TimeSeconds => (float)TimeAsDouble;
@@ -23,7 +26,7 @@ internal static class GameplayPause
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void Reset()
     {
-        IsPaused = false;
+        ClockOwners.Clear();
         pausedDuration = 0;
         realtimePausedDuration = 0;
         advancedGameTime = 0;
@@ -39,12 +42,10 @@ internal static class GameplayPause
 
     internal static void Pause(Scene scene)
     {
-        if (IsPaused)
+        if (IsScenePaused)
             return;
 
-        pausedAt = Time.timeAsDouble;
-        realtimePausedAt = Time.realtimeSinceStartupAsDouble;
-        IsPaused = true;
+        PauseClock(ScenePauseOwner);
 
         playingTweens = DOTween.PlayingTweens();
         if (playingTweens != null)
@@ -65,12 +66,10 @@ internal static class GameplayPause
 
     internal static void Resume()
     {
-        if (!IsPaused)
+        if (!IsScenePaused)
             return;
 
-        pausedDuration += Time.timeAsDouble - pausedAt;
-        realtimePausedDuration += Time.realtimeSinceStartupAsDouble - realtimePausedAt;
-        IsPaused = false;
+        ResumeClock(ScenePauseOwner);
 
         foreach (var entry in Animators)
         {
@@ -88,5 +87,23 @@ internal static class GameplayPause
                 tween.Play();
         }
         playingTweens = null;
+    }
+
+    internal static void PauseClock(object owner)
+    {
+        if (!ClockOwners.Add(owner) || ClockOwners.Count != 1)
+            return;
+
+        pausedAt = Time.timeAsDouble;
+        realtimePausedAt = Time.realtimeSinceStartupAsDouble;
+    }
+
+    internal static void ResumeClock(object owner)
+    {
+        if (!ClockOwners.Remove(owner) || ClockOwners.Count != 0)
+            return;
+
+        pausedDuration += Time.timeAsDouble - pausedAt;
+        realtimePausedDuration += Time.realtimeSinceStartupAsDouble - realtimePausedAt;
     }
 }

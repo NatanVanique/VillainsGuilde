@@ -54,6 +54,23 @@ public class QuestMail_Info : MonoBehaviour
     internal bool IsResolved => resolved;
     internal CreateQuest_Data QuestData => questData;
 
+    private bool IsTutorialRecruitMail
+    {
+        get
+        {
+            Main_Referencer references = Main_Referencer.Instance;
+            return references.value.curState_GameValues == ValuesReferencer.GameStates.Tutorial &&
+                   questData == references.quest.tutorialRecruitQuest;
+        }
+    }
+
+    private bool CanUseTutorialMissionButton(Button button)
+    {
+        Main_Referencer references = Main_Referencer.Instance;
+        return !TutorialReferer.IsPlaying || questData != references.quest.tutorialQuest ||
+               references.tutorial.IsFocusedAction(button.gameObject);
+    }
+
     internal QuestSaveData.Mail CaptureProgress()
     {
         if (resolved || questData == null)
@@ -63,7 +80,8 @@ public class QuestMail_Info : MonoBehaviour
         {
             questId = questData.SaveId,
             assignedMonsterId = AssignedMonster?.monstersProfile.SaveId,
-            remaining = Mathf.Max(0f, responseDeadline - GameplayPause.TimeSeconds),
+            remaining = IsTutorialRecruitMail ? questData.timeToAcceptSeconds :
+                Mathf.Max(0f, responseDeadline - GameplayPause.TimeSeconds),
             infoOpen = viewingInfo && Main_Referencer.Instance.visual.infoVision.activeSelf
         };
     }
@@ -122,7 +140,8 @@ public class QuestMail_Info : MonoBehaviour
 
         AssignMonster(assigned);
 
-        responseDeadline = GameplayPause.TimeSeconds + remaining;
+        responseDeadline = GameplayPause.TimeSeconds +
+            (IsTutorialRecruitMail ? questData.timeToAcceptSeconds : remaining);
 
         Main_Referencer.Instance.manager.questManager.StartResponseTimer(this);
     }
@@ -169,6 +188,15 @@ public class QuestMail_Info : MonoBehaviour
         if (resolved)
             return false;
 
+        if (IsTutorialRecruitMail)
+        {
+            responseDeadline = GameplayPause.TimeSeconds + questData.timeToAcceptSeconds;
+            SetResponseTimerFill(1f);
+            monstersButton.interactable = Main_Referencer.Instance.manager.monsterManager
+                .HasTutorialSelectionCandidate(this);
+            return true;
+        }
+
         if (GameplayPause.IsPaused)
             return true;
 
@@ -178,13 +206,7 @@ public class QuestMail_Info : MonoBehaviour
             ? Mathf.Clamp01(remaining / questData.timeToAcceptSeconds)
             : 0f;
 
-        RectTransform barTransform = timerBar.rectTransform;
-
-        barTransform.anchorMax = new Vector2(
-            fraction,
-            barTransform.anchorMax.y);
-
-        timerBar.color = timerBarGradient.Evaluate(1f - fraction);
+        SetResponseTimerFill(fraction);
 
         if (remaining <= 0f)
         {
@@ -195,7 +217,18 @@ public class QuestMail_Info : MonoBehaviour
         return true;
     }
 
-    public void openInfo() => OpenInfo(animate: true);
+    private void SetResponseTimerFill(float fraction)
+    {
+        RectTransform barTransform = timerBar.rectTransform;
+        barTransform.anchorMax = new Vector2(fraction, barTransform.anchorMax.y);
+        timerBar.color = timerBarGradient.Evaluate(1f - fraction);
+    }
+
+    public void openInfo()
+    {
+        if (CanUseTutorialMissionButton(infoButton))
+            OpenInfo(animate: true);
+    }
 
     private void OpenInfo(bool animate)
     {
@@ -323,24 +356,31 @@ public class QuestMail_Info : MonoBehaviour
         };
     }
 
-    public void closeInfo()
+    public void closeInfo() => CloseInfo(animate: true);
+
+    internal void CloseInfoImmediately() => CloseInfo(animate: false);
+
+    private void CloseInfo(bool animate)
     {
         viewingInfo = false;
 
-        Main_Referencer.Instance.manager.questManager.SetInfoScreenPaused(
-            this,
-            paused: false);
+        QuestManager quests = Main_Referencer.Instance.manager.questManager;
+        quests.SetInfoScreenPaused(this, paused: false);
+        quests.OpenQuestInfo = null;
 
         Main_Referencer.Instance.visual.returnInfoButton.onClick.RemoveListener(
             closeInfo);
 
         infoRequestId++;
 
-        SetInfoState(isInfoOpen: false);
+        SetInfoState(isInfoOpen: false, animate);
     }
 
     public void openMonsters()
     {
+        if (!CanUseTutorialMissionButton(monstersButton))
+            return;
+
         ManagerReferencer managers = Main_Referencer.Instance.manager;
 
         if (managers.monsterManager.OpenSelection(this, deferDisplay: true))
@@ -482,12 +522,15 @@ public class QuestMail_Info : MonoBehaviour
 
     private void AcceptQuest()
     {
-        if (AssignedMonster != null)
+        if (AssignedMonster != null && CanUseTutorialMissionButton(acceptButton))
             ResolveQuest(accepted: true);
     }
 
     private void DeclineQuest()
     {
+        if (IsTutorialRecruitMail)
+            return;
+
         ResolveQuest(accepted: false);
     }
 
@@ -513,7 +556,7 @@ public class QuestMail_Info : MonoBehaviour
         references.manager.questManager.ResolveQuest(
             questData,
             monster,
-            accepted && GameplayPause.TimeSeconds < responseDeadline);
+            accepted && (IsTutorialRecruitMail || GameplayPause.TimeSeconds < responseDeadline));
 
         references.manager.monsterManager.OnQuestMailResolved(this);
     }

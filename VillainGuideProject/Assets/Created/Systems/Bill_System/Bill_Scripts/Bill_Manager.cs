@@ -69,7 +69,8 @@ public sealed class BillManager : MonoBehaviour
 
     private void Update()
     {
-        if (GameplayPause.IsPaused)
+        if (GameplayPause.IsPaused || (TutorialReferer.IsPlaying &&
+            !TutorialManager.IsWaitForBillEvent(references.tutorial.CurrentStage.Event)))
             return;
 
         if (scheduledDay <= 0 || Managers.lifeManager.CurrentLives <= 0 ||
@@ -85,6 +86,7 @@ public sealed class BillManager : MonoBehaviour
 
     private void ShowBill(int day, bool animate)
     {
+        Managers.questManager.CloseVoiceMailForPopup();
         openDay = day;
         Time.timeScale = 0f;
         view.ClearDetails();

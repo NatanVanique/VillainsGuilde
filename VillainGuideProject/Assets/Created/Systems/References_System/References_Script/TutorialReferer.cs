@@ -9,6 +9,22 @@ using UnityEngine.Localization;
 [DeclareFoldoutGroup("Canvas Tutorial", Expanded = true)]
 public class TutorialReferer : MonoBehaviour
 {
+    internal static bool IsPlaying =>
+        Main_Referencer.Instance.value.curState_GameValues == ValuesReferencer.GameStates.Tutorial;
+
+    internal TutorialStage CurrentStage => curStage_StageTutorial > 0 &&
+        curStage_StageTutorial <= tutorialStages_StageTutorial.Length
+            ? tutorialStages_StageTutorial[curStage_StageTutorial - 1]
+            : default;
+
+    internal long CurrentDialogueId => CurrentStage.dialogue?.TableEntryReference.KeyId ?? 0;
+
+    internal bool IsFocusedAction(GameObject action)
+    {
+        TutorialStage stage = CurrentStage;
+        return stage.IsInteractable && stage.FocusObject == action;
+    }
+
     [System.Serializable]
     public struct StageEvent
     {
