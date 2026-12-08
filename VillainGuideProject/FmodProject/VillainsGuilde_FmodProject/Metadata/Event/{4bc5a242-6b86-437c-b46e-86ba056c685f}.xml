@@ -81,6 +81,9 @@
 		</relationship>
 	</object>
 	<object class="EventMixerMaster" id="{ce48f79d-bd2f-4b7b-8799-54cb1f2bb702}">
+		<property name="volume">
+			<value>-15.5</value>
+		</property>
 		<relationship name="effectChain">
 			<destination>{2eecb2a4-3969-4f5f-a7f6-3c8a278a0dbb}</destination>
 		</relationship>
@@ -167,7 +170,7 @@
 			<value>0.35000000000000003</value>
 		</property>
 		<property name="value">
-			<value>10</value>
+			<value>-80</value>
 		</property>
 		<property name="curveShape">
 			<value>-0.438954979</value>
@@ -178,7 +181,7 @@
 			<value>0.45000000000000001</value>
 		</property>
 		<property name="value">
-			<value>-73.3333359</value>
+			<value>-80</value>
 		</property>
 	</object>
 </objects>
