@@ -1,3 +1,4 @@
+using DG.Tweening;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -9,6 +10,7 @@ public sealed class DuckManager : MonoBehaviour
     
     private Transform duckTransform;
     private Button duckButton;
+    private DaycicleManager daycicleManager;
     private bool duckButtonWasInteractable;
 
     private void Start()
@@ -17,6 +19,7 @@ public sealed class DuckManager : MonoBehaviour
         duckTransform = visual.duckObject.transform;
         duckButton = visual.duckButton;
         duckButtonWasInteractable = duckButton.interactable;
+        daycicleManager = Main_Referencer.Instance.manager.dayCicleManager;
         duckButton.onClick.AddListener(OnDuckClicked);
         RefreshDuckAvailability();
     }
@@ -31,16 +34,17 @@ public sealed class DuckManager : MonoBehaviour
         if (duckButton == null)
             return;
 
-        bool gameplayRunning = Time.timeScale > 0f && !GameplayPause.IsPaused;
-        duckButton.interactable = duckButtonWasInteractable && gameplayRunning;
+        duckButton.interactable = duckButtonWasInteractable && !GameplayPause.IsPaused;
     }
 
     private void OnDuckClicked()
     {
-        if (Time.timeScale <= 0f || GameplayPause.IsPaused)
+        if (GameplayPause.IsPaused)
             return;
 
         PlayDuckFeedback();
+        if (Time.timeScale > 0f)
+            daycicleManager.AdvanceByMinutes(30f);
     }
 
     private void OnDestroy()
@@ -51,7 +55,7 @@ public sealed class DuckManager : MonoBehaviour
 
     public void PlayDuckFeedback()
     {
-        DoTweenEffects_Commands.DoTweenSquash(duckTransform, duration, intensity);
+        DoTweenEffects_Commands.DoTweenSquash(duckTransform, duration, intensity).SetUpdate(true);
     }
     
 }

@@ -101,13 +101,7 @@ public sealed class JournalManager : MonoBehaviour
 
     private void PublishResults()
     {
-        Main_Referencer references = Main_Referencer.Instance;
-        QuestManager questManager = references.manager.questManager;
-        if (TutorialReferer.IsPlaying &&
-            (!TutorialManager.IsWaitJournalEvent(references.tutorial.CurrentStage.Event) ||
-             questManager.IsAcceptedMissionInProgress(references.quest.tutorialRecruitQuest)))
-            return;
-
+        QuestManager questManager = Main_Referencer.Instance.manager.questManager;
         if (questManager != null && questManager.IsQuestUiPaused)
         {
             publishWhenQuestUiCloses = true;

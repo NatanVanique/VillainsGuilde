@@ -231,13 +231,7 @@ public sealed class QuestManager : MonoBehaviour
         if (IsVoiceMailCoveredByPopup())
             return;
 
-        Main_Referencer references = Main_Referencer.Instance;
-        TutorialReferer tutorial = references.tutorial;
-        if (TutorialReferer.IsPlaying && tutorial.CurrentStage.Event == "InstanceRecruit" &&
-            IsAcceptedMissionInProgress(references.quest.tutorialQuest))
-            return;
-
-        VisualReferencer visual = references.visual;
+        VisualReferencer visual = Main_Referencer.Instance.visual;
         visual.voiceMailCanvas_voiceMail.SetActive(true);
         CanvasGroup initialVisionGroup = visual.firstVision.GetComponent<CanvasGroup>();
         DOTween.Kill(initialVisionGroup);
@@ -259,6 +253,7 @@ public sealed class QuestManager : MonoBehaviour
 
     internal void CloseTutorialVoiceMail()
     {
+        TutorialPhoneLocked = false;
         VisualReferencer visual = Main_Referencer.Instance.visual;
         bool voiceMailOpen = visual.voiceMailCanvas_voiceMail.activeSelf;
         bool phoneOpen = visual.openPhone.activeSelf;

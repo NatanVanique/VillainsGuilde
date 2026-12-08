@@ -54,7 +54,7 @@ public sealed class MonsterManager : MonoBehaviour
         }
 
         CollectAvailableMonsters();
-        if (availableMonsters.Count == 0 || (TutorialReferer.IsPlaying && !HasTutorialSelectionCandidate(quest)))
+        if (availableMonsters.Count == 0)
         {
             return false;
         }
@@ -184,17 +184,6 @@ public sealed class MonsterManager : MonoBehaviour
                 monster.monstersProfile.canBeSentOnMissions)
                 availableMonsters.Add(monster);
         }
-    }
-
-    internal bool HasTutorialSelectionCandidate(QuestMail_Info mail)
-    {
-        Main_Referencer references = Main_Referencer.Instance;
-        QuestManager quests = references.manager.questManager;
-        return Array.Exists(references.monster.monsters, monster =>
-            monster?.monstersProfile != null && monster.monstersProfile.canBeSentOnMissions &&
-            monster.IsAvailable(references.value.currentDay_HourValues) &&
-            !quests.IsMonsterInProgress(monster) &&
-            (mail.AssignedMonster == monster || !quests.IsMonsterOnMission(monster)));
     }
 
     private void BackFromSelection()

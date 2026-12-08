@@ -12,7 +12,6 @@ public sealed class TutorialManager : MonoBehaviour
     private const long SelectHeroTutorialEntryId = 1808344703000L;
     private const long SendHeroTutorialEntryId = 4693803556865L;
     private const long AcceptMissionTutorialEntryId = 4693803556866L;
-    private const long FirstMissionWaitEntryId = 4693803556867L;
     private const long AssistantRewardTutorialEntryId = 947097515745280L;
     private const long AssistantDetailsTutorialEntryId = 947097515745281L;
 
@@ -83,7 +82,6 @@ public sealed class TutorialManager : MonoBehaviour
     private bool tutorialActive;
     private bool pendingAutomaticStageAdvance;
     private bool tutorialIntroRunning;
-    private bool waitingForHeroReturn;
     private Canvas phoneCanvas;
     private Canvas sceneDialogueCanvas;
     private int phoneRestingOrder;
@@ -204,24 +202,6 @@ public sealed class TutorialManager : MonoBehaviour
         TutorialReferer.TutorialStage currentStage =
             tutorial.tutorialStages_StageTutorial[tutorial.curStage_StageTutorial - 1];
 
-        if (waitingForHeroReturn)
-        {
-            if (GameplayPause.IsPaused)
-                return;
-
-            Time.timeScale = timeScaleBeforeTutorial > 0f ? timeScaleBeforeTutorial : 1f;
-            Main_Referencer references = Main_Referencer.Instance;
-            if (!references.manager.questManager.IsAcceptedMissionInProgress(references.quest.tutorialQuest))
-            {
-                waitingForHeroReturn = false;
-                references.manager.questManager.TutorialPhoneLocked = true;
-                references.manager.questManager.CloseVoiceMailForPopup();
-                visual.closeVoiceMailButton.gameObject.SetActive(false);
-                AdvanceStage();
-            }
-            return;
-        }
-
         if (Keyboard.current != null && Keyboard.current.spaceKey.wasPressedThisFrame &&
             !currentStage.NotSkip)
         {
@@ -266,14 +246,9 @@ public sealed class TutorialManager : MonoBehaviour
         if (GameplayPause.IsPaused)
             return;
 
-        if (currentStage.Event == "InstanceRecruit" && tutorialRecruitQuestMail == null &&
-            Main_Referencer.Instance.quest.tutorialRecruitQuest != null)
-            ExecuteInstanceRecruitEvent();
-
         Time.timeScale = journalOpen
             ? 0f
-            : currentStage.Event == "InstanceRecruit" || IsWaitDoneEvent(currentStage.Event) ||
-              Main_Referencer.Instance.manager.questManager.HasAcceptedMissionInProgress
+            : Main_Referencer.Instance.manager.questManager.HasAcceptedMissionInProgress
                 ? (timeScaleBeforeTutorial > 0f ? timeScaleBeforeTutorial : 1f)
                 : 0f;
 
@@ -440,7 +415,6 @@ public sealed class TutorialManager : MonoBehaviour
         }
         tutorialIntroRunning = false;
         tutorialActive = false;
-        waitingForHeroReturn = false;
         RestorePhoneSorting();
         if (visual.skipTutorialButton != null)
             visual.skipTutorialButton.gameObject.SetActive(false);
@@ -468,7 +442,6 @@ public sealed class TutorialManager : MonoBehaviour
             tutorialRecruitQuestMail.MonstersButton.interactable = true;
         }
         references.manager.questManager.CloseTutorialVoiceMail();
-        references.manager.questManager.TutorialPhoneLocked = false;
         references.manager.journalManager.RefreshTutorialTab();
         references.manager.contractManager.RefreshTutorialTooltipControls();
         references.manager.roomManager.SetTutorialNavigationLocked(false);
@@ -502,7 +475,6 @@ public sealed class TutorialManager : MonoBehaviour
         }
         else if (IsWaitJournalEvent(stage.Event))
         {
-            UnlockTutorialPhone();
             stage.FocusObject = null;
             stage.IsInteractable = false;
             stage.NotSkip = true;
@@ -540,8 +512,6 @@ public sealed class TutorialManager : MonoBehaviour
         UpdateFocusObject(stage.FocusObject);
         UpdateCharacters();
         UpdateDialogue();
-        if (stage.Event == "InstanceRecruit")
-            ExecuteInstanceRecruitEvent();
         if (IsReturnHeroEvent(stage.Event))
             ReturnTutorialHeroInScene();
         GameSaveSystem.RequestAutosave();
@@ -586,6 +556,9 @@ public sealed class TutorialManager : MonoBehaviour
                 break;
             case "waitMail":
                 ExecuteWaitMailEvent(stageEvent.waitToInstance);
+                break;
+            case "InstanceRecruit":
+                ExecuteInstanceRecruitEvent();
                 break;
             case "disableMissionComponents":
                 tutorialQuestMail?.SetMissionComponentsActive(false);
@@ -641,9 +614,6 @@ public sealed class TutorialManager : MonoBehaviour
     private void ExecuteInstanceRecruitEvent()
     {
         Main_Referencer references = Main_Referencer.Instance;
-        if (references.manager.questManager.IsAcceptedMissionInProgress(references.quest.tutorialQuest))
-            return;
-
         CreateQuest_Data recruitQuest = references.quest.tutorialRecruitQuest;
 
         if (recruitQuest == null)
@@ -677,15 +647,14 @@ public sealed class TutorialManager : MonoBehaviour
             tutorialRecruitQuestMail = recruitMail;
         }
 
-        if (tutorialRecruitQuestMail != null)
-            references.manager.telephoneManager.StartTutorialRinging();
+        references.manager.telephoneManager.StartTutorialRinging();
     }
 
     private static bool IsWaitDoneEvent(string eventId) =>
         string.Equals(eventId, "WaitDone", System.StringComparison.OrdinalIgnoreCase) ||
         string.Equals(eventId, "WaitToDone", System.StringComparison.OrdinalIgnoreCase);
 
-    internal static bool IsWaitJournalEvent(string eventId) =>
+    private static bool IsWaitJournalEvent(string eventId) =>
         string.Equals(eventId, "WaitJournal", System.StringComparison.OrdinalIgnoreCase);
 
     internal static bool IsWaitForBillEvent(string eventId) =>
@@ -1210,23 +1179,6 @@ public sealed class TutorialManager : MonoBehaviour
 
     public void NextStage()
     {
-        if (!tutorialIntroRunning && tutorial.CurrentDialogueId == FirstMissionWaitEntryId)
-        {
-            waitingForHeroReturn = true;
-            RestorePhoneSorting();
-            foreach (TutorialReferer.TalkerReference talker in tutorial.Talkers)
-            {
-                if (talker.Name != tutorial.CurrentStage.Talker)
-                    continue;
-
-                talker.Chat_Scene?.SetActive(false);
-                break;
-            }
-            UpdateSpaceTexts(false);
-            UnlockTutorialPhone();
-            return;
-        }
-
         AdvanceStage();
     }
 
@@ -1245,14 +1197,7 @@ public sealed class TutorialManager : MonoBehaviour
             return;
 
         Time.timeScale = timeScaleBeforeTutorial > 0f ? timeScaleBeforeTutorial : 1f;
-        UnlockTutorialPhone();
         AdvanceStage();
-    }
-
-    private void UnlockTutorialPhone()
-    {
-        Main_Referencer.Instance.manager.questManager.TutorialPhoneLocked = false;
-        visual.closeVoiceMailButton.gameObject.SetActive(true);
     }
 
     private void AdvanceStage()

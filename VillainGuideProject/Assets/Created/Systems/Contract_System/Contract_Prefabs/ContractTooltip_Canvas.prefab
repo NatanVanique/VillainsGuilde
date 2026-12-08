@@ -3115,8 +3115,8 @@ GameObject:
   - component: {fileID: 4733568093146479606}
   - component: {fileID: 3741127695696019716}
   - component: {fileID: 4035357896794614567}
-  - component: {fileID: 8910959249941700072}
   - component: {fileID: 8855747493891266820}
+  - component: {fileID: 2014392055914833385}
   m_Layer: 0
   m_Name: Return
   m_TagString: Untagged
@@ -3287,7 +3287,24 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
---- !u!114 &8910959249941700072
+--- !u!114 &8855747493891266820
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3685495436089957951}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8c552f2e5cc03924889b4f42ca2c5bc5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ButtonHover
+  normalScale: 1
+  hoverScale: 1.1
+  pressedScale: 1.2
+  duration: 0.22
+  pressDuration: 0.08
+--- !u!114 &2014392055914833385
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -3312,7 +3329,7 @@ MonoBehaviour:
   m_UpdateString:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 0}
+      - m_Target: {fileID: 4035357896794614567}
         m_TargetAssemblyTypeName: TMPro.TMP_Text, Unity.TextMeshPro
         m_MethodName: set_text
         m_Mode: 0
@@ -3327,23 +3344,6 @@ MonoBehaviour:
   references:
     version: 2
     RefIds: []
---- !u!114 &8855747493891266820
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3685495436089957951}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 8c552f2e5cc03924889b4f42ca2c5bc5, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::ButtonHover
-  normalScale: 1
-  hoverScale: 1.1
-  pressedScale: 1.2
-  duration: 0.22
-  pressDuration: 0.08
 --- !u!1 &3952716011586095960
 GameObject:
   m_ObjectHideFlags: 0

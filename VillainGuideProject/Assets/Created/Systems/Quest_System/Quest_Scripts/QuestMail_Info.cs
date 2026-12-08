@@ -54,16 +54,6 @@ public class QuestMail_Info : MonoBehaviour
     internal bool IsResolved => resolved;
     internal CreateQuest_Data QuestData => questData;
 
-    private bool IsTutorialRecruitMail
-    {
-        get
-        {
-            Main_Referencer references = Main_Referencer.Instance;
-            return references.value.curState_GameValues == ValuesReferencer.GameStates.Tutorial &&
-                   questData == references.quest.tutorialRecruitQuest;
-        }
-    }
-
     private bool CanUseTutorialMissionButton(Button button)
     {
         Main_Referencer references = Main_Referencer.Instance;
@@ -80,8 +70,7 @@ public class QuestMail_Info : MonoBehaviour
         {
             questId = questData.SaveId,
             assignedMonsterId = AssignedMonster?.monstersProfile.SaveId,
-            remaining = IsTutorialRecruitMail ? questData.timeToAcceptSeconds :
-                Mathf.Max(0f, responseDeadline - GameplayPause.TimeSeconds),
+            remaining = Mathf.Max(0f, responseDeadline - GameplayPause.TimeSeconds),
             infoOpen = viewingInfo && Main_Referencer.Instance.visual.infoVision.activeSelf
         };
     }
@@ -140,8 +129,7 @@ public class QuestMail_Info : MonoBehaviour
 
         AssignMonster(assigned);
 
-        responseDeadline = GameplayPause.TimeSeconds +
-            (IsTutorialRecruitMail ? questData.timeToAcceptSeconds : remaining);
+        responseDeadline = GameplayPause.TimeSeconds + remaining;
 
         Main_Referencer.Instance.manager.questManager.StartResponseTimer(this);
     }
@@ -187,15 +175,6 @@ public class QuestMail_Info : MonoBehaviour
     {
         if (resolved)
             return false;
-
-        if (IsTutorialRecruitMail)
-        {
-            responseDeadline = GameplayPause.TimeSeconds + questData.timeToAcceptSeconds;
-            SetResponseTimerFill(1f);
-            monstersButton.interactable = Main_Referencer.Instance.manager.monsterManager
-                .HasTutorialSelectionCandidate(this);
-            return true;
-        }
 
         if (GameplayPause.IsPaused)
             return true;
@@ -528,9 +507,6 @@ public class QuestMail_Info : MonoBehaviour
 
     private void DeclineQuest()
     {
-        if (IsTutorialRecruitMail)
-            return;
-
         ResolveQuest(accepted: false);
     }
 
@@ -556,7 +532,7 @@ public class QuestMail_Info : MonoBehaviour
         references.manager.questManager.ResolveQuest(
             questData,
             monster,
-            accepted && (IsTutorialRecruitMail || GameplayPause.TimeSeconds < responseDeadline));
+            accepted && GameplayPause.TimeSeconds < responseDeadline);
 
         references.manager.monsterManager.OnQuestMailResolved(this);
     }
