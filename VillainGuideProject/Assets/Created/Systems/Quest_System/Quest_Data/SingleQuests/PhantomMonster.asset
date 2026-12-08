@@ -53,7 +53,8 @@ MonoBehaviour:
   winMargin: 0
   timeToDoneSeconds: 30
   timeToAcceptSeconds: 30
-  powersToWin: 
+  powersToWin:
+  - 2
   statsToWin: 2
   statusRequirements:
   - requerimenttype: 2
@@ -63,15 +64,15 @@ MonoBehaviour:
   - requerimenttype: 6
     requerimentValue: 0.35
   haspopularityXpReward: 1
-  popularityXpEarned: 22
+  popularityXpEarned: 6
   hasCharacterXpReward: 1
-  characterXpEarned: 28
+  characterXpEarned: 8
   hasCoinsReward: 1
-  coinsEarned: 24
+  coinsEarned: 6
   hasCharacterReward: 1
   monsterRewardOptions:
   - {fileID: 11400000, guid: 73cf047be816af94e890201373bc1e5a, type: 2}
-  - {fileID: 11400000, guid: 5fa2f2d6679c9164196703ff688b2b89, type: 2}
+  - {fileID: 11400000, guid: 370b40ad437ec2f40baab17f28fb29f9, type: 2}
   references:
     version: 2
     RefIds: []

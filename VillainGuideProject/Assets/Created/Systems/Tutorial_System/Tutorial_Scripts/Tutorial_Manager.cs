@@ -11,6 +11,8 @@ public sealed class TutorialManager : MonoBehaviour
     private const long MissionDetailsTutorialEntryId = 1808344702993L;
     private const long SelectHeroTutorialEntryId = 1808344703000L;
     private const long AcceptMissionTutorialEntryId = 4693803556866L;
+    private const long AssistantRewardTutorialEntryId = 947097515745280L;
+    private const long AssistantDetailsTutorialEntryId = 947097515745281L;
 
     private readonly struct FocusOutlineRect
     {
@@ -62,6 +64,8 @@ public sealed class TutorialManager : MonoBehaviour
     private Tween moneyShowerTween;
     private Tween waitMailTween;
     private QuestMail_Info tutorialQuestMail;
+    private QuestMail_Info tutorialRecruitQuestMail;
+    private Button tutorialRecruitAcceptFocusButton;
     private string activeStageEventId;
     private int originalMoneyCanvasSortingOrder;
     private bool originalMoneyCanvasOverrideSorting;
@@ -85,14 +89,19 @@ public sealed class TutorialManager : MonoBehaviour
     {
         tutorial = Main_Referencer.Instance.tutorial;
         visual = Main_Referencer.Instance.visual;
+        EnsureAtlasSceneImageCanvasOrder();
         sceneTutorialCanvasGroup = tutorial.scene_canvasTutorial.GetComponent<CanvasGroup>();
         if (sceneTutorialCanvasGroup == null)
             sceneTutorialCanvasGroup = tutorial.scene_canvasTutorial.AddComponent<CanvasGroup>();
-        skipTutorialButtonCanvasGroup = visual.skipTutorialButton.GetComponent<CanvasGroup>();
-        if (skipTutorialButtonCanvasGroup == null)
-            skipTutorialButtonCanvasGroup = visual.skipTutorialButton.gameObject.AddComponent<CanvasGroup>();
-        visual.skipTutorialButton.onClick.AddListener(SkipTutorial);
-        visual.skipTutorialButton.gameObject.SetActive(false);
+        ResolveSkipTutorialButton();
+        if (visual.skipTutorialButton != null)
+        {
+            skipTutorialButtonCanvasGroup = visual.skipTutorialButton.GetComponent<CanvasGroup>();
+            if (skipTutorialButtonCanvasGroup == null)
+                skipTutorialButtonCanvasGroup = visual.skipTutorialButton.gameObject.AddComponent<CanvasGroup>();
+            visual.skipTutorialButton.onClick.AddListener(SkipTutorial);
+            visual.skipTutorialButton.gameObject.SetActive(false);
+        }
         if (sceneTutorialCanvasGroup != null)
             sceneTutorialCanvasGroup.blocksRaycasts = true;
         if (skipTutorialButtonCanvasGroup != null)
@@ -141,6 +150,51 @@ public sealed class TutorialManager : MonoBehaviour
         }
     }
 
+    private void ResolveSkipTutorialButton()
+    {
+        if (visual.skipTutorialButton != null || tutorial.popUp_CanvasTutorial == null)
+            return;
+
+        foreach (Button button in tutorial.popUp_CanvasTutorial.GetComponentsInChildren<Button>(true))
+        {
+            if (button.gameObject.name == "SkipTutorial_Button")
+            {
+                visual.skipTutorialButton = button;
+                return;
+            }
+        }
+    }
+
+    private void EnsureAtlasSceneImageCanvasOrder()
+    {
+        if (tutorial.Talkers == null || tutorial.scene_canvasTutorial == null)
+            return;
+
+        foreach (TutorialReferer.TalkerReference talker in tutorial.Talkers)
+        {
+            if (talker.Name != "Atlas" || talker.Person_Scene == null)
+                continue;
+
+            Image atlasImage = talker.Person_Scene.GetComponentInChildren<Image>(true);
+            if (atlasImage == null)
+                return;
+
+            Canvas atlasCanvas = atlasImage.GetComponent<Canvas>();
+            if (atlasCanvas == null)
+                atlasCanvas = atlasImage.gameObject.AddComponent<Canvas>();
+
+            atlasCanvas.overrideSorting = true;
+            int barsOrder = 3;
+            if (visual.barsCanvas_Bars != null)
+            {
+                foreach (Canvas barsCanvas in visual.barsCanvas_Bars.GetComponentsInChildren<Canvas>(true))
+                    barsOrder = Mathf.Max(barsOrder, barsCanvas.sortingOrder);
+            }
+            atlasCanvas.sortingOrder = Mathf.Max(atlasCanvas.sortingOrder, barsOrder + 1);
+            return;
+        }
+    }
+
     private void Update()
     {
         if (GameplayPause.IsPaused)
@@ -160,9 +214,58 @@ public sealed class TutorialManager : MonoBehaviour
             return;
         }
 
+        JournalManager journalManager = Main_Referencer.Instance.manager.journalManager;
+        bool journalOpen = journalManager != null && journalManager.IsOpen;
+        BillManager billManager = Main_Referencer.Instance.manager.billManager;
+        bool billOpen = billManager != null && billManager.IsOpen;
+        TutorialReferer.TutorialStage currentStage =
+            tutorial.tutorialStages_StageTutorial[tutorial.curStage_StageTutorial - 1];
+
         if (Keyboard.current != null && Keyboard.current.spaceKey.wasPressedThisFrame &&
-            !tutorial.tutorialStages_StageTutorial[tutorial.curStage_StageTutorial - 1].NotSkip)
+            !currentStage.NotSkip)
+        {
+            if (tutorialIntroRunning)
+            {
+                introSequence?.Kill();
+                introSequence = null;
+                foreach (KeyValuePair<RectTransform, Vector2> position in originalPersonPositions)
+                    position.Key.anchoredPosition = position.Value;
+                tutorialIntroRunning = false;
+                pendingAutomaticStageAdvance = false;
+            }
+
             NextStage();
+            return;
+        }
+
+        if (IsWaitForBillEvent(currentStage.Event))
+        {
+            Time.timeScale = timeScaleBeforeTutorial > 0f ? timeScaleBeforeTutorial : 1f;
+            if (billOpen)
+            {
+                AdvanceStage();
+                Time.timeScale = 0f;
+            }
+            return;
+        }
+
+        if (IsWaitJournalEvent(currentStage.Event))
+        {
+            Time.timeScale = timeScaleBeforeTutorial > 0f ? timeScaleBeforeTutorial : 1f;
+            if (journalOpen)
+            {
+                AdvanceStage();
+                Time.timeScale = 0f;
+            }
+            return;
+        }
+
+        Time.timeScale = journalOpen
+            ? 0f
+            : Main_Referencer.Instance.manager.questManager.HasAcceptedMissionInProgress
+                ? (timeScaleBeforeTutorial > 0f ? timeScaleBeforeTutorial : 1f)
+                : 0f;
+
     }
 
     private void LateUpdate()
@@ -217,13 +320,14 @@ public sealed class TutorialManager : MonoBehaviour
 
         tutorialIntroRunning = true;
         tutorialQuestMail = null;
+        tutorialRecruitQuestMail = null;
         foreach (QuestMail_Info mail in visual.questMailContainer_VoiceMail.GetComponentsInChildren<QuestMail_Info>(true))
         {
             if (mail.QuestData == Main_Referencer.Instance.quest.tutorialQuest)
-            {
                 tutorialQuestMail = mail;
-                break;
-            }
+
+            if (mail.QuestData == Main_Referencer.Instance.quest.tutorialRecruitQuest)
+                tutorialRecruitQuestMail = mail;
         }
 
         UpdateStage();
@@ -232,7 +336,8 @@ public sealed class TutorialManager : MonoBehaviour
 
     private void SkipTutorial()
     {
-        if (!tutorialActive || !visual.skipTutorialButton.gameObject.activeInHierarchy || GameplayPause.IsPaused)
+        if (!tutorialActive || visual.skipTutorialButton == null ||
+            !visual.skipTutorialButton.gameObject.activeInHierarchy || GameplayPause.IsPaused)
             return;
 
         CompleteTutorial();
@@ -307,7 +412,8 @@ public sealed class TutorialManager : MonoBehaviour
         }
         tutorialIntroRunning = false;
         tutorialActive = false;
-        visual.skipTutorialButton.gameObject.SetActive(false);
+        if (visual.skipTutorialButton != null)
+            visual.skipTutorialButton.gameObject.SetActive(false);
         if (sceneTutorialCanvasGroup != null)
             sceneTutorialCanvasGroup.blocksRaycasts = true;
         if (skipTutorialButtonCanvasGroup != null)
@@ -326,6 +432,9 @@ public sealed class TutorialManager : MonoBehaviour
         references.visual.returnInfoButton.gameObject.SetActive(true);
         if (tutorialQuestMail != null && !tutorialQuestMail.IsResolved)
             tutorialQuestMail.SetMissionComponentsActive(true);
+        if (tutorialRecruitQuestMail != null && !tutorialRecruitQuestMail.IsResolved &&
+            tutorialRecruitQuestMail.DeclineButton != null)
+            tutorialRecruitQuestMail.DeclineButton.gameObject.SetActive(true);
         references.manager.questManager.CloseTutorialVoiceMail();
         references.manager.roomManager.SetTutorialNavigationLocked(false);
         UpdateSpaceTexts(false);
@@ -334,7 +443,7 @@ public sealed class TutorialManager : MonoBehaviour
         tutorial.popUp_CanvasTutorial.SetActive(false);
         tutorial.scene_canvasTutorial.SetActive(false);
         Main_Referencer.Instance.value.SetPopupOpen(gameObject, false);
-        Time.timeScale = timeScaleBeforeTutorial;
+        Time.timeScale = timeScaleBeforeTutorial > 0f ? timeScaleBeforeTutorial : 1f;
         if (tutorialEventSystem != null)
             tutorialEventSystem.sendNavigationEvents = originalSendNavigationEvents;
         tutorialEventSystem = null;
@@ -347,13 +456,53 @@ public sealed class TutorialManager : MonoBehaviour
 
         tutorial.curStage_StageTutorial = Mathf.Clamp(tutorial.curStage_StageTutorial, 1, tutorial.tutorialStages_StageTutorial.Length);
         TutorialReferer.TutorialStage stage = tutorial.tutorialStages_StageTutorial[tutorial.curStage_StageTutorial - 1];
+        if (IsWaitDoneEvent(stage.Event) && tutorialRecruitQuestMail != null)
+        {
+            stage.FocusObject = tutorialRecruitQuestMail.FocusBackground;
+            stage.IsInteractable = true;
+            stage.NotSkip = true;
+            if (stage.FocusObject == null)
+                stage.IsInteractable = false;
+            tutorial.tutorialStages_StageTutorial[tutorial.curStage_StageTutorial - 1] = stage;
+        }
+        else if (IsWaitJournalEvent(stage.Event))
+        {
+            stage.FocusObject = null;
+            stage.IsInteractable = false;
+            stage.NotSkip = true;
+            tutorial.tutorialStages_StageTutorial[tutorial.curStage_StageTutorial - 1] = stage;
+        }
+        else if (IsWaitForBillEvent(stage.Event))
+        {
+            stage.FocusObject = null;
+            stage.IsInteractable = false;
+            stage.NotSkip = true;
+            tutorial.tutorialStages_StageTutorial[tutorial.curStage_StageTutorial - 1] = stage;
+        }
+        else if (stage.dialogue != null &&
+                 stage.dialogue.TableEntryReference.KeyId == AssistantRewardTutorialEntryId)
+        {
+            stage.FocusObject = Main_Referencer.Instance.manager.contractManager.TutorialRewardCardBackground;
+            tutorial.tutorialStages_StageTutorial[tutorial.curStage_StageTutorial - 1] = stage;
+        }
+        else if (stage.dialogue != null &&
+                 stage.dialogue.TableEntryReference.KeyId == AssistantDetailsTutorialEntryId)
+        {
+            Button rewardInfoButton = Main_Referencer.Instance.manager.contractManager.TutorialRewardInfoButton;
+            stage.FocusObject = rewardInfoButton != null ? rewardInfoButton.gameObject : null;
+            tutorial.tutorialStages_StageTutorial[tutorial.curStage_StageTutorial - 1] = stage;
+        }
+
         EndStageEvent();
         ExecuteStageEvent(stage.Event);
-        visual.skipTutorialButton.gameObject.SetActive(GameSaveSystem.CanSkipTutorial && !stage.HideSkipTutorialButton);
+        if (visual.skipTutorialButton != null)
+            visual.skipTutorialButton.gameObject.SetActive(!stage.HideSkipTutorialButton);
         UpdateSpaceTexts(!stage.NotSkip);
         UpdateFocusObject(stage.FocusObject);
         UpdateCharacters();
         UpdateDialogue();
+        if (IsReturnHeroEvent(stage.Event))
+            ReturnTutorialHeroInScene();
         GameSaveSystem.RequestAutosave();
     }
 
@@ -371,6 +520,18 @@ public sealed class TutorialManager : MonoBehaviour
         if (string.IsNullOrEmpty(eventId))
             return;
 
+        if (IsWaitDoneEvent(eventId) || IsWaitJournalEvent(eventId) || IsWaitForBillEvent(eventId))
+        {
+            activeStageEventId = eventId;
+            return;
+        }
+
+        if (IsReturnHeroEvent(eventId))
+        {
+            activeStageEventId = eventId;
+            return;
+        }
+
         int eventIndex = System.Array.FindIndex(tutorial.StageEvents, stageEvent => stageEvent.Id == eventId);
         if (eventIndex < 0)
             return;
@@ -384,6 +545,9 @@ public sealed class TutorialManager : MonoBehaviour
                 break;
             case "waitMail":
                 ExecuteWaitMailEvent(stageEvent.waitToInstance);
+                break;
+            case "InstanceRecruit":
+                ExecuteInstanceRecruitEvent();
                 break;
             case "disableMissionComponents":
                 tutorialQuestMail.SetMissionComponentsActive(false);
@@ -404,10 +568,102 @@ public sealed class TutorialManager : MonoBehaviour
             case "addAcceptButton":
                 tutorialQuestMail.AcceptButton.gameObject.SetActive(true);
                 break;
+            case "removeContractButton":
+            case "RemoveContractButton":
+                Main_Referencer.Instance.visual.hireButton_ContractTooltip.gameObject.SetActive(false);
+                break;
+            case "addContractButton":
+            case "AddContractButton":
+                Main_Referencer.Instance.visual.hireButton_ContractTooltip.gameObject.SetActive(true);
+                break;
+            case "RemoveInteractionContract":
+            case "removeInteractionContract":
+                Main_Referencer.Instance.manager.contractManager.removeInteractionContract();
+                break;
+            case "AddInteractionContract":
+            case "addinteractincontract":
+                Main_Referencer.Instance.manager.contractManager.addinteractincontract();
+                break;
+            case "RemovePayOptions":
+                Main_Referencer.Instance.visual.payButton_Bill.gameObject.SetActive(false);
+                Main_Referencer.Instance.visual.notPayButton_Bill.gameObject.SetActive(false);
+                break;
+            case "AddPayOption":
+                Main_Referencer.Instance.visual.payButton_Bill.gameObject.SetActive(true);
+                break;
+            case "AddNotPayOption":
+                Main_Referencer.Instance.visual.notPayButton_Bill.gameObject.SetActive(true);
+                break;
             case "CloseMail":
                 Main_Referencer.Instance.manager.questManager.CloseTutorialVoiceMail();
                 break;
         }
+    }
+
+    private void ExecuteInstanceRecruitEvent()
+    {
+        Main_Referencer references = Main_Referencer.Instance;
+        CreateQuest_Data recruitQuest = references.quest.tutorialRecruitQuest;
+
+        if (recruitQuest == null)
+        {
+            Debug.LogError("Tutorial Recruit Quest is not assigned in QuestReferencer.");
+        }
+        else
+        {
+            QuestMail_Info recruitMail = null;
+            foreach (QuestMail_Info mail in references.visual.questMailContainer_VoiceMail.GetComponentsInChildren<QuestMail_Info>(true))
+            {
+                if (mail.QuestData != recruitQuest)
+                    continue;
+
+                recruitMail = mail;
+                break;
+            }
+
+            if (recruitMail == null)
+            {
+                GameObject questMail = Instantiate(
+                    references.visual.questMail_VoiceMail,
+                    references.visual.questMailContainer_VoiceMail.transform
+                );
+                recruitMail = questMail.GetComponent<QuestMail_Info>();
+                recruitMail.setInfo(recruitQuest);
+            }
+
+            if (recruitMail.DeclineButton != null)
+                recruitMail.DeclineButton.gameObject.SetActive(false);
+            tutorialRecruitQuestMail = recruitMail;
+        }
+
+        references.manager.telephoneManager.StartTutorialRinging();
+    }
+
+    private static bool IsWaitDoneEvent(string eventId) =>
+        string.Equals(eventId, "WaitDone", System.StringComparison.OrdinalIgnoreCase) ||
+        string.Equals(eventId, "WaitToDone", System.StringComparison.OrdinalIgnoreCase);
+
+    private static bool IsWaitJournalEvent(string eventId) =>
+        string.Equals(eventId, "WaitJournal", System.StringComparison.OrdinalIgnoreCase);
+
+    private static bool IsWaitForBillEvent(string eventId) =>
+        string.Equals(eventId, "waitForBill", System.StringComparison.OrdinalIgnoreCase);
+
+    private static bool IsReturnHeroEvent(string eventId) =>
+        string.Equals(eventId?.Replace(" ", string.Empty), "returnhero", System.StringComparison.OrdinalIgnoreCase);
+
+    private void ReturnTutorialHeroInScene()
+    {
+        TutorialReferer.TutorialStage stage = tutorial.tutorialStages_StageTutorial[tutorial.curStage_StageTutorial - 1];
+        if (stage.IsPopUp)
+            return;
+
+        int speakingTalkerIndex = System.Array.FindIndex(
+            tutorial.Talkers,
+            talker => talker.Name == stage.Talker
+        );
+        if (speakingTalkerIndex >= 0 && tutorial.Talkers[speakingTalkerIndex].Person_Scene != null)
+            tutorial.Talkers[speakingTalkerIndex].Person_Scene.SetActive(true);
     }
 
     private void EndStageEvent()
@@ -538,11 +794,18 @@ public sealed class TutorialManager : MonoBehaviour
         startColor.a = 1f;
         float halfCycleDuration = 0.5f / Mathf.Max(0.01f, tutorial.focusPulseSpeed_StageTutorial);
 
+        bool isRecruitMissionWaitStage = IsWaitDoneEvent(stage.Event) &&
+                                         tutorialRecruitQuestMail != null &&
+                                         focusObject == tutorialRecruitQuestMail.FocusBackground;
+        bool isAssistantRewardCardBackground = stage.dialogue != null &&
+            stage.dialogue.TableEntryReference.KeyId == AssistantRewardTutorialEntryId;
         Graphic targetGraphic = focusObject.GetComponent<Graphic>();
-        bool rectangularFocus = focusObject.name == "Outline_Image" ||
+        bool rectangularFocus = isAssistantRewardCardBackground ||
+                                focusObject.name == "Outline_Image" ||
                                 targetGraphic is Image targetImage && targetImage.sprite == null;
         if (rectangularFocus)
-            CreateFocusRectOutline(focusObject.transform as RectTransform, startColor, pulseColor, halfCycleDuration);
+            CreateFocusRectOutline(focusObject.transform as RectTransform, startColor, pulseColor, halfCycleDuration,
+                hideTargetGraphic: !isRecruitMissionWaitStage && !isAssistantRewardCardBackground);
         else
         {
         foreach (Image image in focusObject.GetComponentsInChildren<Image>(true))
@@ -715,21 +978,34 @@ public sealed class TutorialManager : MonoBehaviour
             currentFocusHover.HoverChanged = SetFocusHovered;
 
             Button[] focusButtons = focusObject.GetComponentsInChildren<Button>(true);
-            if (focusButtons.Length == 0)
-                currentFocusHover.FocusClicked = AdvanceFromFocusObject;
-
-            foreach (Button button in focusButtons)
+            if (isRecruitMissionWaitStage)
             {
-                button.onClick.AddListener(AdvanceFromFocusObject);
-                activeFocusButtons.Add(button);
+                tutorialRecruitAcceptFocusButton = tutorialRecruitQuestMail.AcceptButton;
+                if (tutorialRecruitAcceptFocusButton != null)
+                    tutorialRecruitAcceptFocusButton.onClick.AddListener(AdvanceAfterRecruitMissionAccepted);
+            }
+            else if (focusButtons.Length == 0)
+                currentFocusHover.FocusClicked = AdvanceFromFocusObject;
+            else
+            {
+                foreach (Button button in focusButtons)
+                {
+                    button.onClick.AddListener(AdvanceFromFocusObject);
+                    activeFocusButtons.Add(button);
+                }
             }
         }
     }
 
-    private void CreateFocusRectOutline(RectTransform target, Color startColor, Color pulseColor, float halfCycleDuration)
+    private void CreateFocusRectOutline(
+        RectTransform target,
+        Color startColor,
+        Color pulseColor,
+        float halfCycleDuration,
+        bool hideTargetGraphic = true)
     {
         Graphic targetGraphic = target.GetComponent<Graphic>();
-        if (targetGraphic != null)
+        if (hideTargetGraphic && targetGraphic != null)
         {
             focusTargetOriginalGraphicColors.TryAdd(targetGraphic, targetGraphic.color);
             Color targetColor = targetGraphic.color;
@@ -851,6 +1127,9 @@ public sealed class TutorialManager : MonoBehaviour
                 button.onClick.RemoveListener(AdvanceFromFocusObject);
         }
         activeFocusButtons.Clear();
+        if (tutorialRecruitAcceptFocusButton != null)
+            tutorialRecruitAcceptFocusButton.onClick.RemoveListener(AdvanceAfterRecruitMissionAccepted);
+        tutorialRecruitAcceptFocusButton = null;
 
         foreach (GameObject outlineObject in activeFocusOutlineObjects)
         {
@@ -893,6 +1172,16 @@ public sealed class TutorialManager : MonoBehaviour
         AdvanceStage();
     }
 
+    private void AdvanceAfterRecruitMissionAccepted()
+    {
+        CreateQuest_Data recruitQuest = Main_Referencer.Instance.quest.tutorialRecruitQuest;
+        if (!Main_Referencer.Instance.manager.questManager.IsAcceptedMissionInProgress(recruitQuest))
+            return;
+
+        Time.timeScale = timeScaleBeforeTutorial > 0f ? timeScaleBeforeTutorial : 1f;
+        AdvanceStage();
+    }
+
     private void AdvanceStage()
     {
         if (tutorialIntroRunning)
@@ -930,19 +1219,23 @@ public sealed class TutorialManager : MonoBehaviour
         if (stage.IsPopUp)
         {
             GameObject sceneCanvas = tutorial.scene_canvasTutorial;
-            sceneCanvas.SetActive(visual.skipTutorialButton.gameObject.activeSelf);
-            sceneTutorialCanvasGroup.blocksRaycasts = false;
-            skipTutorialButtonCanvasGroup.ignoreParentGroups = true;
             if (sceneCanvas.activeSelf)
             {
                 sceneCanvas.transform.DOKill();
                 sceneCanvas.transform.localScale = Vector3.one;
             }
+            sceneCanvas.SetActive(false);
+            if (sceneTutorialCanvasGroup != null)
+                sceneTutorialCanvasGroup.blocksRaycasts = false;
+            if (skipTutorialButtonCanvasGroup != null)
+                skipTutorialButtonCanvasGroup.ignoreParentGroups = true;
         }
         else
         {
-            sceneTutorialCanvasGroup.blocksRaycasts = true;
-            skipTutorialButtonCanvasGroup.ignoreParentGroups = false;
+            if (sceneTutorialCanvasGroup != null)
+                sceneTutorialCanvasGroup.blocksRaycasts = true;
+            if (skipTutorialButtonCanvasGroup != null)
+                skipTutorialButtonCanvasGroup.ignoreParentGroups = false;
             tutorial.popUp_CanvasTutorial.SetActive(false);
         }
         if (!activeCanvas.activeSelf)
@@ -952,6 +1245,22 @@ public sealed class TutorialManager : MonoBehaviour
             activeCanvas.transform.DOScale(Vector3.one, tutorial.colorTransitionDuration_StageTutorial).SetUpdate(true);
         }
         Main_Referencer.Instance.value.SetPopupOpen(gameObject, tutorialIntroRunning || stage.IsPopUp);
+        if (IsWaitJournalEvent(stage.Event))
+        {
+            foreach (TutorialReferer.TalkerReference talkerWithoutJournal in tutorial.Talkers)
+            {
+                if (talkerWithoutJournal.Person_Scene != null)
+                    talkerWithoutJournal.Person_Scene.SetActive(false);
+                if (talkerWithoutJournal.Person_Popup != null)
+                    talkerWithoutJournal.Person_Popup.SetActive(false);
+                if (talkerWithoutJournal.Chat_Scene != null)
+                    talkerWithoutJournal.Chat_Scene.SetActive(false);
+                if (talkerWithoutJournal.Chat_PopUp != null)
+                    talkerWithoutJournal.Chat_PopUp.SetActive(false);
+            }
+            return;
+        }
+
         int talkerIndex = System.Array.FindIndex(tutorial.Talkers, talker => talker.Name == stage.Talker);
 
         if (talkerIndex < 0)
@@ -963,6 +1272,8 @@ public sealed class TutorialManager : MonoBehaviour
             bool isSpeaking = i == talkerIndex;
             if (talker.Person_Scene != null)
                 talker.Person_Scene.SetActive(!stage.IsPopUp);
+            if (isSpeaking && stage.IsPopUp && talker.Person_Popup != null)
+                talker.Person_Popup.SetActive(true);
             if (talker.Chat_Scene != null)
                 talker.Chat_Scene.SetActive(isSpeaking && !stage.IsPopUp && !tutorialIntroRunning);
             if (talker.Chat_PopUp != null)
@@ -1026,6 +1337,18 @@ public sealed class TutorialManager : MonoBehaviour
     public void UpdateDialogue()
     {
         TutorialReferer.TutorialStage stage = tutorial.tutorialStages_StageTutorial[tutorial.curStage_StageTutorial - 1];
+        if (stage.dialogue == null || stage.dialogue.IsEmpty)
+        {
+            foreach (TutorialReferer.TalkerReference talkerWithoutDialogue in tutorial.Talkers)
+            {
+                if (talkerWithoutDialogue.Chat_Scene != null)
+                    talkerWithoutDialogue.Chat_Scene.SetActive(false);
+                if (talkerWithoutDialogue.Chat_PopUp != null)
+                    talkerWithoutDialogue.Chat_PopUp.SetActive(false);
+            }
+            return;
+        }
+
         int talkerIndex = System.Array.FindIndex(tutorial.Talkers, talker => talker.Name == stage.Talker);
 
         if (talkerIndex < 0)

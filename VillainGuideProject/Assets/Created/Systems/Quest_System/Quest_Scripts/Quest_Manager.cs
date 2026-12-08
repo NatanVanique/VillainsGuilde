@@ -21,6 +21,10 @@ public sealed class QuestManager : MonoBehaviour
     private float? timeScaleBeforeQuestUi;
 
     internal bool IsQuestUiPaused => timeScaleBeforeQuestUi.HasValue;
+    internal bool HasAcceptedMissionInProgress => timedMissions.Exists(mission => mission.accepted);
+
+    internal bool IsAcceptedMissionInProgress(CreateQuest_Data quest) =>
+        timedMissions.Exists(mission => mission.accepted && mission.quest == quest);
 
     private sealed class TimedMission
     {
@@ -164,7 +168,13 @@ public sealed class QuestManager : MonoBehaviour
 
     private static bool MeetsQuestRequirements(CreateQuest_Data quest, MonsterReferencer.Monsters monster)
     {
-        if (monster == null)
+        if (monster == null || monster.monstersProfile == null)
+        {
+            return false;
+        }
+
+        if (quest.powersToWin != null && quest.powersToWin.Length > 0 &&
+            Array.IndexOf(quest.powersToWin, monster.monstersProfile.mainPower) < 0)
         {
             return false;
         }
@@ -241,7 +251,9 @@ public sealed class QuestManager : MonoBehaviour
     {
         TutorialPhoneLocked = false;
         VisualReferencer visual = Main_Referencer.Instance.visual;
-        if (!visual.openPhone.activeSelf)
+        bool voiceMailOpen = visual.voiceMailCanvas_voiceMail.activeSelf;
+        bool phoneOpen = visual.openPhone.activeSelf;
+        if (!voiceMailOpen && !phoneOpen)
             return;
 
         if (visual.infoVision.activeSelf && OpenQuestInfo != null)
@@ -314,6 +326,9 @@ public sealed class QuestManager : MonoBehaviour
     
     public bool AddQuest(CreateQuest_Data.QuestType type)
     {
+        if (Main_Referencer.Instance.value.curState_GameValues == ValuesReferencer.GameStates.Tutorial)
+            return false;
+
         CreateQuest_Data data = null;
 
         if (type == CreateQuest_Data.QuestType.Single)
@@ -412,7 +427,7 @@ public sealed class QuestManager : MonoBehaviour
         foreach (QuestReferencer.QuestReference reference in singleQuests)
         {
             if (reference?.quest != null && reference.quest.minPopularity <= popularity &&
-                !IsQuestActive(reference.quest))
+                !IsQuestActive(reference.quest) && HasEligibleMissionMonster(reference.quest))
             {
                 available.Add(reference.quest);
             }
@@ -442,12 +457,30 @@ public sealed class QuestManager : MonoBehaviour
                 if (IsQuestActive(reference.quest))
                     return null;
 
+                if (!HasEligibleMissionMonster(reference.quest))
+                    return null;
+
                 nextRouteIndex++;
                 return reference.quest;
             }
         }
 
         return null;
+    }
+
+    private bool HasEligibleMissionMonster(CreateQuest_Data quest)
+    {
+        foreach (MonsterReferencer.Monsters monster in Main_Referencer.Instance.monster.monsters)
+        {
+            if (monster == null || monster.monstersProfile == null || !monster.contracted ||
+                !monster.monstersProfile.canBeSentOnMissions || IsMonsterOnMission(monster))
+                continue;
+
+            if (MeetsQuestRequirements(quest, monster))
+                return true;
+        }
+
+        return false;
     }
 
     private bool IsQuestActive(CreateQuest_Data quest)

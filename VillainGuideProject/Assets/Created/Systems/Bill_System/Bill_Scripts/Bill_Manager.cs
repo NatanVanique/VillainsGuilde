@@ -33,6 +33,7 @@ public sealed class BillManager : MonoBehaviour
         }
 
         view.Initialize(titleThe, titleBill, Pay, Decline);
+        references.visual.RegisterBillOptionButtons(view.PayButton, view.NotPayButton);
         Managers.dayCicleManager.BillTime += Schedule;
     }
 

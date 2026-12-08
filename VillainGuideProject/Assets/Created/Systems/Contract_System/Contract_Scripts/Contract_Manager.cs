@@ -27,6 +27,10 @@ public sealed class ContractManager : MonoBehaviour
     private float lastContainerWidth = -1f;
     private float lastContainerHeight = -1f;
     private int lastLaidOutCardCount = -1;
+    private bool contractCardInteractionEnabled = true;
+
+    internal Button TutorialRewardInfoButton => cards.Count > 0 ? cards[0].InfoButton : null;
+    internal GameObject TutorialRewardCardBackground => cards.Count > 0 ? cards[0].Background : null;
 
     private void Start()
     {
@@ -81,6 +85,16 @@ public sealed class ContractManager : MonoBehaviour
     {
         if (quest != null && quest.hasCharacterReward && GetAvailableCandidates(quest).Count > 0)
             pendingRewards.Enqueue(quest);
+    }
+
+    internal void QueueTutorialReward(CreateQuest_Data quest)
+    {
+        if (Main_Referencer.Instance.value.curState_GameValues != ValuesReferencer.GameStates.Tutorial ||
+            quest == null || !quest.hasCharacterReward || pendingRewards.Contains(quest) ||
+            GetAvailableCandidates(quest).Count == 0)
+            return;
+
+        pendingRewards.Enqueue(quest);
     }
 
     internal int CountAvailableChoices()
@@ -182,6 +196,7 @@ public sealed class ContractManager : MonoBehaviour
             ContractMonsterCard card = Instantiate(visual.contractCard_LookingForJob,
                 visual.contractCardContainer_LookingForJob.transform).GetComponent<ContractMonsterCard>();
             card.Bind(candidates[i].monstersProfile, () => OpenTooltip(index));
+            card.SetInteractionEnabled(contractCardInteractionEnabled);
             cards.Add(card);
             buttons[i] = card.InfoButton;
         }
@@ -191,6 +206,20 @@ public sealed class ContractManager : MonoBehaviour
         Canvas.ForceUpdateCanvases();
         FitCardsToContainer();
     }
+
+    internal void SetContractCardInteraction(bool enabled)
+    {
+        contractCardInteractionEnabled = enabled;
+        foreach (ContractMonsterCard card in cards)
+        {
+            if (card != null)
+                card.SetInteractionEnabled(enabled);
+        }
+    }
+
+    public void removeInteractionContract() => SetContractCardInteraction(false);
+
+    public void addinteractincontract() => SetContractCardInteraction(true);
 
     private void FitCardsToContainer()
     {

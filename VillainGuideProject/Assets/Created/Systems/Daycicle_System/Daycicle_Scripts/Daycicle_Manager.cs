@@ -292,6 +292,32 @@ public sealed class DaycicleManager : MonoBehaviour
             HourAdd();
     }
 
+    internal void AdvanceByMinutes(float minutes)
+    {
+        if (minutes <= 0f || float.IsNaN(minutes) || float.IsInfinity(minutes))
+            return;
+
+        ValuesReferencer values = Main_Referencer.Instance.value;
+        float secondsPerHour = Mathf.Max(
+            0.01f,
+            values.dayInMinutes_HourValues * 60f / 24f);
+        GameplayPause.AdvanceGameTime(secondsPerHour * (minutes / 60f));
+        float remaining = curtime + secondsPerHour * (minutes / 60f);
+
+        curtime = 0f;
+        while (remaining >= secondsPerHour)
+        {
+            remaining -= secondsPerHour;
+            HourAdd();
+        }
+
+        curtime = remaining;
+        RefreshClock();
+        RefreshClockText();
+        RefreshSky();
+        GameSaveSystem.RequestAutosave();
+    }
+
     private void HourAdd()
     {
         if (Main_Referencer.Instance.value.currentHour_HourValues >= 23)

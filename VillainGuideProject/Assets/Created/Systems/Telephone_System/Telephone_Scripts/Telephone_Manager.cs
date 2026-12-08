@@ -13,6 +13,8 @@ public sealed class TelephoneManager : MonoBehaviour, IPointerEnterHandler, IPoi
     private double ringEndsAt;
     private int callCountDay = -1;
     private int callsToday;
+    private AnimatorUpdateMode tutorialRingPreviousUpdateMode;
+    private bool hasTutorialAnimatorUpdateMode;
 
     private float TickInterval => Mathf.Max(0f,
         Main_Referencer.Instance.value.dayInMinutes_HourValues * 60f / 24f *
@@ -81,6 +83,9 @@ public sealed class TelephoneManager : MonoBehaviour, IPointerEnterHandler, IPoi
     private void TryRinging()
     {
         ValuesReferencer values = Main_Referencer.Instance.value;
+        if (values.curState_GameValues == ValuesReferencer.GameStates.Tutorial)
+            return;
+
         if (values.telephoneRinging)
             return;
 
@@ -147,6 +152,24 @@ public sealed class TelephoneManager : MonoBehaviour, IPointerEnterHandler, IPoi
         ringRoutine = StartCoroutine(StopRingingAfter(delay));
     }
 
+    internal void StartTutorialRinging()
+    {
+        if (ringRoutine == null)
+            StartRinging(-1f);
+
+        Animator phoneAnimator = Main_Referencer.Instance.visual.telephoneAnimator_Telephone;
+        if (!hasTutorialAnimatorUpdateMode)
+        {
+            tutorialRingPreviousUpdateMode = phoneAnimator.updateMode;
+            hasTutorialAnimatorUpdateMode = true;
+        }
+        phoneAnimator.updateMode = AnimatorUpdateMode.UnscaledTime;
+        // GameplayPause freezes Animator.speed. Let this existing ringing clip
+        // play while the rest of the game stays paused.
+        phoneAnimator.speed = 1f;
+        phoneAnimator.SetBool("Ringing", true);
+    }
+
     internal void StopRinging()
     {
         if (ringRoutine != null)
@@ -155,7 +178,14 @@ public sealed class TelephoneManager : MonoBehaviour, IPointerEnterHandler, IPoi
             ringRoutine = null;
         }
 
-        Main_Referencer.Instance.visual.telephoneAnimator_Telephone.SetBool("Ringing", false);
+        Animator phoneAnimator = Main_Referencer.Instance.visual.telephoneAnimator_Telephone;
+        phoneAnimator.SetBool("Ringing", false);
+        if (hasTutorialAnimatorUpdateMode)
+        {
+            phoneAnimator.updateMode = tutorialRingPreviousUpdateMode;
+            phoneAnimator.speed = GameplayPause.IsPaused ? 0f : 1f;
+            hasTutorialAnimatorUpdateMode = false;
+        }
         Main_Referencer.Instance.value.telephoneRinging = false;
         FmodB8.Stop("Phone_Ring");
     }

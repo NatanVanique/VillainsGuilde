@@ -200,6 +200,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 8531275410678407715, guid: eb0a69323e9d88a4389af60fcf95168e, type: 3}
+      propertyPath: tutorialQuest
+      value: 
+      objectReference: {fileID: 11400000, guid: b8919d62f2d3bb845872f6f37a681d7e, type: 2}
     - target: {fileID: 9057425247489779578, guid: eb0a69323e9d88a4389af60fcf95168e, type: 3}
       propertyPath: m_Name
       value: Quest_Referencer
@@ -379,6 +383,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 450054096377227755}
     m_Modifications:
+    - target: {fileID: 2817395850304851651, guid: 7a7510576b054b243a64aa86c65ed504, type: 3}
+      propertyPath: curState_GameValues
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 2874944822726039772, guid: 7a7510576b054b243a64aa86c65ed504, type: 3}
       propertyPath: m_Name
       value: Values_Referencer
@@ -455,6 +463,30 @@ PrefabInstance:
     - target: {fileID: 3415688248818761613, guid: cef333b7d321fc941b65f869cd9c7e1c, type: 3}
       propertyPath: m_Name
       value: Visual_Referencer
+      objectReference: {fileID: 0}
+    - target: {fileID: 3637672180268043284, guid: cef333b7d321fc941b65f869cd9c7e1c, type: 3}
+      propertyPath: daySky_Daycicle
+      value: 
+      objectReference: {fileID: 21300000, guid: 17b1a0c63d9549f690315f2b5fd0d8e3, type: 3}
+    - target: {fileID: 3637672180268043284, guid: cef333b7d321fc941b65f869cd9c7e1c, type: 3}
+      propertyPath: nightSky_Daycicle
+      value: 
+      objectReference: {fileID: 21300000, guid: 43fb245349424e8d9b9d33ec45be6fb6, type: 3}
+    - target: {fileID: 3637672180268043284, guid: cef333b7d321fc941b65f869cd9c7e1c, type: 3}
+      propertyPath: sunsetSky_Daycicle
+      value: 
+      objectReference: {fileID: 21300000, guid: c089d85bd56f419cbc126ff6424988bc, type: 3}
+    - target: {fileID: 3637672180268043284, guid: cef333b7d321fc941b65f869cd9c7e1c, type: 3}
+      propertyPath: sunshineSky_Daycicle
+      value: 
+      objectReference: {fileID: 21300000, guid: ec66214e2e9d47a285e1d5b3ed0aa9ff, type: 3}
+    - target: {fileID: 3637672180268043284, guid: cef333b7d321fc941b65f869cd9c7e1c, type: 3}
+      propertyPath: screensRoom.Array.size
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 3637672180268043284, guid: cef333b7d321fc941b65f869cd9c7e1c, type: 3}
+      propertyPath: colorImages_Room.Array.size
+      value: 2
       objectReference: {fileID: 0}
     - target: {fileID: 8504369999826665940, guid: cef333b7d321fc941b65f869cd9c7e1c, type: 3}
       propertyPath: m_LocalPosition.x

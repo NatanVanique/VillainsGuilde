@@ -148,9 +148,7 @@ public sealed class InitialStoryManager : MonoBehaviour
 
         Main_Referencer references = Main_Referencer.Instance;
         if (references != null)
-            references.value.curState_GameValues = GameSaveSystem.SkipTutorialAfterStory
-                ? ValuesReferencer.GameStates.Normal
-                : ValuesReferencer.GameStates.Tutorial;
+            references.value.curState_GameValues = ValuesReferencer.GameStates.Tutorial;
 
         SetAllQuadsActive(false);
         if (InitialStory_Canvas != null)

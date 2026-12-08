@@ -55,6 +55,9 @@ public class QuestReferencer : MonoBehaviour
     [Group("Tutorial")]
     public CreateQuest_Data tutorialQuest;
 
+    [Group("Tutorial"), LabelText("Tutorial Recruit Quest")]
+    public CreateQuest_Data tutorialRecruitQuest;
+
     private void OnValidate()
     {
         UpdateQuestDisplayNames(singleQuests);
