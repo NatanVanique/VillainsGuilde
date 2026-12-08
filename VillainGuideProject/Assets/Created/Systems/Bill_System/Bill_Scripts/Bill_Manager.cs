@@ -6,7 +6,6 @@ public sealed class BillManager : MonoBehaviour
     [Header("Charges in coins")]
     [SerializeField, Min(1)] private int classBillingIntervalDays = 7;
     [SerializeField, Min(0)] private int classCost = 15;
-    [SerializeField, Min(0)] private int costPerFailedRouteMission = 10;
 
     [Header("Presentation")]
     [SerializeField] private BillView view;
@@ -108,10 +107,13 @@ public sealed class BillManager : MonoBehaviour
         var editions = references.value.realizedDayRegister;
         if (day < editions.Count)
         {
-            int cost = Mathf.Max(0, costPerFailedRouteMission);
             foreach (var report in editions[day])
             {
-                if (report.isWinned || report.data.type != CreateQuest_Data.QuestType.Route || cost == 0)
+                if (report.isWinned || report.data.type != CreateQuest_Data.QuestType.Route)
+                    continue;
+
+                int cost = Mathf.Max(0, report.data.damageCost);
+                if (cost == 0)
                     continue;
 
                 view.AddDamage(report.data.name, report.data.questName, cost);

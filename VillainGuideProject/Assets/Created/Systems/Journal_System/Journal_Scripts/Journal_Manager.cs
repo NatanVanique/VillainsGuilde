@@ -93,6 +93,7 @@ public sealed class JournalManager : MonoBehaviour
 
     public void RegisterNew(CreateQuest_Data data, MonsterReferencer.Monsters monster, bool isWinned, bool attempted = true)
     {
+        Main_Referencer.Instance.quest.MarkRouteQuestCompleted(data);
         pendingNews.Add((data, monster, isWinned, attempted));
     }
 
@@ -118,21 +119,12 @@ public sealed class JournalManager : MonoBehaviour
         }
 
         var reports = values.realizedDayRegister[day];
-        int livesLost = 0;
-        foreach (var report in pendingNews)
-        {
-            if (!report.isWinned && report.data.type == CreateQuest_Data.QuestType.Route)
-                livesLost++;
-        }
         reports.AddRange(pendingNews);
         pendingNews.Clear();
 
         publishedDay = day;
         CollectRewards(reports);
         Life_Manager life = Main_Referencer.Instance.manager.lifeManager;
-        if (livesLost > 0)
-            life.LoseLife(livesLost);
-
         if (reports.Count > 0 && life.HasUnshownLifeLoss)
         {
             WaitForFailedPanel(reports);

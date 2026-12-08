@@ -72,6 +72,21 @@ public class QuestReferencer : MonoBehaviour
         }
     }
 
+    internal void MarkRouteQuestCompleted(CreateQuest_Data quest)
+    {
+        if (quest == null || quest.type != CreateQuest_Data.QuestType.Route)
+            return;
+
+        foreach (QuestRoute route in routeQuests ?? Array.Empty<QuestRoute>())
+        {
+            foreach (QuestReference reference in route?.quests ?? Array.Empty<QuestReference>())
+            {
+                if (reference?.quest == quest)
+                    reference.questCompleted = true;
+            }
+        }
+    }
+
     private static void UpdateQuestDisplayNames(QuestReference[] quests)
     {
         if (quests == null) return;

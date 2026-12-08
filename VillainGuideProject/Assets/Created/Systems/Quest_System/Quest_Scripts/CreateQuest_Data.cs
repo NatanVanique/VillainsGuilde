@@ -15,6 +15,9 @@
         public LocalizedString goodResult;
         public LocalizedString badResult;
 
+        [Header("Route failure cost")]
+        [Min(0)] public int damageCost = 20;
+
         
         [Header("Requirements")] 
         public int minPopularity;

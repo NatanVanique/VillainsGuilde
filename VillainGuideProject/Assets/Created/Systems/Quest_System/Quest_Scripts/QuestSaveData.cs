@@ -127,6 +127,33 @@ public sealed class QuestSaveData
     {
         var catalog = new Catalog(refs);
         var completed = new HashSet<string>(completedQuests);
+        // Older saves advanced this index when a route quest was offered, before
+        // route completion was stored explicitly. Migrate consumed entries while
+        // preserving any mail or mission that is still in progress.
+        if (nextRouteIndex > 0)
+        {
+            var activeQuestIds = new HashSet<string>();
+            foreach (var mail in mails)
+                if (mail != null && !string.IsNullOrEmpty(mail.questId))
+                    activeQuestIds.Add(mail.questId);
+            foreach (var mission in missions)
+                if (mission != null && !string.IsNullOrEmpty(mission.questId))
+                    activeQuestIds.Add(mission.questId);
+
+            var routeReferences = new List<QuestReferencer.QuestReference>();
+            foreach (var route in refs.quest.routeQuests ?? Array.Empty<QuestReferencer.QuestRoute>())
+                foreach (var reference in route?.quests ?? Array.Empty<QuestReferencer.QuestReference>())
+                    if (reference?.quest != null)
+                        routeReferences.Add(reference);
+
+            for (int i = 0; i < Mathf.Min(nextRouteIndex, routeReferences.Count); i++)
+            {
+                string questId = routeReferences[i].quest.SaveId;
+                if (!completed.Contains(questId) && !activeQuestIds.Contains(questId))
+                    completed.Add(questId);
+            }
+        }
+
         foreach (var reference in GetQuestReferences(refs.quest))
             reference.questCompleted = completed.Contains(reference.quest.SaveId);
 

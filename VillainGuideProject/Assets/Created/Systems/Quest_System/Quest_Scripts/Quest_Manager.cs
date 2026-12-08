@@ -11,7 +11,6 @@ public sealed class QuestManager : MonoBehaviour
     private const float VoiceMailBackgroundTweenDuration = 0.35f;
     private const float InitialVisionFadeDuration = 0.2f;
 
-    private int nextRouteIndex;
     internal QuestMail_Info OpenQuestInfo { private get; set; }
     private readonly List<QuestMail_Info> questMails = new();
     private readonly HashSet<MonsterReferencer.Monsters> monstersOnTimedMissions = new();
@@ -362,7 +361,7 @@ public sealed class QuestManager : MonoBehaviour
     internal void CaptureProgress(QuestSaveData data)
     {
         Main_Referencer refs = Main_Referencer.Instance;
-        data.nextRouteIndex = nextRouteIndex;
+        data.nextRouteIndex = 0;
         data.voiceMailOpen = refs.visual.openPhone.activeSelf && !refs.visual.selectionCanvas_MonsterSelection.activeSelf;
         refs.visual.questMailContainer_VoiceMail.GetComponentsInChildren(true, questMails);
         foreach (var mail in questMails)
@@ -389,7 +388,6 @@ public sealed class QuestManager : MonoBehaviour
     internal void RestoreProgress(QuestSaveData data, QuestSaveData.Catalog catalog)
     {
         Main_Referencer refs = Main_Referencer.Instance;
-        nextRouteIndex = data.nextRouteIndex;
         foreach (var mission in data.missions)
             StartMission(catalog.Quest(mission.questId), catalog.Monster(mission.monsterId), mission.accepted, mission.remaining);
 
@@ -440,15 +438,11 @@ public sealed class QuestManager : MonoBehaviour
     {
         QuestReferencer.QuestRoute[] routes = Main_Referencer.Instance.quest.routeQuests;
         int popularity = Main_Referencer.Instance.value.popularityLevel_Popularity;
-        int flatIndex = 0;
         foreach (QuestReferencer.QuestRoute route in routes ?? Array.Empty<QuestReferencer.QuestRoute>())
         {
             foreach (QuestReferencer.QuestReference reference in route?.quests ?? Array.Empty<QuestReferencer.QuestReference>())
             {
-                if (reference?.quest == null)
-                    continue;
-
-                if (flatIndex++ < nextRouteIndex)
+                if (reference?.quest == null || reference.questCompleted)
                     continue;
 
                 if (reference.quest.minPopularity > popularity)
@@ -460,7 +454,6 @@ public sealed class QuestManager : MonoBehaviour
                 if (!HasEligibleMissionMonster(reference.quest))
                     return null;
 
-                nextRouteIndex++;
                 return reference.quest;
             }
         }

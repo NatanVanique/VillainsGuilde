@@ -329,9 +329,7 @@ public sealed class MonsterManager : MonoBehaviour
         visual.specialAbilityText_MonsterSelection.StringReference =
             new LocalizedString("Stats", $"{profile.mainPower}_Stats");
         visual.specialAbilityText_MonsterSelection.RefreshString();
-        visual.levelText_MonsterSelection.StringReference.Arguments =
-            new object[] { monster.monsterLevel };
-        visual.levelText_MonsterSelection.RefreshString();
+        RefreshLevelDisplay(monster, visual);
         if (costText != null)
         {
             costText.StringReference.Arguments = new object[] { monster.GetBillCost() };
@@ -353,6 +351,31 @@ public sealed class MonsterManager : MonoBehaviour
         {
             displayedName = profile.monsterName;
             displayedName.StringChanged += SetMonsterName;
+        }
+    }
+
+    private static void RefreshLevelDisplay(MonsterReferencer.Monsters monster, VisualReferencer visual)
+    {
+        if (visual.levelText_MonsterSelection != null)
+        {
+            visual.levelText_MonsterSelection.enabled = true;
+            visual.levelText_MonsterSelection.StringReference.Arguments =
+                new object[] { monster.monsterLevel };
+            visual.levelText_MonsterSelection.RefreshString();
+        }
+
+        if (visual.selectionCanvas_MonsterSelection == null)
+            return;
+
+        foreach (LocalizeStringEvent localizedText in
+                 visual.selectionCanvas_MonsterSelection.GetComponentsInChildren<LocalizeStringEvent>(true))
+        {
+            if (localizedText.StringReference.TableEntryReference.KeyId != 26358681611L)
+                continue;
+
+            localizedText.enabled = true;
+            localizedText.StringReference.Arguments = new object[] { monster.monsterLevel };
+            localizedText.RefreshString();
         }
     }
 

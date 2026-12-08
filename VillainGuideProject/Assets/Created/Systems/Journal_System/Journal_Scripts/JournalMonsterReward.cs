@@ -5,7 +5,6 @@ using UnityEngine;
 public sealed class JournalMonsterReward : MonoBehaviour
 {
     [SerializeField] private UnityEngine.UI.Image icon;
-    [SerializeField] private Sprite monsterXpIcon;
     [SerializeField] private UnityEngine.UI.Slider progress;
     [SerializeField] private TextMeshProUGUI level;
     [SerializeField] private TextMeshProUGUI levelUp;
@@ -21,7 +20,7 @@ public sealed class JournalMonsterReward : MonoBehaviour
 
     public void Play(Sprite sprite, int startLevel, int startXp, int endLevel, int endXp)
     {
-        icon.sprite = monsterXpIcon != null ? monsterXpIcon : sprite;
+        icon.sprite = sprite;
         icon.preserveAspect = true;
         level.text = startLevel.ToString();
         progress.SetValueWithoutNotify(Fill(startLevel, startXp));

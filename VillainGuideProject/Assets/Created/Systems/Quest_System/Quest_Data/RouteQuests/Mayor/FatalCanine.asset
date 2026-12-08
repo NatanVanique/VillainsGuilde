@@ -31,6 +31,8 @@ MonoBehaviour:
     m_FallbackState: 0
     m_WaitForCompletion: 0
     m_LocalVariables: []
+  type: 1
+  damageCost: 20
   goodResult:
     m_TableReference:
       m_TableCollectionName: GUID:1979d64d892e4164db7244a9e1bf375d
@@ -49,16 +51,15 @@ MonoBehaviour:
     m_FallbackState: 0
     m_WaitForCompletion: 0
     m_LocalVariables: []
-  type: 1
   minPopularity: 2
   winMargin: 0
   timeToDoneSeconds: 50
   timeToAcceptSeconds: 30
-  powersToWin:
+  powersToWin: 05000000
   statsToWin: 2
   statusRequirements:
   - requerimenttype: 0
-    requerimentValue: 0.70
+    requerimentValue: 0.7
   - requerimenttype: 1
     requerimentValue: 0.55
   - requerimenttype: 4
@@ -69,7 +70,8 @@ MonoBehaviour:
   characterXpEarned: 55
   hasCoinsReward: 1
   coinsEarned: 70
-  characterEarned: []
+  hasCharacterReward: 0
+  monsterRewardOptions: []
   references:
     version: 2
     RefIds: []

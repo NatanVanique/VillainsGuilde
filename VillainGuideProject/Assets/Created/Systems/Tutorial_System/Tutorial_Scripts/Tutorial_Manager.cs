@@ -401,6 +401,7 @@ public sealed class TutorialManager : MonoBehaviour
 
     private void FinishTutorial()
     {
+        Main_Referencer.Instance.value.curState_GameValues = ValuesReferencer.GameStates.Normal;
         EndStageEvent();
         ClearFocusObject();
         introSequence?.Kill();

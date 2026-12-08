@@ -232,6 +232,8 @@
 			<destination>{3205e6bc-5876-4864-bec2-5539605d8f4f}</destination>
 			<destination>{c49c55f7-7fdf-446e-8c8a-4e589a42aa14}</destination>
 			<destination>{b70806f8-8c7f-4a65-9fe4-b48a8a15fc63}</destination>
+			<destination>{1b7d2cde-cdc0-495e-a06a-e5c2adc8bf4e}</destination>
+			<destination>{4a06211b-478c-4bf1-952b-e694d09d0f92}</destination>
 		</relationship>
 	</object>
 	<object class="ParameterProxy" id="{5507eedb-049f-422b-83e8-ddf14d7bfddf}">
@@ -246,7 +248,7 @@
 	</object>
 	<object class="EventMixerMaster" id="{e91dc04f-9c62-48be-84aa-50ea3a631116}">
 		<property name="volume">
-			<value>-9</value>
+			<value>-5</value>
 		</property>
 		<relationship name="effectChain">
 			<destination>{912f0235-d4f6-413a-a47d-c100aa2f907c}</destination>
@@ -1071,6 +1073,9 @@
 		<property name="position">
 			<value>36.639281486416024</value>
 		</property>
+		<property name="triggerConditionMode">
+			<value>1</value>
+		</property>
 		<relationship name="timeline">
 			<destination>{4b0963fb-e10b-4e6a-8034-a76ec8885674}</destination>
 		</relationship>
@@ -1082,11 +1087,15 @@
 		</relationship>
 		<relationship name="triggerConditions">
 			<destination>{83e3fa56-1a7c-435a-b637-16957989c517}</destination>
+			<destination>{3e9db447-10be-48f1-ab0a-433b8b24e54a}</destination>
 		</relationship>
 	</object>
 	<object class="TransitionMarker" id="{eb17c0ac-8b13-4766-b628-31948548d393}">
 		<property name="position">
 			<value>25.569483677183246</value>
+		</property>
+		<property name="triggerConditionMode">
+			<value>1</value>
 		</property>
 		<relationship name="timeline">
 			<destination>{4b0963fb-e10b-4e6a-8034-a76ec8885674}</destination>
@@ -1099,6 +1108,7 @@
 		</relationship>
 		<relationship name="triggerConditions">
 			<destination>{32a77c0b-3b6f-4dc2-9cc9-dbc69a44dce0}</destination>
+			<destination>{a6e64a9a-a468-4ef5-bad7-81c7ab41d4d0}</destination>
 		</relationship>
 	</object>
 	<object class="TransitionMarker" id="{9298db90-01d4-4aba-a05c-a527c0a18b06}">
@@ -1240,6 +1250,48 @@
 		<relationship name="triggerConditions">
 			<destination>{3cfe8f73-4f50-458c-adcf-76fc54d0e502}</destination>
 			<destination>{f8f567cc-2d42-4dd5-825a-a830c36d16f7}</destination>
+		</relationship>
+	</object>
+	<object class="TransitionMarker" id="{1b7d2cde-cdc0-495e-a06a-e5c2adc8bf4e}">
+		<property name="position">
+			<value>11</value>
+		</property>
+		<property name="triggerConditionMode">
+			<value>1</value>
+		</property>
+		<relationship name="timeline">
+			<destination>{4b0963fb-e10b-4e6a-8034-a76ec8885674}</destination>
+		</relationship>
+		<relationship name="markerTrack">
+			<destination>{54e3ebee-acd2-4d3f-8a85-a9e3b24bbb87}</destination>
+		</relationship>
+		<relationship name="destination">
+			<destination>{f58dd89e-0137-45c2-9882-9875ca9a850e}</destination>
+		</relationship>
+		<relationship name="triggerConditions">
+			<destination>{96789b1b-19db-480a-99b7-c471f6a5cabd}</destination>
+			<destination>{61b73eb1-e700-4b27-8163-f541c3d1028b}</destination>
+		</relationship>
+	</object>
+	<object class="TransitionMarker" id="{4a06211b-478c-4bf1-952b-e694d09d0f92}">
+		<property name="position">
+			<value>14.922823904598031</value>
+		</property>
+		<property name="triggerConditionMode">
+			<value>1</value>
+		</property>
+		<relationship name="timeline">
+			<destination>{4b0963fb-e10b-4e6a-8034-a76ec8885674}</destination>
+		</relationship>
+		<relationship name="markerTrack">
+			<destination>{54e3ebee-acd2-4d3f-8a85-a9e3b24bbb87}</destination>
+		</relationship>
+		<relationship name="destination">
+			<destination>{f58dd89e-0137-45c2-9882-9875ca9a850e}</destination>
+		</relationship>
+		<relationship name="triggerConditions">
+			<destination>{f8229ac5-31ee-46a3-b856-33d43e00d9f6}</destination>
+			<destination>{7b45544f-31fd-48c6-9a99-9527d877ae0b}</destination>
 		</relationship>
 	</object>
 	<object class="MixerBusEffectChain" id="{912f0235-d4f6-413a-a47d-c100aa2f907c}">
@@ -1641,12 +1693,34 @@
 			<destination>{5df4a344-4ee9-4053-a691-55f04a5d54a3}</destination>
 		</relationship>
 	</object>
+	<object class="ParameterCondition" id="{3e9db447-10be-48f1-ab0a-433b8b24e54a}">
+		<property name="minimum">
+			<value>3</value>
+		</property>
+		<property name="maximum">
+			<value>3</value>
+		</property>
+		<relationship name="parameter">
+			<destination>{5df4a344-4ee9-4053-a691-55f04a5d54a3}</destination>
+		</relationship>
+	</object>
 	<object class="ParameterCondition" id="{32a77c0b-3b6f-4dc2-9cc9-dbc69a44dce0}">
 		<property name="minimum">
 			<value>2</value>
 		</property>
 		<property name="maximum">
 			<value>2</value>
+		</property>
+		<relationship name="parameter">
+			<destination>{5df4a344-4ee9-4053-a691-55f04a5d54a3}</destination>
+		</relationship>
+	</object>
+	<object class="ParameterCondition" id="{a6e64a9a-a468-4ef5-bad7-81c7ab41d4d0}">
+		<property name="minimum">
+			<value>3</value>
+		</property>
+		<property name="maximum">
+			<value>3</value>
 		</property>
 		<relationship name="parameter">
 			<destination>{5df4a344-4ee9-4053-a691-55f04a5d54a3}</destination>
@@ -1741,6 +1815,50 @@
 		</relationship>
 	</object>
 	<object class="ParameterCondition" id="{f8f567cc-2d42-4dd5-825a-a830c36d16f7}">
+		<property name="minimum">
+			<value>3</value>
+		</property>
+		<property name="maximum">
+			<value>3</value>
+		</property>
+		<relationship name="parameter">
+			<destination>{5df4a344-4ee9-4053-a691-55f04a5d54a3}</destination>
+		</relationship>
+	</object>
+	<object class="ParameterCondition" id="{96789b1b-19db-480a-99b7-c471f6a5cabd}">
+		<property name="minimum">
+			<value>2</value>
+		</property>
+		<property name="maximum">
+			<value>2</value>
+		</property>
+		<relationship name="parameter">
+			<destination>{5df4a344-4ee9-4053-a691-55f04a5d54a3}</destination>
+		</relationship>
+	</object>
+	<object class="ParameterCondition" id="{61b73eb1-e700-4b27-8163-f541c3d1028b}">
+		<property name="minimum">
+			<value>3</value>
+		</property>
+		<property name="maximum">
+			<value>3</value>
+		</property>
+		<relationship name="parameter">
+			<destination>{5df4a344-4ee9-4053-a691-55f04a5d54a3}</destination>
+		</relationship>
+	</object>
+	<object class="ParameterCondition" id="{f8229ac5-31ee-46a3-b856-33d43e00d9f6}">
+		<property name="minimum">
+			<value>2</value>
+		</property>
+		<property name="maximum">
+			<value>2</value>
+		</property>
+		<relationship name="parameter">
+			<destination>{5df4a344-4ee9-4053-a691-55f04a5d54a3}</destination>
+		</relationship>
+	</object>
+	<object class="ParameterCondition" id="{7b45544f-31fd-48c6-9a99-9527d877ae0b}">
 		<property name="minimum">
 			<value>3</value>
 		</property>
