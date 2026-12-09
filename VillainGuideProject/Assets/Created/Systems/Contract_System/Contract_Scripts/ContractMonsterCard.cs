@@ -7,7 +7,7 @@ using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.UI;
 using UnityEngine.Localization;
 
-public sealed class ContractMonsterCard : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IPointerClickHandler
+public sealed class ContractMonsterCard : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
 {
     [SerializeField] private TMP_Text monsterName;
     [SerializeField] private UnityEngine.UI.Image portrait;
@@ -37,6 +37,16 @@ public sealed class ContractMonsterCard : MonoBehaviour, IPointerEnterHandler, I
         transform.localScale = normalScale;
     }
 
+    internal void PlayEntry(float delay)
+    {
+        hoverTween?.Kill();
+        transform.localScale = normalScale;
+        hoverTween = DoTweenEffects_Commands.DoTweenPop(transform, 0.28f, 1.8f, 0.8f)
+            .SetDelay(delay)
+            .SetUpdate(true)
+            .SetLink(gameObject);
+    }
+
     internal void Bind(CreateMonster_Data profile, Action onSelected)
     {
         portrait.sprite = profile.bigImage;
@@ -57,12 +67,6 @@ public sealed class ContractMonsterCard : MonoBehaviour, IPointerEnterHandler, I
         interactionEnabled = enabled;
         if (infoButton != null)
             infoButton.interactable = enabled;
-    }
-
-    public void OnPointerClick(PointerEventData eventData)
-    {
-        if (eventData.button == PointerEventData.InputButton.Left)
-            SelectCard();
     }
 
     private void SelectCard()

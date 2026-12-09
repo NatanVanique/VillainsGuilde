@@ -210,6 +210,8 @@ public sealed class Life_Manager : MonoBehaviour
 
     private void SetLifeContainers(bool failedActive)
     {
+        if (failedActive)
+            Main_Referencer.Instance.manager.questManager.CloseVoiceMailForPopup();
         Visual.failedContainer.SetActive(failedActive);
     }
 
@@ -311,6 +313,7 @@ public sealed class Life_Manager : MonoBehaviour
 
     private IEnumerator GameOverVisualSequence(float remaining)
     {
+        Main_Referencer.Instance.manager.questManager.CloseVoiceMailForPopup();
         Visual.fadeAnimator.SetTrigger("FadeIn");
         defeatAt = GameplayPause.Realtime + remaining;
         yield return new WaitUntil(() => !GameplayPause.IsPaused && GameplayPause.Realtime >= defeatAt);

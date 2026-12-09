@@ -76,11 +76,13 @@ public sealed class QuestManager : MonoBehaviour
         bool shouldPause = infoPauseOwners.Count > 0 || selectionPauseOwners.Count > 0;
         if (shouldPause && !timeScaleBeforeQuestUi.HasValue)
         {
+            GameplayPause.PauseClock(this);
             timeScaleBeforeQuestUi = Time.timeScale;
             Time.timeScale = 0f;
         }
         else if (!shouldPause && timeScaleBeforeQuestUi.HasValue)
         {
+            GameplayPause.ResumeClock(this);
             Time.timeScale = timeScaleBeforeQuestUi.Value;
             timeScaleBeforeQuestUi = null;
         }
@@ -226,6 +228,9 @@ public sealed class QuestManager : MonoBehaviour
 
     public void OpenVoiceMail()
     {
+        if (IsVoiceMailCoveredByPopup())
+            return;
+
         VisualReferencer visual = Main_Referencer.Instance.visual;
         visual.voiceMailCanvas_voiceMail.SetActive(true);
         CanvasGroup initialVisionGroup = visual.firstVision.GetComponent<CanvasGroup>();
@@ -258,6 +263,40 @@ public sealed class QuestManager : MonoBehaviour
         if (visual.infoVision.activeSelf && OpenQuestInfo != null)
             OpenQuestInfo.closeInfo();
         CloseVoiceMailPanel();
+    }
+
+    internal void CloseVoiceMailForPopup()
+    {
+        Main_Referencer references = Main_Referencer.Instance;
+        VisualReferencer visual = references.visual;
+        if (!visual.voiceMailCanvas_voiceMail.activeSelf)
+            return;
+
+        if (OpenQuestInfo != null)
+            OpenQuestInfo.CloseInfoImmediately();
+        DOTween.Kill(visual.firstVision.GetComponent<CanvasGroup>());
+        DOTween.Kill(visual.voiceMailBackground.rectTransform);
+        visual.voiceMailCanvas_voiceMail.SetActive(false);
+        references.manager.telephoneManager.SetPhoneState(isOpen: false, playSound: true);
+    }
+
+    internal bool IsVoiceMailCoveredByPopup()
+    {
+        Main_Referencer references = Main_Referencer.Instance;
+        VisualReferencer visual = references.visual;
+        return visual.journalCanvas_Journal.activeInHierarchy ||
+               visual.failedContainer.activeInHierarchy ||
+               visual.defeatContainer.activeInHierarchy ||
+               visual.lookingForJobCanvas_LookingForJob.gameObject.activeInHierarchy ||
+               visual.contractTooltipCanvas_ContractTolltip.gameObject.activeInHierarchy ||
+               references.manager.billManager.IsOpen;
+    }
+
+    private void OnDisable()
+    {
+        infoPauseOwners.Clear();
+        selectionPauseOwners.Clear();
+        RefreshQuestUiPause();
     }
 
     private void CloseVoiceMailPanel()
@@ -295,7 +334,7 @@ public sealed class QuestManager : MonoBehaviour
 
         Vector2 size = background.sizeDelta;
         background.sizeDelta = new Vector2(size.x, startHeight);
-        Sequence animation = DOTween.Sequence();
+        Sequence animation = DOTween.Sequence().SetTarget(background);
         animation.Append(
             background.DOSizeDelta(
                     new Vector2(background.sizeDelta.x, targetHeight),

@@ -17,15 +17,18 @@ public sealed class MonsterManager : MonoBehaviour
     private LocalizedString displayedName;
     private LocalizedString displayedHistory;
     private int selectedIndex;
+    private HorizontalTabTransition selectionTabs;
 
     private void Start()
     {
         VisualReferencer visual = Main_Referencer.Instance.visual;
+        selectionTabs = new HorizontalTabTransition(
+            visual.statsContent_MonsterSelection, visual.historyContent_MonsterSelection, exitDuration: 0.13f);
         sendLabel = visual.sendButtonText_MonsterSelection.text;
         visual.previousButton_MonsterSelection.onClick.AddListener(SelectPrevious);
         visual.nextButton_MonsterSelection.onClick.AddListener(SelectNext);
         visual.sendButton_MonsterSelection.onClick.AddListener(SendMonster);
-        visual.backButton_MonsterSelection.onClick.AddListener(CloseSelection);
+        visual.backButton_MonsterSelection.onClick.AddListener(BackFromSelection);
         visual.infoButton_MonsterSelection.onClick.AddListener(() => SetHistoryVisible(true));
         visual.historyBackButton_MonsterSelection.onClick.AddListener(() => SetHistoryVisible(false));
         visual.vacationButton_MonsterSelection.onClick.AddListener(GiveVacation);
@@ -68,6 +71,7 @@ public sealed class MonsterManager : MonoBehaviour
         visual.previousButton_MonsterSelection.gameObject.SetActive(true);
         visual.nextButton_MonsterSelection.gameObject.SetActive(true);
         visual.sendButton_MonsterSelection.gameObject.SetActive(true);
+        visual.backButton_MonsterSelection.interactable = !TutorialReferer.IsPlaying;
         visual.vacationControls_MonsterSelection.SetActive(false);
         visual.voiceMailCanvas_voiceMail.SetActive(false);
         RefreshSelection();
@@ -83,12 +87,12 @@ public sealed class MonsterManager : MonoBehaviour
             ShowSelection(Main_Referencer.Instance.visual.selectionCanvas_MonsterSelection);
     }
 
-    private static void ShowSelection(GameObject selectionCanvas)
+    private void ShowSelection(GameObject selectionCanvas)
     {
         if (selectionCanvas.activeSelf)
             return;
 
-        SetHistoryVisible(false);
+        SetHistoryVisible(false, animate: false);
         Image background = selectionCanvas.transform.Find("Background_Image")?.GetComponent<Image>();
         selectionCanvas.SetActive(true);
         if (background == null)
@@ -98,11 +102,13 @@ public sealed class MonsterManager : MonoBehaviour
         background.CrossFadeAlpha(1f, 0.15f, ignoreTimeScale: true);
     }
 
-    private static void SetHistoryVisible(bool visible)
+    private void SetHistoryVisible(bool visible, bool animate = true)
     {
         VisualReferencer visual = Main_Referencer.Instance.visual;
-        visual.statsContent_MonsterSelection.SetActive(!visible);
-        visual.historyContent_MonsterSelection.SetActive(visible);
+        if (animate)
+            selectionTabs.ShowAlternate(visible);
+        else
+            selectionTabs.Reset();
         visual.infoButton_MonsterSelection.gameObject.SetActive(!visible);
         visual.historyBackButton_MonsterSelection.gameObject.SetActive(visible);
     }
@@ -126,6 +132,7 @@ public sealed class MonsterManager : MonoBehaviour
         visual.nextButton_MonsterSelection.gameObject.SetActive(false);
         visual.sendButton_MonsterSelection.gameObject.SetActive(false);
         visual.vacationControls_MonsterSelection.SetActive(true);
+        visual.backButton_MonsterSelection.interactable = true;
         RefreshSelection();
         ShowSelection(visual.selectionCanvas_MonsterSelection);
     }
@@ -179,6 +186,12 @@ public sealed class MonsterManager : MonoBehaviour
         }
     }
 
+    private void BackFromSelection()
+    {
+        if (!TutorialReferer.IsPlaying || selectedQuest == null)
+            CloseSelection();
+    }
+
     public void CloseSelection()
     {
         VisualReferencer visual = Main_Referencer.Instance.visual;
@@ -191,6 +204,7 @@ public sealed class MonsterManager : MonoBehaviour
         ClearDisplayedName();
         ClearDisplayedHistory();
         visual.selectionCanvas_MonsterSelection.SetActive(false);
+        SetHistoryVisible(false, animate: false);
         if (roomProfile != null)
         {
             roomProfile = null;
@@ -265,9 +279,13 @@ public sealed class MonsterManager : MonoBehaviour
 
     internal void RestoreSelection(QuestMail_Info mail, MonsterReferencer.Monsters selected)
     {
-        OpenSelection(mail);
-        if (selectedQuest != mail)
+        if (!OpenSelection(mail))
+        {
+            Main_Referencer references = Main_Referencer.Instance;
+            references.visual.voiceMailCanvas_voiceMail.SetActive(true);
+            references.manager.telephoneManager.SetPhoneState(isOpen: true);
             return;
+        }
         int index = availableMonsters.IndexOf(selected);
         if (index >= 0 && index != selectedIndex)
         {
@@ -283,8 +301,11 @@ public sealed class MonsterManager : MonoBehaviour
         bool isInProgress = quests.IsMonsterInProgress(monster);
         bool assignedHere = selectedQuest != null && selectedQuest.AssignedMonster == monster;
         bool reservedElsewhere = !isInProgress && !assignedHere && quests.IsMonsterOnMission(monster);
+        bool waitingForTutorial = TutorialReferer.IsPlaying &&
+            selectedQuest?.QuestData == references.quest.tutorialQuest &&
+            !references.tutorial.IsFocusedAction(references.visual.sendButton_MonsterSelection.gameObject);
         bool blocked = !monster.monstersProfile.canBeSentOnMissions || isInProgress || reservedElsewhere ||
-            !monster.IsAvailable(references.value.currentDay_HourValues);
+            !monster.IsAvailable(references.value.currentDay_HourValues) || waitingForTutorial;
 
         references.visual.sendButton_MonsterSelection.interactable = !blocked;
         references.visual.sendButtonText_MonsterSelection.text = isInProgress ? "Já está em missão"

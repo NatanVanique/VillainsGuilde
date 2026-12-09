@@ -1,6 +1,7 @@
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using System.Collections;
+using UnityEngine.UI;
 
 public class TransitionManager : MonoBehaviour
 {
@@ -10,7 +11,6 @@ public class TransitionManager : MonoBehaviour
     [SerializeField] GameObject transitionPrefab;
     [SerializeField] string inTrigger = "InTransition";
     [SerializeField] string outTrigger = "OutTransition";
-    float transitionDuration = 2f;
 
     void Awake()
     {
@@ -26,8 +26,16 @@ public class TransitionManager : MonoBehaviour
 
     public void LoadSceneAsync(string sceneName, LoadSceneMode mode = LoadSceneMode.Additive)
     {
-        if (!IsTransitioning)
-            StartCoroutine(TransitionRoutine(sceneName, mode));
+        if (IsTransitioning)
+            return;
+
+        if (!Application.CanStreamedLevelBeLoaded(sceneName))
+        {
+            Debug.LogError($"Cannot load scene '{sceneName}'.", this);
+            return;
+        }
+
+        StartCoroutine(TransitionRoutine(sceneName, mode));
     }
 
     IEnumerator TransitionRoutine(string sceneName, LoadSceneMode mode)
@@ -36,31 +44,56 @@ public class TransitionManager : MonoBehaviour
 
         Scene oldScene = SceneManager.GetActiveScene();
 
-        GameObject transition = Instantiate(transitionPrefab);
-        DontDestroyOnLoad(transition);
-        transition.GetComponent<Canvas>().sortingOrder = short.MaxValue;
-        Animator animator = transition.GetComponentInChildren<Animator>();
-        bool additive = mode == LoadSceneMode.Additive;
-        float duration = additive ? transitionDuration : 0.55f;
-        animator.speed = additive ? 1f : 2f;
-        yield return null;
-        animator.SetTrigger(inTrigger);
-        yield return new WaitForSecondsRealtime(duration);
-
-        if (!additive)
-            Time.timeScale = 1f;
-        yield return SceneManager.LoadSceneAsync(sceneName, mode);
-        if (additive)
+        GameObject transition = null;
+        try
         {
-            SceneManager.SetActiveScene(SceneManager.GetSceneByName(sceneName));
-            yield return SceneManager.UnloadSceneAsync(oldScene);
+            transition = Instantiate(transitionPrefab);
+            DontDestroyOnLoad(transition);
+            transition.GetComponent<Canvas>().sortingOrder = short.MaxValue;
+            Animator animator = transition.GetComponentInChildren<Animator>();
+            Image overlay = animator.GetComponent<Image>();
+            bool additive = mode == LoadSceneMode.Additive;
+            animator.updateMode = AnimatorUpdateMode.UnscaledTime;
+            animator.speed = additive ? 1f : 2f;
+            SetAlpha(overlay, 0f);
+
+            yield return PlayFade(animator, overlay, inTrigger, 1f);
+            yield return null;
+
+            if (!additive)
+                Time.timeScale = 1f;
+            yield return SceneManager.LoadSceneAsync(sceneName, mode);
+            if (additive)
+            {
+                SceneManager.SetActiveScene(SceneManager.GetSceneByName(sceneName));
+                yield return SceneManager.UnloadSceneAsync(oldScene);
+            }
+
+            // Let the new scene render behind the opaque overlay before revealing it.
+            yield return null;
+            yield return PlayFade(animator, overlay, outTrigger, 0f);
         }
+        finally
+        {
+            if (transition != null)
+                Destroy(transition);
+            IsTransitioning = false;
+        }
+    }
 
-        yield return null;
-        animator.SetTrigger(outTrigger);
-        yield return new WaitForSecondsRealtime(duration);
+    private static IEnumerator PlayFade(Animator animator, Image overlay, string trigger, float targetAlpha)
+    {
+        animator.SetTrigger(trigger);
+        double timeout = Time.realtimeSinceStartupAsDouble + 2.0;
+        while (!Mathf.Approximately(overlay.color.a, targetAlpha) && Time.realtimeSinceStartupAsDouble < timeout)
+            yield return null;
+        SetAlpha(overlay, targetAlpha);
+    }
 
-        Destroy(transition);
-        IsTransitioning = false;
+    private static void SetAlpha(Image overlay, float alpha)
+    {
+        Color color = overlay.color;
+        color.a = alpha;
+        overlay.color = color;
     }
 }
