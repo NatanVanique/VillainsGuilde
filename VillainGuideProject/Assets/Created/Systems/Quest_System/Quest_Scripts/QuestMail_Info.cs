@@ -364,11 +364,10 @@ public class QuestMail_Info : MonoBehaviour
 
         if (managers.monsterManager.OpenSelection(this, deferDisplay: true))
         {
-            managers.roomManager.RestoreScreen(
+            managers.roomManager.GoToScreen(
                 -1,
-                hideNavigation: true);
-
-            managers.monsterManager.ShowSelectionAfterRoomTransition();
+                hideNavigation: true,
+                onComplete: managers.monsterManager.ShowSelectionAfterRoomTransition);
         }
     }
 

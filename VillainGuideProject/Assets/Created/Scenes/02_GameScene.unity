@@ -5090,7 +5090,7 @@ PrefabInstance:
       objectReference: {fileID: 735512412}
     - target: {fileID: 5717543905197242760, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
       propertyPath: curState_GameValues
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 5717543905197242760, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
       propertyPath: NoMissionResults_JournalValues.m_TableEntryReference.m_KeyId
@@ -5168,6 +5168,10 @@ PrefabInstance:
       propertyPath: callChancePerHour_TelephoneValues.m_Curve.Array.data[1].tangentMode
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 6005682300399170369, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
+      propertyPath: atlas_Scene
+      value: 
+      objectReference: {fileID: 1425747807}
     - target: {fileID: 6005682300399170369, guid: aa1f7400767053e4e8eea7ee40f2a8e3, type: 3}
       propertyPath: popUp_CanvasTutorial
       value: 
@@ -5520,6 +5524,14 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 2037442802}
     m_Modifications:
+    - target: {fileID: 1426826625532836519, guid: d0a8818069cb8b54aacff518d994b311, type: 3}
+      propertyPath: m_RaycastTarget
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1602245180886162471, guid: d0a8818069cb8b54aacff518d994b311, type: 3}
+      propertyPath: m_RaycastTarget
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 3132443298180222113, guid: d0a8818069cb8b54aacff518d994b311, type: 3}
       propertyPath: m_Name
       value: Bars_Manager
@@ -5562,6 +5574,10 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3564261798854423743, guid: d0a8818069cb8b54aacff518d994b311, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4348859139371749232, guid: d0a8818069cb8b54aacff518d994b311, type: 3}
+      propertyPath: m_RaycastTarget
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 8596009624800394321, guid: d0a8818069cb8b54aacff518d994b311, type: 3}

@@ -10,6 +10,7 @@ public sealed class RoomManager : MonoBehaviour
     
     private VisualReferencer visual;
     private RectTransform backgroundContent;
+    private Transform tutorialAtlas;
     private float initialContentPositionX;
     private int currentScreen;
     private Transform navigationContent;
@@ -42,6 +43,8 @@ public sealed class RoomManager : MonoBehaviour
 
         backgroundContent = initialScreen.parent.GetComponent<RectTransform>();
         initialContentPositionX = backgroundContent.anchoredPosition.x;
+        GameObject atlas = Main_Referencer.Instance.tutorial.atlas_Scene;
+        tutorialAtlas = atlas != null ? atlas.transform : null;
         navigationContent = visual.previousScreenButton_Room.transform.parent;
         visual.previousScreenButton_Room.onClick.AddListener(PreviousScreen);
         visual.nextScreenButton_Room.onClick.AddListener(NextScreen);
@@ -86,11 +89,19 @@ public sealed class RoomManager : MonoBehaviour
         }
 
         currentScreen = position;
+        Vector3 lastContentPosition = backgroundContent.position;
         DoTweenEffects_Commands.DoTweenAnchorPosX(
             backgroundContent,
             initialContentPositionX - screen.anchoredPosition.x,
             screenTransitionDuration, screenTransitionEase)
             .SetUpdate(true)
+            .OnUpdate(() =>
+            {
+                Vector3 contentMovement = backgroundContent.position - lastContentPosition;
+                lastContentPosition = backgroundContent.position;
+                if (tutorialAtlas != null)
+                    tutorialAtlas.position += contentMovement;
+            })
             .OnComplete(() => onComplete?.Invoke());
         UpdateNavigationButtons();
         if (hideNavigation)

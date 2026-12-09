@@ -104,6 +104,9 @@ public class TutorialReferer : MonoBehaviour
     [Group("Canvas Tutorial")]
     public GameObject scene_canvasTutorial;
 
+    [Group("Canvas Tutorial")]
+    public GameObject atlas_Scene;
+
     [Group("Canvas Tutorial"), ListDrawerSettings(ShowElementLabels = true)]
     public GameObject[] spaceTexts_StageTutorial = System.Array.Empty<GameObject>();
 

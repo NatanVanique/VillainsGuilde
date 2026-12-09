@@ -813,7 +813,8 @@ public sealed class TutorialManager : MonoBehaviour
     private void UpdateFocusObject(GameObject focusObject)
     {
         TutorialReferer.TutorialStage stage = tutorial.tutorialStages_StageTutorial[tutorial.curStage_StageTutorial - 1];
-        if (currentFocusObject == focusObject && currentFocusInteractable == stage.IsInteractable)
+        if (object.ReferenceEquals(currentFocusObject, focusObject) && currentFocusObject != null &&
+            currentFocusInteractable == stage.IsInteractable)
             return;
 
         ClearFocusObject();
@@ -894,12 +895,7 @@ public sealed class TutorialManager : MonoBehaviour
                 outline.color = startColor;
                 activeFocusOutlineObjects.Add(outlineObject);
                 activeFocusOutlineGraphics.Add(outline);
-                focusPulseTweens.Add(DOTween.To(() => outline.color, color => outline.color = color,
-                        pulseColor, halfCycleDuration)
-                    .SetLoops(-1, LoopType.Yoyo)
-                    .SetEase(Ease.InOutSine)
-                    .SetUpdate(true)
-                    .SetTarget(outline));
+                AddGraphicColorPulse(outline, startColor, pulseColor, halfCycleDuration);
             }
         }
 
@@ -948,12 +944,7 @@ public sealed class TutorialManager : MonoBehaviour
                 outline.color = startColor;
                 activeFocusOutlineObjects.Add(outlineObject);
                 activeFocusOutlineGraphics.Add(outline);
-                focusPulseTweens.Add(DOTween.To(() => outline.color, color => outline.color = color,
-                        pulseColor, halfCycleDuration)
-                    .SetLoops(-1, LoopType.Yoyo)
-                    .SetEase(Ease.InOutSine)
-                    .SetUpdate(true)
-                    .SetTarget(outline));
+                AddGraphicColorPulse(outline, startColor, pulseColor, halfCycleDuration);
             }
         }
 
@@ -995,11 +986,7 @@ public sealed class TutorialManager : MonoBehaviour
                 outline.enabled = spriteRenderer.enabled;
                 activeFocusOutlineObjects.Add(outlineObject);
                 activeFocusOutlineSprites.Add(outline);
-                focusPulseTweens.Add(DOTween.To(() => outline.color, color => outline.color = color,
-                        pulseColor, halfCycleDuration)
-                    .SetLoops(-1, LoopType.Yoyo)
-                    .SetUpdate(true)
-                    .SetTarget(outline));
+                AddSpriteColorPulse(outline, startColor, pulseColor, halfCycleDuration);
             }
         }
 
@@ -1084,11 +1071,7 @@ public sealed class TutorialManager : MonoBehaviour
             edge.color = startColor;
             activeFocusOutlineObjects.Add(edgeObject);
             activeFocusOutlineGraphics.Add(edge);
-            focusPulseTweens.Add(DOTween.To(() => edge.color, color => edge.color = color, pulseColor, halfCycleDuration)
-                .SetLoops(-1, LoopType.Yoyo)
-                .SetEase(Ease.InOutSine)
-                .SetUpdate(true)
-                .SetTarget(edge));
+            AddGraphicColorPulse(edge, startColor, pulseColor, halfCycleDuration);
         }
     }
 
@@ -1104,9 +1087,11 @@ public sealed class TutorialManager : MonoBehaviour
         if (isHovered)
         {
             foreach (Graphic graphic in activeFocusOutlineGraphics)
-                graphic.color = Color.white;
+                if (graphic != null)
+                    graphic.color = Color.white;
             foreach (SpriteRenderer sprite in activeFocusOutlineSprites)
-                sprite.color = Color.white;
+                if (sprite != null)
+                    sprite.color = Color.white;
             return;
         }
 
@@ -1117,23 +1102,66 @@ public sealed class TutorialManager : MonoBehaviour
 
         foreach (Graphic graphic in activeFocusOutlineGraphics)
         {
+            if (graphic == null)
+                continue;
+
             graphic.color = startColor;
-            focusPulseTweens.Add(DOTween.To(() => graphic.color, color => graphic.color = color, pulseColor, halfCycleDuration)
-                .SetLoops(-1, LoopType.Yoyo)
-                .SetEase(Ease.InOutSine)
-                .SetUpdate(true)
-                .SetTarget(graphic));
+            AddGraphicColorPulse(graphic, startColor, pulseColor, halfCycleDuration);
         }
 
         foreach (SpriteRenderer sprite in activeFocusOutlineSprites)
         {
+            if (sprite == null)
+                continue;
+
             sprite.color = startColor;
-            focusPulseTweens.Add(DOTween.To(() => sprite.color, color => sprite.color = color, pulseColor, halfCycleDuration)
-                .SetLoops(-1, LoopType.Yoyo)
-                .SetEase(Ease.InOutSine)
-                .SetUpdate(true)
-                .SetTarget(sprite));
+            AddSpriteColorPulse(sprite, startColor, pulseColor, halfCycleDuration);
         }
+    }
+
+    private void AddGraphicColorPulse(Graphic graphic, Color startColor, Color endColor, float duration)
+    {
+        Color tweenColor = startColor;
+        Tween colorTween = null;
+        colorTween = DOTween.To(() => tweenColor, color =>
+            {
+                tweenColor = color;
+                if (graphic == null)
+                {
+                    colorTween?.Kill();
+                    return;
+                }
+
+                graphic.color = color;
+            }, endColor, duration)
+            .SetLoops(-1, LoopType.Yoyo)
+            .SetEase(Ease.InOutSine)
+            .SetUpdate(true)
+            .SetTarget(graphic)
+            .SetLink(graphic.gameObject, LinkBehaviour.KillOnDestroy);
+        focusPulseTweens.Add(colorTween);
+    }
+
+    private void AddSpriteColorPulse(SpriteRenderer sprite, Color startColor, Color endColor, float duration)
+    {
+        Color tweenColor = startColor;
+        Tween colorTween = null;
+        colorTween = DOTween.To(() => tweenColor, color =>
+            {
+                tweenColor = color;
+                if (sprite == null)
+                {
+                    colorTween?.Kill();
+                    return;
+                }
+
+                sprite.color = color;
+            }, endColor, duration)
+            .SetLoops(-1, LoopType.Yoyo)
+            .SetUpdate(true)
+            .SetTarget(sprite)
+            .SetLink(sprite.gameObject, LinkBehaviour.KillOnDestroy);
+        focusPulseTweens.Add(colorTween);
     }
 
     private void ClearFocusObject()
@@ -1302,6 +1330,7 @@ public sealed class TutorialManager : MonoBehaviour
         if (talkerIndex < 0)
             return;
 
+        bool characterStateChanged = talkerIndex != currentTalkerIndex || stage.IsPopUp != currentIsPopUp;
         for (int i = 0; i < tutorial.Talkers.Length; i++)
         {
             TutorialReferer.TalkerReference talker = tutorial.Talkers[i];
@@ -1327,7 +1356,7 @@ public sealed class TutorialManager : MonoBehaviour
             if (talker.Chat_PopUp != null)
                 talker.Chat_PopUp.SetActive(isSpeaking && stage.IsPopUp && !tutorialIntroRunning);
 
-            if (talkerIndex == currentTalkerIndex && stage.IsPopUp == currentIsPopUp)
+            if (!characterStateChanged)
                 continue;
 
             GameObject person = stage.IsPopUp ? talker.Person_Popup : talker.Person_Scene;
@@ -1356,21 +1385,11 @@ public sealed class TutorialManager : MonoBehaviour
                 Transform personTransform = personVersion.transform;
                 personTransform.DOKill();
                 personTransform.DOScale(originalPersonScales[personTransform] * (isSpeaking ? 1f : tutorial.inactiveScale),
-                    tutorial.colorTransitionDuration_StageTutorial).SetUpdate(true);
-
-                foreach (Graphic graphic in personVersion.GetComponentsInChildren<Graphic>(true))
-                {
-                    graphic.DOKill();
-                    graphic.DOColor(isSpeaking ? originalGraphicColors[graphic] : tutorial.inactiveCharacterColor_StageTutorial,
-                        tutorial.colorTransitionDuration_StageTutorial).SetUpdate(true);
-                }
-
-                foreach (SpriteRenderer spriteRenderer in personVersion.GetComponentsInChildren<SpriteRenderer>(true))
-                {
-                    spriteRenderer.DOKill();
-                    spriteRenderer.DOColor(isSpeaking ? originalSpriteColors[spriteRenderer] : tutorial.inactiveCharacterColor_StageTutorial,
-                        tutorial.colorTransitionDuration_StageTutorial).SetUpdate(true);
-                }
+                    tutorial.colorTransitionDuration_StageTutorial)
+                    .SetUpdate(true)
+                    .SetLink(personVersion, LinkBehaviour.KillOnDestroy);
+                TweenGraphicColors(personVersion, isSpeaking);
+                TweenSpriteColors(personVersion, isSpeaking);
             }
         }
 
@@ -1380,6 +1399,66 @@ public sealed class TutorialManager : MonoBehaviour
 
         currentTalkerIndex = talkerIndex;
         currentIsPopUp = stage.IsPopUp;
+    }
+
+    private void TweenGraphicColors(GameObject person, bool isSpeaking)
+    {
+        Graphic[] graphics = person.GetComponentsInChildren<Graphic>(true);
+        if (graphics.Length == 0)
+            return;
+
+        Color[] startColors = new Color[graphics.Length];
+        Color[] endColors = new Color[graphics.Length];
+        for (int i = 0; i < graphics.Length; i++)
+        {
+            Graphic graphic = graphics[i];
+            startColors[i] = graphic != null ? graphic.color : Color.white;
+            endColors[i] = graphic != null && isSpeaking && originalGraphicColors.TryGetValue(graphic, out Color original)
+                ? original
+                : isSpeaking ? startColors[i] : tutorial.inactiveCharacterColor_StageTutorial;
+        }
+
+        float progress = 0f;
+        DOTween.To(() => progress, value =>
+            {
+                progress = value;
+                for (int i = 0; i < graphics.Length; i++)
+                    if (graphics[i] != null)
+                        graphics[i].color = Color.Lerp(startColors[i], endColors[i], value);
+            }, 1f, tutorial.colorTransitionDuration_StageTutorial)
+            .SetUpdate(true)
+            .SetTarget(person.transform)
+            .SetLink(person, LinkBehaviour.KillOnDestroy);
+    }
+
+    private void TweenSpriteColors(GameObject person, bool isSpeaking)
+    {
+        SpriteRenderer[] sprites = person.GetComponentsInChildren<SpriteRenderer>(true);
+        if (sprites.Length == 0)
+            return;
+
+        Color[] startColors = new Color[sprites.Length];
+        Color[] endColors = new Color[sprites.Length];
+        for (int i = 0; i < sprites.Length; i++)
+        {
+            SpriteRenderer sprite = sprites[i];
+            startColors[i] = sprite != null ? sprite.color : Color.white;
+            endColors[i] = sprite != null && isSpeaking && originalSpriteColors.TryGetValue(sprite, out Color original)
+                ? original
+                : isSpeaking ? startColors[i] : tutorial.inactiveCharacterColor_StageTutorial;
+        }
+
+        float progress = 0f;
+        DOTween.To(() => progress, value =>
+            {
+                progress = value;
+                for (int i = 0; i < sprites.Length; i++)
+                    if (sprites[i] != null)
+                        sprites[i].color = Color.Lerp(startColors[i], endColors[i], value);
+            }, 1f, tutorial.colorTransitionDuration_StageTutorial)
+            .SetUpdate(true)
+            .SetTarget(person.transform)
+            .SetLink(person, LinkBehaviour.KillOnDestroy);
     }
 
     public void UpdateDialogue()
