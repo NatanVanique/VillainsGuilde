@@ -13,11 +13,13 @@ public sealed class MonsterManager : MonoBehaviour
     private RoomMonsterInteraction[] roomMonsters;
     private MonsterReferencer.Monsters roomProfile;
     private string sendLabel;
+    private LocalizeStringEvent sendButtonLocalization;
     private QuestMail_Info selectedQuest;
     private LocalizedString displayedName;
     private LocalizedString displayedHistory;
     private int selectedIndex;
     private HorizontalTabTransition selectionTabs;
+    private bool tutorialBackEnabled;
 
     private void Start()
     {
@@ -25,6 +27,9 @@ public sealed class MonsterManager : MonoBehaviour
         selectionTabs = new HorizontalTabTransition(
             visual.statsContent_MonsterSelection, visual.historyContent_MonsterSelection, exitDuration: 0.13f);
         sendLabel = visual.sendButtonText_MonsterSelection.text;
+        sendButtonLocalization = visual.sendButtonText_MonsterSelection.GetComponent<LocalizeStringEvent>();
+        if (sendButtonLocalization != null)
+            sendButtonLocalization.OnUpdateString.AddListener(SetSendLabel);
         visual.previousButton_MonsterSelection.onClick.AddListener(SelectPrevious);
         visual.nextButton_MonsterSelection.onClick.AddListener(SelectNext);
         visual.sendButton_MonsterSelection.onClick.AddListener(SendMonster);
@@ -41,8 +46,20 @@ public sealed class MonsterManager : MonoBehaviour
     {
         ClearDisplayedName();
         ClearDisplayedHistory();
+        if (sendButtonLocalization != null)
+            sendButtonLocalization.OnUpdateString.RemoveListener(SetSendLabel);
         if (Main_Referencer.Instance != null)
             Main_Referencer.Instance.manager.dayCicleManager.DayChanged -= RefreshRoster;
+    }
+
+    private void SetSendLabel(string localizedLabel)
+    {
+        sendLabel = localizedLabel;
+        if (selectedQuest != null && availableMonsters.Count > 0 &&
+            Main_Referencer.Instance.visual.selectionCanvas_MonsterSelection.activeInHierarchy)
+        {
+            UpdateSendButton(availableMonsters[selectedIndex]);
+        }
     }
 
     public bool OpenSelection(QuestMail_Info quest, bool deferDisplay = false)
@@ -71,7 +88,7 @@ public sealed class MonsterManager : MonoBehaviour
         visual.previousButton_MonsterSelection.gameObject.SetActive(true);
         visual.nextButton_MonsterSelection.gameObject.SetActive(true);
         visual.sendButton_MonsterSelection.gameObject.SetActive(true);
-        visual.backButton_MonsterSelection.interactable = !TutorialReferer.IsPlaying;
+        visual.backButton_MonsterSelection.interactable = !TutorialReferer.IsPlaying || tutorialBackEnabled;
         visual.vacationControls_MonsterSelection.SetActive(false);
         visual.voiceMailCanvas_voiceMail.SetActive(false);
         RefreshSelection();
@@ -188,8 +205,16 @@ public sealed class MonsterManager : MonoBehaviour
 
     private void BackFromSelection()
     {
-        if (!TutorialReferer.IsPlaying || selectedQuest == null)
+        if (!TutorialReferer.IsPlaying || tutorialBackEnabled)
             CloseSelection();
+    }
+
+    internal void SetTutorialBackEnabled(bool enabled)
+    {
+        tutorialBackEnabled = enabled;
+        if (Main_Referencer.Instance != null)
+            Main_Referencer.Instance.visual.backButton_MonsterSelection.interactable =
+                !TutorialReferer.IsPlaying || tutorialBackEnabled;
     }
 
     public void CloseSelection()
@@ -308,8 +333,11 @@ public sealed class MonsterManager : MonoBehaviour
             !monster.IsAvailable(references.value.currentDay_HourValues) || waitingForTutorial;
 
         references.visual.sendButton_MonsterSelection.interactable = !blocked;
-        references.visual.sendButtonText_MonsterSelection.text = isInProgress ? "Já está em missão"
-            : reservedElsewhere ? "Já selecionado"
+        bool alreadyOnMission = isInProgress || reservedElsewhere;
+        bool useLocalizedLabel = !alreadyOnMission && !assignedHere;
+        if (sendButtonLocalization != null)
+            sendButtonLocalization.enabled = useLocalizedLabel;
+        references.visual.sendButtonText_MonsterSelection.text = alreadyOnMission ? "Já está em missão"
             : assignedHere ? "Remove"
             : sendLabel;
         return blocked;

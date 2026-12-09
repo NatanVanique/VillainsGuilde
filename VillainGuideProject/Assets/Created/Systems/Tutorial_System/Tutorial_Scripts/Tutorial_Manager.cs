@@ -93,6 +93,12 @@ public sealed class TutorialManager : MonoBehaviour
     {
         tutorial = Main_Referencer.Instance.tutorial;
         visual = Main_Referencer.Instance.visual;
+        Camera tutorialCamera = Camera.main;
+        if (tutorialCamera != null)
+        {
+            SetTutorialCanvasCamera(tutorial.popUp_CanvasTutorial, tutorialCamera);
+            SetTutorialCanvasCamera(tutorial.scene_canvasTutorial, tutorialCamera);
+        }
         SetFocusObjectForDialogueEntry(SendHeroTutorialEntryId, visual.sendButton_MonsterSelection.gameObject);
         SetFocusObjectForDialogueEntry(JournalManager.OpenTutorialRewardsEntry, visual.tabButton_Journal.gameObject);
         SetFocusObjectForDialogueEntry(JournalManager.CloseTutorialRewardsEntry, visual.tabButton_Journal.gameObject);
@@ -159,6 +165,16 @@ public sealed class TutorialManager : MonoBehaviour
             tutorial.popUp_CanvasTutorial.SetActive(false);
             tutorial.scene_canvasTutorial.SetActive(false);
         }
+    }
+
+    private static void SetTutorialCanvasCamera(GameObject canvasObject, Camera camera)
+    {
+        if (canvasObject == null)
+            return;
+
+        Canvas canvas = canvasObject.GetComponent<Canvas>();
+        if (canvas != null && canvas.renderMode != RenderMode.ScreenSpaceOverlay)
+            canvas.worldCamera = camera;
     }
 
     private void ResolveSkipTutorialButton()
@@ -314,6 +330,7 @@ public sealed class TutorialManager : MonoBehaviour
         tutorialActive = true;
         ManagerReferencer managers = Main_Referencer.Instance.manager;
         managers.roomManager.SetTutorialNavigationLocked(true);
+        managers.monsterManager.SetTutorialBackEnabled(false);
         managers.questManager.TutorialPhoneLocked = true;
 
         tutorialIntroRunning = true;
@@ -614,6 +631,7 @@ public sealed class TutorialManager : MonoBehaviour
     private void ExecuteInstanceRecruitEvent()
     {
         Main_Referencer references = Main_Referencer.Instance;
+        references.manager.monsterManager.SetTutorialBackEnabled(true);
         CreateQuest_Data recruitQuest = references.quest.tutorialRecruitQuest;
 
         if (recruitQuest == null)
@@ -1290,8 +1308,20 @@ public sealed class TutorialManager : MonoBehaviour
             bool isSpeaking = i == talkerIndex;
             if (talker.Person_Scene != null)
                 talker.Person_Scene.SetActive(!stage.IsPopUp);
-            if (isSpeaking && stage.IsPopUp && talker.Person_Popup != null)
-                talker.Person_Popup.SetActive(true);
+            if (talker.Person_Popup != null)
+            {
+                talker.Person_Popup.SetActive(stage.IsPopUp);
+                if (stage.IsPopUp)
+                {
+                    Canvas popupCanvas = tutorial.popUp_CanvasTutorial.GetComponent<Canvas>();
+                    int characterOrder = (popupCanvas != null ? popupCanvas.sortingOrder : stage.ChatLayer) +
+                        (isSpeaking ? 2 : 1);
+                    UnityEngine.Rendering.SortingGroup sortingGroup =
+                        talker.Person_Popup.GetComponent<UnityEngine.Rendering.SortingGroup>();
+                    if (sortingGroup != null)
+                        sortingGroup.sortingOrder = characterOrder;
+                }
+            }
             if (talker.Chat_Scene != null)
                 talker.Chat_Scene.SetActive(isSpeaking && !stage.IsPopUp && !tutorialIntroRunning);
             if (talker.Chat_PopUp != null)
@@ -1398,12 +1428,34 @@ public sealed class TutorialManager : MonoBehaviour
             localizedDialogue.RefreshString();
         }
 
-        Canvas chatCanvas = chat.GetComponentInChildren<Canvas>(true);
+        Canvas chatCanvas = chat.GetComponent<Canvas>();
+        if (chatCanvas == null)
+            chatCanvas = chat.AddComponent<Canvas>();
+
         if (chatCanvas != null)
         {
+            GameObject activeTutorialCanvas = stage.IsPopUp
+                ? tutorial.popUp_CanvasTutorial
+                : tutorial.scene_canvasTutorial;
+            Canvas parentCanvas = activeTutorialCanvas != null
+                ? activeTutorialCanvas.GetComponent<Canvas>()
+                : null;
+            if (parentCanvas != null)
+            {
+                chatCanvas.renderMode = parentCanvas.renderMode;
+                chatCanvas.worldCamera = parentCanvas.worldCamera;
+            }
             chatCanvas.overrideSorting = true;
+            if (chatCanvas.renderMode != RenderMode.ScreenSpaceOverlay)
+                chatCanvas.worldCamera = chatCanvas.worldCamera != null ? chatCanvas.worldCamera : Camera.main;
             chatCanvas.sortingOrder = stage.ChatLayer;
-            if (!stage.IsPopUp)
+            if (stage.IsPopUp)
+            {
+                Canvas popupCanvas = tutorial.popUp_CanvasTutorial.GetComponent<Canvas>();
+                if (popupCanvas != null)
+                    chatCanvas.sortingOrder = Mathf.Max(stage.ChatLayer, popupCanvas.sortingOrder + 4);
+            }
+            else
             {
                 Canvas voicemailCanvas = visual.voiceMailCanvas_voiceMail.GetComponent<Canvas>();
                 if (voicemailCanvas != null)
