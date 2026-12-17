@@ -19,7 +19,6 @@ using TMPro;
 [DeclareFoldoutGroup("Duck", Expanded = true)]
 [DeclareFoldoutGroup("Life", Expanded = true)]
 [DeclareFoldoutGroup("Fade", Expanded = true)]
-[DeclareFoldoutGroup("Day Cycle", Expanded = true)]
 [DeclareFoldoutGroup("Money", Expanded = true)]
 
 public class VisualReferencer : MonoBehaviour
@@ -29,17 +28,6 @@ public class VisualReferencer : MonoBehaviour
     [Group("Money")] public GameObject MoneyShower;
 
     [Group("Fade")] public Animator fadeAnimator;
-
-    [Group("Day Cycle")] public LocalizeStringEvent dayText_Daycicle;
-    [Group("Day Cycle")] public TMP_Text hourText_Daycicle;
-    [Group("Day Cycle")] public TMP_Text formatText_Daycicle;
-    [Group("Day Cycle")] public Image hourClockBg_Daycicle;
-    [Group("Day Cycle")] public RectTransform hourClockPointer_Daycicle;
-    [Group("Day Cycle")] public Sprite sunshineSky_Daycicle;
-    [Group("Day Cycle")] public Sprite daySky_Daycicle;
-    [Group("Day Cycle")] public Sprite sunsetSky_Daycicle;
-    [Group("Day Cycle")] public Sprite nightSky_Daycicle;
-    
 
     [Group("Life")] public GameObject healthContainer;
     [Group("Life")] public GameObject failedContainer;
@@ -60,8 +48,6 @@ public class VisualReferencer : MonoBehaviour
     [Group("Duck")] public GameObject duckObject;
     [Group("Duck")] public Button duckButton;
 
-    //[Group("Room")] public Image colorImage_Room;
-    [Group("Room")] public Image[] colorImages_Room = new Image[0];
     [Group("Room")] public Button previousScreenButton_Room;
     [Group("Room")] public Button nextScreenButton_Room;
     [Group("Room")] public List<RoomScreenReference> screensRoom = new List<RoomScreenReference>();
@@ -76,7 +62,6 @@ public class VisualReferencer : MonoBehaviour
     [Group("Voice Mail")] public GameObject questMailContainer_VoiceMail;
     [Group("Voice Mail")] public GameObject firstVision;
     [Group("Voice Mail")] public GameObject infoVision;
-    [Group("Voice Mail")] public Transform requirementsContent;
     [Group("Voice Mail")] public Transform rewardsIconsContent;
     [Group("Voice Mail")] public Button returnInfoButton;
     [Group("Voice Mail")] public Button closeVoiceMailButton;

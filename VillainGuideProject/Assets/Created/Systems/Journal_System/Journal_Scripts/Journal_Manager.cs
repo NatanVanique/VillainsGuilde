@@ -438,7 +438,7 @@ public sealed class JournalManager : MonoBehaviour
         ClearRewardRows();
         HideEdition();
         Main_Referencer references = Main_Referencer.Instance;
-        if (references.value.curState_GameValues == ValuesReferencer.GameStates.Tutorial)
+        if (TutorialReferer.IsPlaying && !TutorialManager.IsFirstMissionResultsEvent(references.tutorial.CurrentStage.Event))
             references.manager.contractManager.QueueTutorialReward(references.quest.tutorialRecruitQuest);
         references.manager.contractManager.ShowPendingChoices();
         GameSaveSystem.RequestAutosave();
@@ -484,7 +484,8 @@ public sealed class JournalManager : MonoBehaviour
             return true;
 
         TutorialReferer tutorial = Main_Referencer.Instance.tutorial;
-        return tutorial.CurrentDialogueId == (rewardsOpen ? CloseTutorialRewardsEntry : OpenTutorialRewardsEntry);
+        return TutorialManager.IsFirstMissionResultsEvent(tutorial.CurrentStage.Event) ||
+               tutorial.CurrentDialogueId == (rewardsOpen ? CloseTutorialRewardsEntry : OpenTutorialRewardsEntry);
     }
 
     internal void RefreshTutorialTab()

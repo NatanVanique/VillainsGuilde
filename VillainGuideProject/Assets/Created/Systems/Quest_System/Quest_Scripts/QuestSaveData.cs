@@ -31,7 +31,6 @@ public sealed class QuestSaveData
     {
         public string questId;
         public string assignedMonsterId;
-        public float remaining;
         public bool infoOpen;
         public string selectedMonsterId;
     }
@@ -42,7 +41,6 @@ public sealed class QuestSaveData
         public string questId;
         public string monsterId;
         public bool accepted;
-        public float remaining;
     }
 
     [Serializable]
@@ -68,6 +66,7 @@ public sealed class QuestSaveData
     }
 
     public int nextRouteIndex;
+    public int missionsSinceRecruitment;
     public List<string> completedQuests = new();
     public List<Monster> monsters = new();
     public List<Mail> mails = new();

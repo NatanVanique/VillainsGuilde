@@ -1,362 +1,131 @@
-
 using System;
-using TMPro;
 using UnityEngine;
 using UnityEngine.Localization.Components;
 using UnityEngine.UI;
 
 public sealed class DaycicleManager : MonoBehaviour
 {
-    private const int DefaultMorningHour = 6;
+    [SerializeField] private LocalizeStringEvent dayText;
+    [SerializeField] private Button nextDayButton;
 
-    [Header("Sky Cycle")]
-    [SerializeField, Range(0, 20)] private int sunshineHour = 5;
-    [SerializeField, Range(1, 21)] private int dayHour = 8;
-    [SerializeField, Range(2, 22)] private int sunsetHour = 17;
-    [SerializeField, Range(3, 23)] private int nightHour = 20;
-    [SerializeField, Min(0.01f)] private float skyTransitionHours = 1f;
-
-    [Header("System Variables")]
-    private float curtime;
-    private Image[] skyBaseImages;
-    private Image[] skyTransitionImages;
-    private Sprite[] skySprites;
-    private int[] skyHours;
-    private bool skyReferencesWarningShown;
-
-    internal float SecondsIntoHour
-    {
-        get => curtime;
-        set => curtime = Mathf.Max(0f, value);
-    }
+    private Main_Referencer references;
+    private int lastMissionBatchDay;
+    private bool advanceRequested;
+    private bool initialized;
 
     public event Action BeforeOfficeDayStart;
     public event Action BillTime;
     public event Action DayChanged;
 
-    public float NormalizedDayProgress
-    {
-        get
-        {
-            float secondsPerHour = Mathf.Max(
-                0.01f,
-                Main_Referencer.Instance.value.dayInMinutes_HourValues * 60f / 24f);
-
-            float hourProgress = Mathf.Clamp01(curtime / secondsPerHour);
-
-            return Mathf.Clamp01(
-                (Main_Referencer.Instance.value.currentHour_HourValues + hourProgress) / 24f);
-        }
-    }
-
     private void Start()
     {
-        CacheClockReferences();
-        InitializeSky();
-        RefreshDayText(Main_Referencer.Instance.value.currentDay_HourValues);
-        RefreshClock();
-        RefreshClockText();
+        references = Main_Referencer.Instance;
+        RefreshDayText(references.value.currentDay_HourValues);
+        if (nextDayButton != null)
+            nextDayButton.onClick.AddListener(RequestAdvance);
     }
 
-    private void CacheClockReferences()
+    internal void Initialize(GameplaySaveData gameplay = null, QuestSaveData quests = null)
     {
-        VisualReferencer visual = Main_Referencer.Instance.visual;
-
-        if (visual.hourClockBg_Daycicle == null)
+        if (gameplay != null)
         {
-            GameObject clockBackground = GameObject.Find("HourClockBg_Image");
+            lastMissionBatchDay = gameplay.lastMissionBatchDay;
+            advanceRequested = gameplay.advanceDayRequested;
 
-            if (clockBackground != null)
-                visual.hourClockBg_Daycicle = clockBackground.GetComponent<Image>();
-        }
-
-        if (visual.hourClockPointer_Daycicle == null)
-        {
-            GameObject clockPointer = GameObject.Find("Pointer_Image");
-
-            if (clockPointer != null)
-                visual.hourClockPointer_Daycicle = clockPointer.GetComponent<RectTransform>();
-        }
-
-        if (visual.hourText_Daycicle == null)
-        {
-            GameObject hourText = GameObject.Find("Hour_Text");
-
-            if (hourText != null)
-                visual.hourText_Daycicle = hourText.GetComponent<TMP_Text>();
-        }
-
-        if (visual.formatText_Daycicle == null)
-        {
-            GameObject formatText = GameObject.Find("Format_Text");
-
-            if (formatText != null)
-                visual.formatText_Daycicle = formatText.GetComponent<TMP_Text>();
-        }
-
-        // if (visual.colorImage_Room == null)
-        // {
-        //     GameObject skyImage = GameObject.Find("DayColor_Image");
-        //     if (skyImage != null)
-        //         visual.colorImage_Room = skyImage.GetComponent<Image>();
-        // }
-    }
-
-    private void InitializeSky()
-    {
-        VisualReferencer visual = Main_Referencer.Instance.visual;
-        skySprites = new[]
-        {
-            visual.sunshineSky_Daycicle,
-            visual.daySky_Daycicle,
-            visual.sunsetSky_Daycicle,
-            visual.nightSky_Daycicle
-        };
-        skyHours = new[] { sunshineHour, dayHour, sunsetHour, nightHour };
-
-        skyBaseImages = visual.colorImages_Room;
-        if (skyBaseImages == null || skyBaseImages.Length == 0)
-            return;
-
-        skyTransitionImages = new Image[skyBaseImages.Length];
-        for (int i = 0; i < skyBaseImages.Length; i++)
-        {
-            Image baseImage = skyBaseImages[i];
-            if (baseImage == null)
-                continue;
-
-            baseImage.color = Color.white;
-            baseImage.raycastTarget = false;
-            baseImage.preserveAspect = true;
-
-            GameObject overlayObject = new GameObject(
-                "Sky Transition Overlay",
-                typeof(RectTransform),
-                typeof(CanvasRenderer),
-                typeof(Image));
-            RectTransform overlayRect = overlayObject.GetComponent<RectTransform>();
-            overlayRect.SetParent(baseImage.rectTransform, false);
-            overlayRect.anchorMin = Vector2.zero;
-            overlayRect.anchorMax = Vector2.one;
-            overlayRect.offsetMin = Vector2.zero;
-            overlayRect.offsetMax = Vector2.zero;
-            overlayRect.localRotation = Quaternion.identity;
-            overlayRect.localScale = Vector3.one;
-
-            Image overlayImage = overlayObject.GetComponent<Image>();
-            overlayImage.raycastTarget = false;
-            overlayImage.preserveAspect = true;
-            overlayImage.color = new Color(1f, 1f, 1f, 0f);
-            skyTransitionImages[i] = overlayImage;
-        }
-
-        RefreshSky();
-    }
-
-    private void RefreshSky()
-    {
-        if (skyBaseImages == null || skyTransitionImages == null || skySprites == null || skyHours == null)
-            return;
-
-        for (int i = 0; i < skySprites.Length; i++)
-        {
-            if (skySprites[i] != null)
-                continue;
-
-            if (!skyReferencesWarningShown)
+            // A timed save may already contain the current day's offers and decisions.
+            if (lastMissionBatchDay == 0 &&
+                (quests.mails.Count > 0 || quests.missions.Count > 0 || quests.pendingReports.Count > 0 ||
+                 (gameplay.callCountDay == gameplay.day && gameplay.callsToday > 0)))
             {
-                Debug.LogWarning("Assign all four sky sprites in the Visual Referencer.", this);
-                skyReferencesWarningShown = true;
+                if (!TutorialReferer.IsPlaying)
+                    lastMissionBatchDay = gameplay.day;
+                advanceRequested = quests.mails.Count == 0;
             }
-            return;
         }
 
-        float currentTime = NormalizedDayProgress * 24f;
-        int phaseIndex = -1;
-        for (int i = 0; i < skyHours.Length; i++)
-        {
-            if (currentTime >= skyHours[i])
-                phaseIndex = i;
-        }
-
-        bool beforeSunshine = phaseIndex < 0;
-        if (beforeSunshine)
-            phaseIndex = skyHours.Length - 1;
-
-        int nextPhaseIndex = (phaseIndex + 1) % skyHours.Length;
-        float timelineTime = beforeSunshine ? currentTime + 24f : currentTime;
-        float nextPhaseHour = skyHours[nextPhaseIndex];
-        if (nextPhaseIndex <= phaseIndex)
-            nextPhaseHour += 24f;
-
-        float phaseLength = nextPhaseHour - skyHours[phaseIndex];
-
-        float transitionDuration = Mathf.Clamp(skyTransitionHours, 0.01f, phaseLength);
-        float transitionStart = nextPhaseHour - transitionDuration;
-        float blend = Mathf.SmoothStep(
-            0f,
-            1f,
-            Mathf.InverseLerp(transitionStart, nextPhaseHour, timelineTime));
-
-        for (int i = 0; i < skyBaseImages.Length; i++)
-        {
-            Image baseImage = skyBaseImages[i];
-            Image transitionImage = skyTransitionImages[i];
-            if (baseImage == null || transitionImage == null)
-                continue;
-
-            if (baseImage.sprite != skySprites[phaseIndex])
-                baseImage.sprite = skySprites[phaseIndex];
-
-            if (transitionImage.sprite != skySprites[nextPhaseIndex])
-                transitionImage.sprite = skySprites[nextPhaseIndex];
-
-            Color overlayColor = transitionImage.color;
-            overlayColor.a = blend;
-            transitionImage.color = overlayColor;
-        }
+        initialized = true;
     }
 
-    private void OnValidate()
+    internal void CaptureState(GameplaySaveData data)
     {
-        sunshineHour = Mathf.Clamp(sunshineHour, 0, 20);
-        dayHour = Mathf.Clamp(dayHour, sunshineHour + 1, 21);
-        sunsetHour = Mathf.Clamp(sunsetHour, dayHour + 1, 22);
-        nightHour = Mathf.Clamp(nightHour, sunsetHour + 1, 23);
-        skyTransitionHours = Mathf.Max(0.01f, skyTransitionHours);
-    }
-
-    private void RefreshClock()
-    {
-        float progress = NormalizedDayProgress;
-        VisualReferencer visual = Main_Referencer.Instance.visual;
-
-        if (visual.hourClockBg_Daycicle != null)
-            visual.hourClockBg_Daycicle.fillAmount = 1f - progress;
-
-        if (visual.hourClockPointer_Daycicle != null)
-            visual.hourClockPointer_Daycicle.localRotation =
-                Quaternion.Euler(0f, 0f, -360f * progress);
-    }
-
-    private void RefreshClockText()
-    {
-        int totalMinutes = Mathf.FloorToInt(NormalizedDayProgress * 24f * 60f);
-        int hour = (totalMinutes / 60) % 24;
-        int minute = totalMinutes % 60;
-        int hour12 = hour % 12;
-
-        if (hour12 == 0)
-            hour12 = 12;
-
-        VisualReferencer visual = Main_Referencer.Instance.visual;
-
-        if (visual.hourText_Daycicle != null)
-            visual.hourText_Daycicle.text = $"{hour12:00}:{minute:00}";
-
-        if (visual.formatText_Daycicle != null)
-            visual.formatText_Daycicle.text = hour < 12 ? "AM" : "PM";
+        data.lastMissionBatchDay = lastMissionBatchDay;
+        data.advanceDayRequested = advanceRequested;
     }
 
     internal void RefreshDayText(int day)
     {
-        LocalizeStringEvent dayText = Main_Referencer.Instance.visual.dayText_Daycicle;
-
         dayText.StringReference.Arguments = new object[] { day };
         dayText.RefreshString();
     }
 
-    private void Update()
+    internal void RequestAdvance()
     {
-        if (GameplayPause.IsPaused)
-            return;
-
-        HourUpdate();
-        RefreshClock();
-        RefreshClockText();
-        RefreshSky();
-    }
-
-    private void HourUpdate()
-    {
-        if (Main_Referencer.Instance.value.curState_GameValues == ValuesReferencer.GameStates.History)
-            return;
-
-        float secondsPerHour = Mathf.Max(
-            0.01f,
-            Main_Referencer.Instance.value.dayInMinutes_HourValues * 60f / 24f);
-
-        curtime += Time.deltaTime;
-
-        if (curtime >= secondsPerHour)
-            HourAdd();
-    }
-
-    internal void AdvanceByMinutes(float minutes)
-    {
-        if (minutes <= 0f || float.IsNaN(minutes) || float.IsInfinity(minutes))
-            return;
-
-        ValuesReferencer values = Main_Referencer.Instance.value;
-        float secondsPerHour = Mathf.Max(
-            0.01f,
-            values.dayInMinutes_HourValues * 60f / 24f);
-        GameplayPause.AdvanceGameTime(secondsPerHour * (minutes / 60f));
-        float remaining = curtime + secondsPerHour * (minutes / 60f);
-
-        curtime = 0f;
-        while (remaining >= secondsPerHour)
-        {
-            remaining -= secondsPerHour;
-            HourAdd();
-        }
-
-        curtime = remaining;
-        RefreshClock();
-        RefreshClockText();
-        RefreshSky();
+        advanceRequested = true;
         GameSaveSystem.RequestAutosave();
     }
 
-    private void HourAdd()
+    private void LateUpdate()
     {
-        if (Main_Referencer.Instance.value.currentHour_HourValues >= 23)
+        if (!initialized)
+            return;
+
+        ValuesReferencer.GameStates state = references.value.curState_GameValues;
+        bool regularDay = state != ValuesReferencer.GameStates.History &&
+                          state != ValuesReferencer.GameStates.Tutorial;
+        if (regularDay)
         {
-            DayAdd();
+            if (advanceRequested && Time.timeScale > 0f)
+                TryAdvanceDay();
+            else if (!advanceRequested)
+                GenerateDailyMissions();
         }
-        else
+
+        if (nextDayButton != null)
         {
-            Main_Referencer.Instance.value.currentHour_HourValues++;
+            bool showButton = regularDay && !advanceRequested &&
+                              lastMissionBatchDay == references.value.currentDay_HourValues &&
+                              !references.manager.questManager.HasPendingDecisions() &&
+                              CanAdvanceDay() && Time.timeScale > 0f;
+            nextDayButton.gameObject.SetActive(showButton);
         }
-
-        curtime = 0;
-
-        ValuesReferencer values = Main_Referencer.Instance.value;
-
-        int morningHour = values.beforeOfficeDayStartHour_TimeCalls;
-
-        if (morningHour < 1 || morningHour > 23)
-            morningHour = DefaultMorningHour;
-
-        if (values.currentHour_HourValues == morningHour)
-            BeforeOfficeDayStart?.Invoke();
-
-        int billHour = Mathf.Clamp(values.billHour_TimeCalls, morningHour, 23);
-
-        if (values.currentHour_HourValues == billHour)
-            BillTime?.Invoke();
     }
 
-    private void DayAdd()
+    private bool CanAdvanceDay()
     {
-        ValuesReferencer values = Main_Referencer.Instance.value;
+        ManagerReferencer managers = references.manager;
+        return !GameplayPause.IsPaused && managers.lifeManager.CurrentLives > 0 &&
+               !managers.journalManager.IsPresentingEdition &&
+               !managers.questManager.IsVoiceMailCoveredByPopup();
+    }
 
-        values.currentHour_HourValues = 0;
-        values.currentDay_HourValues++;
+    internal void TryAdvanceDay()
+    {
+        if (!initialized || !advanceRequested || !CanAdvanceDay() ||
+            references.manager.questManager.HasPendingDecisions())
+            return;
 
-        RefreshDayText(values.currentDay_HourValues);
+        advanceRequested = false;
+        int day = ++references.value.currentDay_HourValues;
+        RefreshDayText(day);
 
+        references.manager.questManager.CompleteMissions();
         DayChanged?.Invoke();
+        BeforeOfficeDayStart?.Invoke();
+        BillTime?.Invoke();
+
+        GenerateDailyMissions();
+        GameSaveSystem.RequestAutosave();
+    }
+
+    private void GenerateDailyMissions()
+    {
+        int day = references.value.currentDay_HourValues;
+        if (TutorialReferer.IsPlaying || lastMissionBatchDay == day ||
+            references.manager.lifeManager.CurrentLives <= 0)
+            return;
+
+        lastMissionBatchDay = day;
+        references.manager.telephoneManager.OfferDailyMissions();
         GameSaveSystem.RequestAutosave();
     }
 }

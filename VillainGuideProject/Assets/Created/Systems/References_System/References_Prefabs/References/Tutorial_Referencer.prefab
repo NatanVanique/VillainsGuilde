@@ -357,9 +357,9 @@ MonoBehaviour:
       m_LocalVariables: []
     IsPopUp: 0
     FocusObject: {fileID: 0}
-    Event: waitMail
+    Event: showFirstMission
     IsInteractable: 0
-    NotSkip: 1
+    NotSkip: 0
     HideSkipTutorialButton: 1
     ChatLayer: 6
     chatYPosition: -274
@@ -623,9 +623,9 @@ MonoBehaviour:
       m_LocalVariables: []
     IsPopUp: 0
     FocusObject: {fileID: 0}
-    Event: 
+    Event: FirstMissionResults
     IsInteractable: 0
-    NotSkip: 0
+    NotSkip: 1
     HideSkipTutorialButton: 1
     ChatLayer: 3
     chatYPosition: 0
@@ -1069,49 +1069,27 @@ MonoBehaviour:
     chatXPosition: 0
   StageEvents:
   - Id: showMoney
-    waitToInstance: 0
-  - Id: waitMail
-    waitToInstance: 5
+  - Id: showFirstMission
   - Id: disableMissionComponents
-    waitToInstance: 0
   - Id: enableMissionComponents
-    waitToInstance: 0
   - Id: removeBackIndo
-    waitToInstance: 0
   - Id: addBackInfo
-    waitToInstance: 0
   - Id: addMonsterSelect
-    waitToInstance: 0
   - Id: addAcceptButton
-    waitToInstance: 0
   - Id: CloseMail
-    waitToInstance: 0
   - Id: removeContractButton
-    waitToInstance: 0
   - Id: WaitJournal
-    waitToInstance: 0
   - Id: InstanceRecruit
-    waitToInstance: 0
   - Id: WaitDone
-    waitToInstance: 0
   - Id: ReturnHero
-    waitToInstance: 0
   - Id: WaitForBill
-    waitToInstance: 0
   - Id: RemoveContractButton
-    waitToInstance: 0
   - Id: AddContractButton
-    waitToInstance: 0
   - Id: RemoveInteractionContract
-    waitToInstance: 0
   - Id: AddInteractionContract
-    waitToInstance: 0
   - Id: RemovePayOptions
-    waitToInstance: 0
   - Id: AddPayOption
-    waitToInstance: 0
   - Id: AddNotPayOption
-    waitToInstance: 0
   curStage_StageTutorial: 1
   focusOutlineColor_StageTutorial: {r: 1, g: 0.85, b: 0.1, a: 1}
   focusOutlineColor_Skippable_StageTutorial: {r: 0.14509805, g: 0.8470589, b: 0.82745105, a: 1}

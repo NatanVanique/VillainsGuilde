@@ -51,21 +51,12 @@ MonoBehaviour:
     m_LocalVariables: []
   minPopularity: 1
   winMargin: 0
-  timeToDoneSeconds: 30
-  timeToAcceptSeconds: 30
-  powersToWin:
   statsToWin: 2
   statusRequirements:
-  - requerimenttype: 2
-    requerimentValue: 0.55
-  - requerimenttype: 5
-    requerimentValue: 0.55
-  - requerimenttype: 6
-    requerimentValue: 0.45
   - requerimenttype: 0
-    requerimentValue: 0.65
-  - requerimenttype: 4
-    requerimentValue: 0.65
+    requerimentValue: 0.5
+  - requerimenttype: 1
+    requerimentValue: 0.4
   haspopularityXpReward: 1
   popularityXpEarned: 8
   hasCharacterXpReward: 1

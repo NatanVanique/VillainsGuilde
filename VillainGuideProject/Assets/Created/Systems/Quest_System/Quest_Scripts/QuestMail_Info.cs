@@ -23,13 +23,11 @@ public class QuestMail_Info : MonoBehaviour
     [SerializeField] private Image messageBackground;
     [SerializeField] private Button infoButton;
     [SerializeField] private Button monstersButton;
+    [SerializeField] private UnityEngine.UI.Image monsterIcon;
     [SerializeField] private Button acceptButton;
     [SerializeField] private Button declineButton;
-    [SerializeField] private Image timerBar;
-    [SerializeField] private Gradient timerBarGradient;
     [SerializeField] private LocalizeStringEvent successChanceResultText;
     [SerializeField] private RewardIcon_Element rewardPrefab;
-    [SerializeField] private Requirement_Element requirementPrefab;
 
     private CreateQuest_Data questData;
     private LocalizedString questName;
@@ -37,7 +35,6 @@ public class QuestMail_Info : MonoBehaviour
     private int infoRequestId;
     private bool resolved;
     private bool viewingInfo;
-    private float responseDeadline;
 
     private (Sprite sprite, Color color, bool preserveAspect) unassignedMonsterIcon;
 
@@ -70,7 +67,6 @@ public class QuestMail_Info : MonoBehaviour
         {
             questId = questData.SaveId,
             assignedMonsterId = AssignedMonster?.monstersProfile.SaveId,
-            remaining = Mathf.Max(0f, responseDeadline - GameplayPause.TimeSeconds),
             infoOpen = viewingInfo && Main_Referencer.Instance.visual.infoVision.activeSelf
         };
     }
@@ -88,7 +84,7 @@ public class QuestMail_Info : MonoBehaviour
         MonsterReferencer.Monsters assigned,
         QuestSaveData.Mail record)
     {
-        Initialize(data, assigned, record.remaining);
+        Initialize(data, assigned);
 
         if (!resolved && record.infoOpen)
             OpenInfo(animate: false);
@@ -96,13 +92,12 @@ public class QuestMail_Info : MonoBehaviour
 
     public void setInfo(CreateQuest_Data data)
     {
-        Initialize(data, null, data.timeToAcceptSeconds);
+        Initialize(data, null);
     }
 
     private void Initialize(
         CreateQuest_Data data,
-        MonsterReferencer.Monsters assigned,
-        float remaining)
+        MonsterReferencer.Monsters assigned)
     {
         infoButton.onClick.AddListener(openInfo);
         monstersButton.onClick.AddListener(openMonsters);
@@ -111,12 +106,10 @@ public class QuestMail_Info : MonoBehaviour
 
         acceptButton.interactable = false;
 
-        Image icon = monstersButton.image;
-
         unassignedMonsterIcon = (
-            icon.sprite,
-            icon.color,
-            icon.preserveAspect);
+            monsterIcon.sprite,
+            monsterIcon.color,
+            monsterIcon.preserveAspect);
 
         questData = data;
         questName = questData.questName;
@@ -128,10 +121,6 @@ public class QuestMail_Info : MonoBehaviour
         mailName.RefreshString();
 
         AssignMonster(assigned);
-
-        responseDeadline = GameplayPause.TimeSeconds + remaining;
-
-        Main_Referencer.Instance.manager.questManager.StartResponseTimer(this);
     }
 
     private void ApplyMailPalette()
@@ -171,38 +160,6 @@ public class QuestMail_Info : MonoBehaviour
                Mathf.Abs(left.a - right.a) <= tolerance;
     }
 
-    internal bool UpdateResponseTimer()
-    {
-        if (resolved)
-            return false;
-
-        if (GameplayPause.IsPaused)
-            return true;
-
-        float remaining = responseDeadline - GameplayPause.TimeSeconds;
-
-        float fraction = remaining > 0f
-            ? Mathf.Clamp01(remaining / questData.timeToAcceptSeconds)
-            : 0f;
-
-        SetResponseTimerFill(fraction);
-
-        if (remaining <= 0f)
-        {
-            DeclineQuest();
-            return false;
-        }
-
-        return true;
-    }
-
-    private void SetResponseTimerFill(float fraction)
-    {
-        RectTransform barTransform = timerBar.rectTransform;
-        barTransform.anchorMax = new Vector2(fraction, barTransform.anchorMax.y);
-        timerBar.color = timerBarGradient.Evaluate(1f - fraction);
-    }
-
     public void openInfo()
     {
         if (CanUseTutorialMissionButton(infoButton))
@@ -233,26 +190,9 @@ public class QuestMail_Info : MonoBehaviour
     {
         VisualReferencer visual = Main_Referencer.Instance.visual;
 
-        Transform requirementContent = visual.requirementsContent;
         Transform rewardContent = visual.rewardsIconsContent;
 
-        ClearContent(requirementContent);
         ClearContent(rewardContent);
-
-        if (questData.timeToDoneSeconds > 0f)
-        {
-            int totalSeconds = Mathf.CeilToInt(questData.timeToDoneSeconds);
-
-            string time = $"{totalSeconds / 60:00}:{totalSeconds % 60:00}";
-
-            Requirement_Element requirement = Instantiate(
-                requirementPrefab,
-                requirementContent);
-
-            requirement.SetRequirement(
-                Requirement_Element.RequirementType.TimeToDone,
-                time);
-        }
 
         if (questData.haspopularityXpReward)
         {
@@ -385,18 +325,15 @@ public class QuestMail_Info : MonoBehaviour
 
         acceptButton.interactable = hasMonster;
 
-        Image icon = monstersButton.image;
-
-        icon.sprite = hasMonster
+        monsterIcon.sprite = hasMonster
             ? monster.monstersProfile.icon
             : unassignedMonsterIcon.sprite;
 
-        icon.color = hasMonster
+        monsterIcon.color = hasMonster
             ? Color.white
             : unassignedMonsterIcon.color;
 
-        icon.preserveAspect = hasMonster ||
-                             unassignedMonsterIcon.preserveAspect;
+        monsterIcon.preserveAspect = hasMonster || unassignedMonsterIcon.preserveAspect;
 
         RefreshDiscoveredResults();
     }
@@ -506,7 +443,8 @@ public class QuestMail_Info : MonoBehaviour
 
     private void DeclineQuest()
     {
-        ResolveQuest(accepted: false);
+        if (CanUseTutorialMissionButton(declineButton))
+            ResolveQuest(accepted: false);
     }
 
     private void ResolveQuest(bool accepted)
@@ -514,26 +452,24 @@ public class QuestMail_Info : MonoBehaviour
         if (resolved)
             return;
 
-        resolved = true;
-
         Main_Referencer references = Main_Referencer.Instance;
+        QuestManager quests = references.manager.questManager;
+        if (!quests.RecordDecision(questData, AssignedMonster, accepted))
+            return;
 
+        resolved = true;
         if (viewingInfo)
             closeInfo();
 
-        MonsterReferencer.Monsters monster = AssignedMonster;
-
         AssignedMonster = null;
-
         gameObject.SetActive(false);
         Destroy(gameObject);
 
-        references.manager.questManager.ResolveQuest(
-            questData,
-            monster,
-            accepted && GameplayPause.TimeSeconds < responseDeadline);
-
         references.manager.monsterManager.OnQuestMailResolved(this);
+        if (!quests.HasPendingDecisions())
+            references.manager.dayCicleManager.RequestAdvance();
+
+        GameSaveSystem.RequestAutosave();
     }
 
     public void SetInfoState(bool isInfoOpen) =>

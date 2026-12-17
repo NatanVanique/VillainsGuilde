@@ -29,8 +29,6 @@ public class TutorialReferer : MonoBehaviour
     public struct StageEvent
     {
         public string Id;
-        [LabelText("Wait To Instance"), Min(0f), Tooltip("Tempo, em segundos, antes de instanciar a quest no evento waitMail.")]
-        public float waitToInstance;
     }
 
     [System.Serializable]

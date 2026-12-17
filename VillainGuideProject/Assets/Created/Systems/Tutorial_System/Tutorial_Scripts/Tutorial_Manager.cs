@@ -63,7 +63,6 @@ public sealed class TutorialManager : MonoBehaviour
     private Canvas activeMoneyCanvas;
     private RectTransform activeMoneyShower;
     private Tween moneyShowerTween;
-    private Tween waitMailTween;
     private QuestMail_Info tutorialQuestMail;
     private QuestMail_Info tutorialRecruitQuestMail;
     private Button tutorialRecruitAcceptFocusButton;
@@ -80,7 +79,6 @@ public sealed class TutorialManager : MonoBehaviour
     private CanvasGroup sceneTutorialCanvasGroup;
     private CanvasGroup skipTutorialButtonCanvasGroup;
     private bool tutorialActive;
-    private bool pendingAutomaticStageAdvance;
     private bool tutorialIntroRunning;
     private Canvas phoneCanvas;
     private Canvas sceneDialogueCanvas;
@@ -228,10 +226,22 @@ public sealed class TutorialManager : MonoBehaviour
                 foreach (KeyValuePair<RectTransform, Vector2> position in originalPersonPositions)
                     position.Key.anchoredPosition = position.Value;
                 tutorialIntroRunning = false;
-                pendingAutomaticStageAdvance = false;
             }
 
             NextStage();
+            return;
+        }
+
+        if (IsFirstMissionResultsEvent(currentStage.Event))
+        {
+            ManagerReferencer managers = Main_Referencer.Instance.manager;
+            if (!journalManager.IsPresentingEdition && !GameplayPause.IsPaused)
+            {
+                Time.timeScale = timeScaleBeforeTutorial > 0f ? timeScaleBeforeTutorial : 1f;
+                managers.dayCicleManager.TryAdvanceDay();
+                if (!journalManager.IsPresentingEdition && !managers.questManager.HasAcceptedMissionInProgress)
+                    AdvanceStage();
+            }
             return;
         }
 
@@ -254,8 +264,11 @@ public sealed class TutorialManager : MonoBehaviour
                 AdvanceStage();
                 Time.timeScale = 0f;
             }
-            else if (!GameplayPause.IsPaused)
+            else if (!GameplayPause.IsPaused && !journalManager.IsPresentingEdition)
+            {
                 Time.timeScale = timeScaleBeforeTutorial > 0f ? timeScaleBeforeTutorial : 1f;
+                Main_Referencer.Instance.manager.dayCicleManager.TryAdvanceDay();
+            }
             return;
         }
 
@@ -410,11 +423,6 @@ public sealed class TutorialManager : MonoBehaviour
             UpdateCharacters();
             UpdateDialogue();
             introSequence = null;
-            if (pendingAutomaticStageAdvance)
-            {
-                pendingAutomaticStageAdvance = false;
-                NextStage();
-            }
         });
     }
 
@@ -564,15 +572,14 @@ public sealed class TutorialManager : MonoBehaviour
         if (eventIndex < 0)
             return;
 
-        TutorialReferer.StageEvent stageEvent = tutorial.StageEvents[eventIndex];
         activeStageEventId = eventId;
         switch (eventId)
         {
             case "showMoney":
                 ExecuteShowMoneyEvent();
                 break;
-            case "waitMail":
-                ExecuteWaitMailEvent(stageEvent.waitToInstance);
+            case "showFirstMission":
+                ShowFirstMission();
                 break;
             case "InstanceRecruit":
                 ExecuteInstanceRecruitEvent();
@@ -672,6 +679,9 @@ public sealed class TutorialManager : MonoBehaviour
         string.Equals(eventId, "WaitDone", System.StringComparison.OrdinalIgnoreCase) ||
         string.Equals(eventId, "WaitToDone", System.StringComparison.OrdinalIgnoreCase);
 
+    internal static bool IsFirstMissionResultsEvent(string eventId) =>
+        string.Equals(eventId, "FirstMissionResults", System.StringComparison.OrdinalIgnoreCase);
+
     private static bool IsWaitJournalEvent(string eventId) =>
         string.Equals(eventId, "WaitJournal", System.StringComparison.OrdinalIgnoreCase);
 
@@ -701,9 +711,6 @@ public sealed class TutorialManager : MonoBehaviour
         {
             case "showMoney":
                 EndShowMoneyEvent();
-                break;
-            case "waitMail":
-                EndWaitMailEvent();
                 break;
             case "disableMissionComponents":
                 if (tutorialQuestMail != null)
@@ -759,28 +766,18 @@ public sealed class TutorialManager : MonoBehaviour
         activeMoneyCanvas = null;
     }
 
-    private void ExecuteWaitMailEvent(float waitToInstance)
+    private void ShowFirstMission()
     {
-        VisualReferencer visual = Main_Referencer.Instance.visual;
         visual.closeVoiceMailButton.gameObject.SetActive(false);
-        waitMailTween = DOVirtual.DelayedCall(waitToInstance, () =>
+        if (tutorialQuestMail == null)
         {
             GameObject questMail = Instantiate(
                 visual.questMail_VoiceMail,
-                visual.questMailContainer_VoiceMail.transform
-            );
+                visual.questMailContainer_VoiceMail.transform);
             tutorialQuestMail = questMail.GetComponent<QuestMail_Info>();
             tutorialQuestMail.setInfo(Main_Referencer.Instance.quest.tutorialQuest);
             BindTutorialMissionFocus();
-            waitMailTween = null;
-            if (activeStageEventId != "waitMail")
-                return;
-
-            if (tutorialIntroRunning)
-                pendingAutomaticStageAdvance = true;
-            else
-                NextStage();
-        }).SetUpdate(true);
+        }
     }
 
     private void BindTutorialMissionFocus()
@@ -802,12 +799,6 @@ public sealed class TutorialManager : MonoBehaviour
             tutorial.tutorialStages_StageTutorial[i] = stage;
             return;
         }
-    }
-
-    private void EndWaitMailEvent()
-    {
-        waitMailTween?.Kill();
-        waitMailTween = null;
     }
 
     private void UpdateFocusObject(GameObject focusObject)
@@ -1214,7 +1205,6 @@ public sealed class TutorialManager : MonoBehaviour
     private void OnDestroy()
     {
         RestorePhoneSorting();
-        EndWaitMailEvent();
         introSequence?.Kill();
         if (visual != null && visual.skipTutorialButton != null)
             visual.skipTutorialButton.onClick.RemoveListener(SkipTutorial);

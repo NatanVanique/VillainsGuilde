@@ -50,23 +50,15 @@ MonoBehaviour:
     m_WaitForCompletion: 0
     m_LocalVariables: []
   type: 1
-
   damageCost: 20
   minPopularity: 3
   winMargin: 0
-  timeToDoneSeconds: 55
-  timeToAcceptSeconds: 30
-  powersToWin:
-  statsToWin: 3
+  statsToWin: 2
   statusRequirements:
+  - requerimenttype: 0
+    requerimentValue: 0.6
   - requerimenttype: 1
-    requerimentValue: 0.55
-  - requerimenttype: 3
-    requerimentValue: 0.58
-  - requerimenttype: 5
-    requerimentValue: 0.55
-  - requerimenttype: 7
-    requerimentValue: 0.55
+    requerimentValue: 0.47
   haspopularityXpReward: 1
   popularityXpEarned: 52
   hasCharacterXpReward: 1

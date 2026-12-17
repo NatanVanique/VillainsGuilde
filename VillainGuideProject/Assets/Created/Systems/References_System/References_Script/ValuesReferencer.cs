@@ -4,8 +4,7 @@ using UnityEngine;
 using UnityEngine.Localization;
 using System.Collections.Generic;
 
-[DeclareFoldoutGroup("Hour Values", Expanded = true)]
-[DeclareFoldoutGroup("Time Calls", Expanded = true)]
+[DeclareFoldoutGroup("Day Values", Expanded = true)]
 [DeclareFoldoutGroup("Bars", Expanded = true)]
 [DeclareFoldoutGroup("Popularity", Expanded = true)]
 [DeclareFoldoutGroup("Telephone Values", Expanded = true)]
@@ -19,15 +18,8 @@ public class ValuesReferencer : MonoBehaviour
 {
     private readonly HashSet<GameObject> openPopups = new();
 
-    [Group("Hour Values")] public Gradient dayGradient_HourValues;
-    [Group("Hour Values")] public int currentHour_HourValues;
-    [Group("Hour Values")] public float dayInMinutes_HourValues;
-    [Group("Hour Values")] public int currentDay_HourValues = 1;
+    [Group("Day Values")] public int currentDay_HourValues = 1;
 
-    [Group("Time Calls")] public int beforeOfficeDayStartHour_TimeCalls = 6;
-    [Group("Time Calls")] [Range(0, 23)] public int billHour_TimeCalls = 7;
-    [Group("Time Calls")] public int OfficeDayStartHour_TimeCalls = 8;
-    [Group("Time Calls")] public int OfficeNightStartHour_TimeCalls = 18;
 
     [Group("Bars")] public float velocity_Bars;
 
@@ -43,6 +35,10 @@ public class ValuesReferencer : MonoBehaviour
 
     [Group("Quest Values")]
     public int daysToStartRouteQuest_QuestValues;
+
+    [Group("Quest Values"), LabelText("Recruitment Mission Interval"), Min(1)]
+    [Tooltip("Number of mission offers per recruitment mission, including the recruitment mission.")]
+    public int recruitmentMissionInterval_QuestValues = 5;
 
     [Group("Monster Values")] [Min(1)] public int vacationDays_MonsterValues = 2;
 

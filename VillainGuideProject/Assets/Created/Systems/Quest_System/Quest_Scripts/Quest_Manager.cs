@@ -1,5 +1,4 @@
 using System;
-using System.Collections;
 using System.Collections.Generic;
 using DG.Tweening;
 using UnityEngine;
@@ -13,30 +12,24 @@ public sealed class QuestManager : MonoBehaviour
 
     internal QuestMail_Info OpenQuestInfo { private get; set; }
     private readonly List<QuestMail_Info> questMails = new();
-    private readonly HashSet<MonsterReferencer.Monsters> monstersOnTimedMissions = new();
-    private readonly List<TimedMission> timedMissions = new();
+    private readonly HashSet<MonsterReferencer.Monsters> monstersOnMissions = new();
+    private readonly List<PendingMission> pendingMissions = new();
     private readonly HashSet<QuestMail_Info> infoPauseOwners = new();
     private readonly HashSet<QuestMail_Info> selectionPauseOwners = new();
     private float? timeScaleBeforeQuestUi;
+    private int missionsSinceRecruitment;
 
     internal bool IsQuestUiPaused => timeScaleBeforeQuestUi.HasValue;
-    internal bool HasAcceptedMissionInProgress => timedMissions.Exists(mission => mission.accepted);
+    internal bool HasAcceptedMissionInProgress => pendingMissions.Exists(mission => mission.accepted);
 
     internal bool IsAcceptedMissionInProgress(CreateQuest_Data quest) =>
-        timedMissions.Exists(mission => mission.accepted && mission.quest == quest);
+        pendingMissions.Exists(mission => mission.accepted && mission.quest == quest);
 
-    private sealed class TimedMission
+    private sealed class PendingMission
     {
         public CreateQuest_Data quest;
         public MonsterReferencer.Monsters monster;
         public bool accepted;
-        public float deadline;
-        public MissionProgressEntry progressEntry;
-    }
-
-    public void StartResponseTimer(QuestMail_Info mail)
-    {
-        StartCoroutine(WatchResponseTimer(mail));
     }
 
     internal void SetInfoScreenPaused(QuestMail_Info mail, bool paused)
@@ -88,68 +81,37 @@ public sealed class QuestManager : MonoBehaviour
         }
     }
 
-    private static IEnumerator WatchResponseTimer(QuestMail_Info mail)
+    internal bool RecordDecision(CreateQuest_Data quest, MonsterReferencer.Monsters monster, bool accepted)
     {
-        while (mail != null && mail.UpdateResponseTimer())
-        {
-            yield return null;
-        }
-    }
+        if (accepted && (monster?.monstersProfile == null ||
+            !monster.monstersProfile.canBeSentOnMissions || !monstersOnMissions.Add(monster)))
+            return false;
 
-    public void ResolveQuest(CreateQuest_Data quest, MonsterReferencer.Monsters monster, bool accepted)
-    {
-        StartMission(quest, monster, accepted, quest.timeToDoneSeconds);
-        GameSaveSystem.RequestAutosave();
-    }
-
-    private void StartMission(CreateQuest_Data quest, MonsterReferencer.Monsters monster, bool accepted, float remaining)
-    {
-        if (accepted && (monster?.monstersProfile == null || !monster.monstersProfile.canBeSentOnMissions))
-            return;
-
-        if (!accepted && quest.type == CreateQuest_Data.QuestType.Route)
-        {
-            Main_Referencer.Instance.manager.journalManager.RegisterNew(
-                quest, monster, isWinned: false, attempted: false);
-            return;
-        }
-
-        if (accepted && !monstersOnTimedMissions.Add(monster))
-            return;
-
-        var mission = new TimedMission { quest = quest, monster = monster, accepted = accepted,
-            deadline = GameplayPause.TimeSeconds + remaining };
-        timedMissions.Add(mission);
-        StartCoroutine(CompleteMissionAfterDelay(mission));
+        pendingMissions.Add(new PendingMission { quest = quest, monster = monster, accepted = accepted });
         if (accepted)
-        {
-            ManagerReferencer managers = Main_Referencer.Instance.manager;
-            if (managers.missionProgressManager != null)
-                mission.progressEntry = managers.missionProgressManager.TrackMission(quest, mission.deadline);
+            Main_Referencer.Instance.manager.monsterManager.RefreshRoster();
 
-            managers.monsterManager.RefreshRoster();
-        }
+        return true;
     }
 
-    private IEnumerator CompleteMissionAfterDelay(TimedMission mission)
+    internal bool HasPendingDecisions()
     {
-        yield return new WaitUntil(() => !GameplayPause.IsPaused &&
-            GameplayPause.TimeSeconds >= mission.deadline);
+        Main_Referencer.Instance.visual.questMailContainer_VoiceMail.GetComponentsInChildren(true, questMails);
+        return questMails.Exists(mail => !mail.IsResolved && mail.QuestData != null);
+    }
 
+    internal void CompleteMissions()
+    {
         ManagerReferencer managers = Main_Referencer.Instance.manager;
-        timedMissions.Remove(mission);
-        bool succeeded = mission.accepted && MeetsQuestRequirements(mission.quest, mission.monster);
-        if (mission.accepted)
+        foreach (PendingMission mission in pendingMissions)
         {
-            if (mission.progressEntry != null)
-                mission.progressEntry.Complete();
-            monstersOnTimedMissions.Remove(mission.monster);
-            managers.monsterManager.RefreshRoster();
-            managers.monsterManager.RefreshMissionAvailability();
+            bool succeeded = mission.accepted && MeetsQuestRequirements(mission.quest, mission.monster);
+            managers.journalManager.RegisterNew(mission.quest, mission.monster, succeeded, attempted: mission.accepted);
         }
 
-        managers.journalManager.RegisterNew(mission.quest, mission.monster, succeeded, attempted: mission.accepted);
-        GameSaveSystem.RequestAutosave();
+        pendingMissions.Clear();
+        monstersOnMissions.Clear();
+        managers.monsterManager.RefreshMissionAvailability();
     }
 
     public void RefreshDiscoveredResults()
@@ -174,12 +136,6 @@ public sealed class QuestManager : MonoBehaviour
             return false;
         }
 
-        if (quest.powersToWin != null && quest.powersToWin.Length > 0 &&
-            Array.IndexOf(quest.powersToWin, monster.monstersProfile.mainPower) < 0)
-        {
-            return false;
-        }
-
         var passed = new HashSet<CreateMonster_Data.StatsTypes>();
         if (quest.statusRequirements != null)
         {
@@ -197,7 +153,7 @@ public sealed class QuestManager : MonoBehaviour
 
     public bool IsMonsterInProgress(MonsterReferencer.Monsters monster)
     {
-        return monstersOnTimedMissions.Contains(monster);
+        return monstersOnMissions.Contains(monster);
     }
 
     public bool IsMonsterOnMission(MonsterReferencer.Monsters monster)
@@ -379,14 +335,43 @@ public sealed class QuestManager : MonoBehaviour
         }
 
         if (data == null)
-        {
             return false;
-        }
 
+        OfferQuest(data);
+        return true;
+    }
+
+    internal bool TryAddRecruitmentQuest()
+    {
+        Main_Referencer references = Main_Referencer.Instance;
+        int interval = Mathf.Max(1, references.value.recruitmentMissionInterval_QuestValues);
+        if (references.value.curState_GameValues == ValuesReferencer.GameStates.Tutorial ||
+            missionsSinceRecruitment < interval - 1)
+            return false;
+
+        int remainingCandidates = ContractManager.GetAvailableCandidates(null).Count;
+        if (remainingCandidates == 0 ||
+            references.manager.contractManager.CountAvailableChoices() >= remainingCandidates)
+            return false;
+
+        CreateQuest_Data quest = GetRandomSingleQuest(recruitment: true);
+        if (quest == null)
+            return false;
+
+        OfferQuest(quest);
+        return true;
+    }
+
+    private void OfferQuest(CreateQuest_Data data)
+    {
         CreateMail().setInfo(data);
+        if (HasRecruitmentReward(data) || ContractManager.GetAvailableCandidates(null).Count == 0)
+            missionsSinceRecruitment = 0;
+        else if (missionsSinceRecruitment < int.MaxValue)
+            missionsSinceRecruitment++;
+
         Main_Referencer.Instance.manager.stateManager?.RegisterCallReceived();
         GameSaveSystem.RequestAutosave();
-        return true;
     }
 
     private QuestMail_Info CreateMail()
@@ -401,6 +386,7 @@ public sealed class QuestManager : MonoBehaviour
     {
         Main_Referencer refs = Main_Referencer.Instance;
         data.nextRouteIndex = 0;
+        data.missionsSinceRecruitment = missionsSinceRecruitment;
         data.voiceMailOpen = refs.visual.openPhone.activeSelf && !refs.visual.selectionCanvas_MonsterSelection.activeSelf;
         refs.visual.questMailContainer_VoiceMail.GetComponentsInChildren(true, questMails);
         foreach (var mail in questMails)
@@ -412,14 +398,13 @@ public sealed class QuestManager : MonoBehaviour
                 data.mails.Add(record);
             }
         }
-        foreach (var mission in timedMissions)
+        foreach (var mission in pendingMissions)
         {
             data.missions.Add(new QuestSaveData.Mission
             {
                 questId = mission.quest.SaveId,
                 monsterId = mission.monster?.monstersProfile.SaveId,
-                accepted = mission.accepted,
-                remaining = Mathf.Max(0f, mission.deadline - GameplayPause.TimeSeconds)
+                accepted = mission.accepted
             });
         }
     }
@@ -427,8 +412,9 @@ public sealed class QuestManager : MonoBehaviour
     internal void RestoreProgress(QuestSaveData data, QuestSaveData.Catalog catalog)
     {
         Main_Referencer refs = Main_Referencer.Instance;
+        missionsSinceRecruitment = Mathf.Max(0, data.missionsSinceRecruitment);
         foreach (var mission in data.missions)
-            StartMission(catalog.Quest(mission.questId), catalog.Monster(mission.monsterId), mission.accepted, mission.remaining);
+            RecordDecision(catalog.Quest(mission.questId), catalog.Monster(mission.monsterId), mission.accepted);
 
         VisualReferencer visual = refs.visual;
         visual.voiceMailCanvas_voiceMail.SetActive(data.voiceMailOpen);
@@ -451,7 +437,7 @@ public sealed class QuestManager : MonoBehaviour
             refs.manager.monsterManager.RestoreSelection(selectedMail, selection);
     }
 
-    private CreateQuest_Data GetRandomSingleQuest()
+    private CreateQuest_Data GetRandomSingleQuest(bool recruitment = false)
     {
         QuestReferencer.QuestReference[] singleQuests = Main_Referencer.Instance.quest.singleQuests;
         if (singleQuests == null || singleQuests.Length == 0)
@@ -464,6 +450,7 @@ public sealed class QuestManager : MonoBehaviour
         foreach (QuestReferencer.QuestReference reference in singleQuests)
         {
             if (reference?.quest != null && reference.quest.minPopularity <= popularity &&
+                HasRecruitmentReward(reference.quest) == recruitment &&
                 !IsQuestActive(reference.quest) && HasEligibleMissionMonster(reference.quest))
             {
                 available.Add(reference.quest);
@@ -472,6 +459,9 @@ public sealed class QuestManager : MonoBehaviour
 
         return available.Count == 0 ? null : available[Random.Range(0, available.Count)];
     }
+
+    private static bool HasRecruitmentReward(CreateQuest_Data quest) =>
+        quest.hasCharacterReward && ContractManager.GetAvailableCandidates(quest).Count > 0;
 
     private CreateQuest_Data GetNextUncalledRouteQuest()
     {
@@ -502,9 +492,11 @@ public sealed class QuestManager : MonoBehaviour
 
     private bool HasEligibleMissionMonster(CreateQuest_Data quest)
     {
-        foreach (MonsterReferencer.Monsters monster in Main_Referencer.Instance.monster.monsters)
+        Main_Referencer references = Main_Referencer.Instance;
+        int day = references.value.currentDay_HourValues;
+        foreach (MonsterReferencer.Monsters monster in references.monster.monsters)
         {
-            if (monster == null || monster.monstersProfile == null || !monster.contracted ||
+            if (monster == null || monster.monstersProfile == null || !monster.IsAvailable(day) ||
                 !monster.monstersProfile.canBeSentOnMissions || IsMonsterOnMission(monster))
                 continue;
 
@@ -520,7 +512,7 @@ public sealed class QuestManager : MonoBehaviour
         if (quest == null)
             return false;
 
-        foreach (TimedMission mission in timedMissions)
+        foreach (PendingMission mission in pendingMissions)
         {
             if (mission.quest == quest)
                 return true;

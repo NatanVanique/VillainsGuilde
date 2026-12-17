@@ -44,13 +44,9 @@ public class CreateMonster_Data : SavedGameDefinition
     }
     public enum StatsTypes
     {
-        strength,
-        speed,
-        intelligence,
-        charisma,
-        endurance,
-        delicacy,
-        luck,
-        enthusiasm
+        // Keep the serialized IDs for assets and saved monster upgrades.
+        strength = 0,
+        speed = 1,
+        magic = 2
     }
 }

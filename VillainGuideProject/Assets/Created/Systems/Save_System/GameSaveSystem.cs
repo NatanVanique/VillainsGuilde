@@ -114,6 +114,7 @@ public sealed class GameSaveSystem : MonoBehaviour
                 references.value.curState_GameValues != ValuesReferencer.GameStates.History &&
                 references.value.curState_GameValues != ValuesReferencer.GameStates.Tutorial)
                 Time.timeScale = 1f;
+            references?.manager.dayCicleManager.Initialize();
             yield break;
         }
 
@@ -130,6 +131,7 @@ public sealed class GameSaveSystem : MonoBehaviour
                 pendingLoad.quests.Restore(references);
                 references.manager.billManager.RestoreState(pendingLoad.gameplay);
                 UnityEngine.Random.state = pendingLoad.randomState;
+                references.manager.dayCicleManager.Initialize(pendingLoad.gameplay, pendingLoad.quests);
             }
             catch (Exception exception)
             {
@@ -138,6 +140,10 @@ public sealed class GameSaveSystem : MonoBehaviour
                 yield break;
             }
             pendingLoad = null;
+        }
+        else
+        {
+            references.manager.dayCicleManager.Initialize();
         }
 
         RememberPlayed();

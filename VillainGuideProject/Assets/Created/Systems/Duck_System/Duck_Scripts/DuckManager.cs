@@ -10,7 +10,6 @@ public sealed class DuckManager : MonoBehaviour
     
     private Transform duckTransform;
     private Button duckButton;
-    private DaycicleManager daycicleManager;
     private bool duckButtonWasInteractable;
 
     private void Start()
@@ -19,7 +18,6 @@ public sealed class DuckManager : MonoBehaviour
         duckTransform = visual.duckObject.transform;
         duckButton = visual.duckButton;
         duckButtonWasInteractable = duckButton.interactable;
-        daycicleManager = Main_Referencer.Instance.manager.dayCicleManager;
         duckButton.onClick.AddListener(OnDuckClicked);
         RefreshDuckAvailability();
     }
@@ -43,8 +41,6 @@ public sealed class DuckManager : MonoBehaviour
             return;
 
         PlayDuckFeedback();
-        if (Time.timeScale > 0f)
-            daycicleManager.AdvanceByMinutes(30f);
     }
 
     private void OnDestroy()

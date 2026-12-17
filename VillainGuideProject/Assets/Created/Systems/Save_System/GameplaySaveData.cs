@@ -5,8 +5,8 @@ using UnityEngine;
 public sealed class GameplaySaveData
 {
     public int day;
-    public int hour;
-    public float secondsIntoHour;
+    public int lastMissionBatchDay;
+    public bool advanceDayRequested;
     public long balance;
     public int popularityLevel;
     public int popularityXp;
@@ -34,10 +34,11 @@ public sealed class GameplaySaveData
     public bool contractTooltipEnabled;
 
     public int lastRouteQuestDay;
-    public float secondsToPhoneTick;
+    public bool dailyRingPending;
     public bool phoneOpen;
     public bool phoneRinging;
     public float ringSecondsRemaining;
+    // Legacy timed saves use these to identify a day that already had offers.
     public int callCountDay = -1;
     public int callsToday;
     public bool hasSavedGameState;
@@ -52,8 +53,6 @@ public sealed class GameplaySaveData
         GameplaySaveData data = new()
         {
             day = values.currentDay_HourValues,
-            hour = values.currentHour_HourValues,
-            secondsIntoHour = managers.dayCicleManager.SecondsIntoHour,
             balance = managers.moneyManager.Balance,
             popularityLevel = values.popularityLevel_Popularity,
             popularityXp = values.popularityXp_Popularity,
@@ -71,6 +70,7 @@ public sealed class GameplaySaveData
             contractTooltipActive = visual.contractTooltipCanvas_ContractTolltip.gameObject.activeSelf,
             contractTooltipEnabled = visual.contractTooltipCanvas_ContractTolltip.enabled
         };
+        managers.dayCicleManager.CaptureState(data);
         managers.lifeManager.CaptureState(data);
         managers.billManager.CaptureState(data);
         managers.telephoneManager.CaptureState(data);
@@ -83,8 +83,6 @@ public sealed class GameplaySaveData
         ManagerReferencer managers = references.manager;
         VisualReferencer visual = references.visual;
         values.currentDay_HourValues = day;
-        values.currentHour_HourValues = hour;
-        managers.dayCicleManager.SecondsIntoHour = secondsIntoHour;
         managers.dayCicleManager.RefreshDayText(day);
         managers.moneyManager.RestoreBalance(balance);
         values.popularityLevel_Popularity = popularityLevel;

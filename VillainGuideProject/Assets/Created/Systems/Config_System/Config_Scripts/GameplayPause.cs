@@ -13,13 +13,10 @@ internal static class GameplayPause
     private static double realtimePausedAt;
     private static double pausedDuration;
     private static double realtimePausedDuration;
-    private static double advancedGameTime;
 
     internal static bool IsPaused => ClockOwners.Count > 0;
     internal static bool IsScenePaused => ClockOwners.Contains(ScenePauseOwner);
-    internal static double TimeAsDouble => (IsPaused ? pausedAt : Time.timeAsDouble) - pausedDuration
-        + advancedGameTime;
-    internal static float TimeSeconds => (float)TimeAsDouble;
+    internal static double TimeAsDouble => (IsPaused ? pausedAt : Time.timeAsDouble) - pausedDuration;
     internal static double Realtime => (IsPaused ? realtimePausedAt : Time.realtimeSinceStartupAsDouble)
         - realtimePausedDuration;
 
@@ -29,15 +26,8 @@ internal static class GameplayPause
         ClockOwners.Clear();
         pausedDuration = 0;
         realtimePausedDuration = 0;
-        advancedGameTime = 0;
         Animators.Clear();
         playingTweens = null;
-    }
-
-    internal static void AdvanceGameTime(double seconds)
-    {
-        if (seconds > 0 && !double.IsNaN(seconds) && !double.IsInfinity(seconds))
-            advancedGameTime += seconds;
     }
 
     internal static void Pause(Scene scene)
