@@ -7,6 +7,12 @@ public sealed class RoomMonsterInteraction : MonoBehaviour, IPointerEnterHandler
 {
     [SerializeField] private GameObject hoverOutline;
     [SerializeField] private CreateMonster_Data profile;
+    [SerializeField] private UnityEngine.UI.Image portrait;
+    [SerializeField] private Material previewMaterial;
+
+    private Material originalMaterial;
+    private bool originalRaycastTarget;
+    private bool portraitStateCached;
 
     internal CreateMonster_Data Profile => profile;
 
@@ -20,9 +26,23 @@ public sealed class RoomMonsterInteraction : MonoBehaviour, IPointerEnterHandler
         Main_Referencer.Instance.manager.monsterManager.OpenRoomProfile(profile);
     }
 
-    internal void SetAvailable(bool available)
+    internal void SetRosterState(bool available, bool showPreview)
     {
-        transform.parent.gameObject.SetActive(available);
+        if (portrait != null)
+        {
+            if (!portraitStateCached)
+            {
+                originalMaterial = portrait.material;
+                originalRaycastTarget = portrait.raycastTarget;
+                portraitStateCached = true;
+            }
+
+            portrait.material = showPreview ? previewMaterial : originalMaterial;
+            portrait.raycastTarget = !showPreview && originalRaycastTarget;
+        }
+
+        gameObject.SetActive(available);
+        transform.parent.gameObject.SetActive(available || (showPreview && portrait != null));
     }
     
     public void OnPointerEnter(PointerEventData eventData)

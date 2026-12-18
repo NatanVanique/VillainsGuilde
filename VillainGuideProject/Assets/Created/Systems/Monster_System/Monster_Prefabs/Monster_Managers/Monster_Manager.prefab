@@ -46,6 +46,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   costText: {fileID: 7215016000000000123}
+  dismissButton: {fileID: 7215016000000000124}
 --- !u!1001 &2031466925494715876
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -467,3 +468,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 56eb0353ae6e5124bb35b17aff880f16, type: 3}
   m_Name:
   m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Components.LocalizeStringEvent
+--- !u!114 &7215016000000000124 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 4029440670475726590, guid: 4f34379e14b5c7e4eabe9ae27a95c66e, type: 3}
+  m_PrefabInstance: {fileID: 2031466925494715876}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button

@@ -8,6 +8,7 @@ using UnityEngine.UI;
 public sealed class MonsterManager : MonoBehaviour
 {
     [SerializeField] private LocalizeStringEvent costText;
+    [SerializeField] private Button dismissButton;
 
     private readonly List<MonsterReferencer.Monsters> availableMonsters = new();
     private RoomMonsterInteraction[] roomMonsters;
@@ -37,6 +38,7 @@ public sealed class MonsterManager : MonoBehaviour
         visual.infoButton_MonsterSelection.onClick.AddListener(() => SetHistoryVisible(true));
         visual.historyBackButton_MonsterSelection.onClick.AddListener(() => SetHistoryVisible(false));
         visual.vacationButton_MonsterSelection.onClick.AddListener(GiveVacation);
+        dismissButton.onClick.AddListener(DismissMonster);
         roomMonsters = visual.roomMonsters.GetComponentsInChildren<RoomMonsterInteraction>(true);
         Main_Referencer.Instance.manager.dayCicleManager.DayChanged += RefreshRoster;
         RefreshRoster();
@@ -166,11 +168,15 @@ public sealed class MonsterManager : MonoBehaviour
         foreach (RoomMonsterInteraction view in roomMonsters)
         {
             MonsterReferencer.Monsters monster = FindMonster(view.Profile);
-            bool available = monster != null &&
-                monster.IsAvailable(references.value.currentDay_HourValues) &&
-                monster.monstersProfile.canBeSentOnMissions &&
+            if (monster?.monstersProfile == null || !monster.monstersProfile.canBeSentOnMissions)
+            {
+                view.SetRosterState(available: false, showPreview: false);
+                continue;
+            }
+
+            bool available = monster.IsAvailable(references.value.currentDay_HourValues) &&
                 !references.manager.questManager.IsMonsterInProgress(monster);
-            view.SetAvailable(available);
+            view.SetRosterState(available, showPreview: !monster.contracted);
         }
 
         if (selectedQuest == null)
@@ -259,12 +265,45 @@ public sealed class MonsterManager : MonoBehaviour
     private void GiveVacation()
     {
         Main_Referencer references = Main_Referencer.Instance;
-        if (roomProfile == null || !roomProfile.IsAvailable(references.value.currentDay_HourValues) ||
-            references.manager.questManager.IsMonsterOnMission(roomProfile))
+        if (!CanManageRoomMonster(references))
             return;
 
         roomProfile.vacationReturnDay = references.value.currentDay_HourValues +
             Mathf.Max(1, references.value.vacationDays_MonsterValues);
+        FinishRoomAction();
+    }
+
+    private void DismissMonster()
+    {
+        Main_Referencer references = Main_Referencer.Instance;
+        if (!CanManageRoomMonster(references) || !HasOtherContractedMonster(references))
+            return;
+
+        roomProfile.contracted = false;
+        roomProfile.contractedDay = 0;
+        roomProfile.vacationReturnDay = 0;
+        FinishRoomAction();
+    }
+
+    private bool CanManageRoomMonster(Main_Referencer references) =>
+        roomProfile != null && roomProfile.IsAvailable(references.value.currentDay_HourValues) &&
+        !references.manager.questManager.IsMonsterOnMission(roomProfile);
+
+    private bool HasOtherContractedMonster(Main_Referencer references)
+    {
+        // Recruitment rewards require a monster capable of completing a mission.
+        foreach (MonsterReferencer.Monsters monster in references.monster.monsters)
+        {
+            if (monster != roomProfile && monster?.monstersProfile != null && monster.contracted &&
+                monster.monstersProfile.canBeSentOnMissions)
+                return true;
+        }
+
+        return false;
+    }
+
+    private void FinishRoomAction()
+    {
         CloseSelection();
         RefreshRoster();
         GameSaveSystem.RequestAutosave();
@@ -437,8 +476,9 @@ public sealed class MonsterManager : MonoBehaviour
         }
 
         Main_Referencer references = Main_Referencer.Instance;
-        references.visual.vacationButton_MonsterSelection.interactable =
-            !references.manager.questManager.IsMonsterOnMission(roomProfile);
+        bool canManage = CanManageRoomMonster(references);
+        references.visual.vacationButton_MonsterSelection.interactable = canManage;
+        dismissButton.interactable = canManage && HasOtherContractedMonster(references);
     }
 
     private void UpdateDisplayedHistory(LocalizedString history)
